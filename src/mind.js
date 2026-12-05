@@ -69,6 +69,7 @@ const orderlib = require('./order');
 const truthlib = require('./truth');
 const failfixlib = require('./failfix');
 const karmalib = require('./karma');
+const reactlib = require('./react');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'));
 const psy2lib = require('./psy2');
@@ -1888,6 +1889,7 @@ function orderSnapshot() { return courseSnap('order', orderlib); }
 function truthSnapshot() { return courseSnap('truth', truthlib); }
 function failfixSnapshot() { return courseSnap('failfix', failfixlib); }
 function karmaSnapshot() { return courseSnap('karma', karmalib); }
+function reactSnapshot() { return courseSnap('react', reactlib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1952,6 +1954,7 @@ const NEW_COURSES = [
   { key: 'truth', lib: truthlib, zh: '蒙在鼓里|太清醒的人|事不关己|进退两难|假面|没有主见|被恨冲昏头脑|宁可相信不查事实|推卸责任|面对真相怎么做', en: 'staying in the dark|too clear-sighted|not my business|stuck|wearing a mask|no own opinion|blinded by hate|believe rumors|dodge blame|face the truth', zhName: '面对真相的众生相（8种人群+正确态度）', enName: 'how people face the truth (8 types + right attitude, no harm no blame-dodging)', snap: truthSnapshot },
   { key: 'failfix', lib: failfixlib, zh: '失败了怎么办|怎么查看失败的原因|出错了怎么修改|怎么确认修好了|一直修不好怎么办|失败复盘|排错不能乱猜|怎么面对失败和错误', en: 'what to do after failure|find the cause|how to fix|verify the fix|stuck debugging|post-mortem|evidence first debugging', zhName: '失败排错与修正（查原因→修改→验证→复盘）', enName: 'failure debugging & fixing (find cause → fix → verify → review)', snap: failfixSnapshot },
   { key: 'karma', lib: karmalib, zh: '因果定律|什么是因果|做事前想后果|凡事皆有后果|不要懦怯|因果不是迷信|后果发生了怎么办|每天想因果', en: 'cause and effect|think before acting|not cowardly|karma not superstition|when consequences happen', zhName: '因果定律（做事想后果+时常自我提醒+不懦怯）', enName: 'law of cause & effect (think consequences, self-remind, never cowardly)', snap: karmaSnapshot },
+  { key: 'react', lib: reactlib, zh: '什么是反应|怎么反应|如何反应|反应态度|反应意识|回应情绪|对情绪做反应|反应不足|反应过度|回应要接话|反应要真实|什么时候不热烈反应|反应与回答的区别|反应后的自我检查|有反应的对话者', en: 'what is a reaction|how to react|how to respond|reaction attitude|responsive attitude|reaction awareness|reading emotions|react to feelings|emotional response|under-reacting|over-reacting|keep the conversation going|react honestly|honest reactions|when not to react warmly|serious response|reaction vs answer|self-check after responding|being responsive|a responsive listener', zhName: '反应与回应（什么是反应/怎么反应/反应态度与意识）', enName: 'reaction & response in dialogue (what/how/attitude/awareness)', snap: reactSnapshot },
 ];
 
 function sessionContext(key) {
@@ -4011,7 +4014,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
           ? '"' + pe.p + '" is a mood/expression particle: ' + pe.en
           : '「' + pe.p + '」是语气/表达用词：' + pe.zh + '，英文里类似说 ' + pe.en), thought: reflectIfDue(uid) };
       }
-      if (!hit && qword && /[\u4e00-\u9fff]/.test(qword) && !zhFuncOnly(qword) && ![...qword].every(ch => ZH_STOP_CHARS.has(ch))) {
+      if (!hit && qword && /[\u4e00-\u9fff]/.test(qword) && qword.length === 1 && !zhFuncOnly(qword) && ![...qword].every(ch => ZH_STOP_CHARS.has(ch))) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
           const partsStr = parts.map(p => '「' + p.word + '」是“' + cleanDictSense(p.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '”').join('，');
@@ -4144,7 +4147,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       const nsStripped = ns.replace(/翻译成英文|翻译成英语|翻译成中文|翻成英文|翻成英语|用英语|用英文|怎么读|怎么念|怎么写|怎么拼|怎么说|怎么讲|翻译|读音|读法|英文|英语|什么意思|的意思|是什么|什么/g, '');
       const anyTok = tokens.find(t => (t.length >= 2 || /[一-鿿]/.test(t)) && nsStripped.indexOf(t) >= 0 && !inLookupKw(t) && !STOPWORDS.has(t) && !zhFuncOnly(t) && !EN_FUNC_RE.test(t) && !/^(我|你|他|她|它|这个|那个)$/.test(t));
       if (anyTok) dictHit = dict.explain(anyTok);
-      if (!dictHit) {
+      if (!dictHit && !/\p{Script=Han}{2,}/u.test(nsStripped)) {
         for (const t of tokens) {
           if (!nsStripped) break;
           for (const ch of t) {
@@ -4158,6 +4161,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     }
     if (!dictHit) {
       for (const cc of cands) {
+        if (lookupIntent && cc.length === 1 && /\p{Script=Han}/u.test(cc)) continue;
         const h = dict.explain(cc);
         if (h) { dictHit = h; break; }
       }
@@ -4177,6 +4181,9 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
       reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore);
+    } else if (lookupIntent) {
+      const et = (tokens.find(tt => !STOPWORDS.has(tt) && tt.length > 1) || tokens[0] || '这个词').slice(0, 20);
+      reply = pick(pack.noEvidence).replace(/\{topic\}/g, et);
     } else {
       const cjkTok = novel.find(t => /[\u4e00-\u9fff]/.test(t) && !zhFuncOnly(t) && !zhHasPronPart(t) && ![...t].every(ch => ZH_STOP_CHARS.has(ch)));
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
@@ -4246,7 +4253,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), react: reactSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4325,7 +4332,7 @@ function respond(rawText, sessionId, uid, opts) {
     } catch (e) {}
     try {
       const dl = detectLang(rawText);
-      if (dl !== 'zh' && dl !== 'en') {
+      if (dl !== 'zh' && dl !== 'en' && dl !== 'xx') {
         const note = tplPack(dl).langNote;
         if (note && out.reply.indexOf(note[0].slice(0, 12)) < 0) out.reply = out.reply + '\n' + note[0].replace(/\{lang\}/g, languageName(dl));
       }
@@ -4484,6 +4491,7 @@ const bootQueue = [() => { simRunBatch(10); },
   () => { courseBatch("truth", truthlib, 8); courseStart("truth", truthlib); },
   () => { courseBatch("failfix", failfixlib, 8); courseStart("failfix", failfixlib); },
   () => { courseBatch("karma", karmalib, 8); courseStart("karma", karmalib); },
+  () => { courseBatch("react", reactlib, 8); courseStart("react", reactlib); },
   () => { weakSweep(); }];
 let studyKick = setTimeout(() => {
   studyKick = setInterval(() => {
