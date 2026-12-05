@@ -452,3 +452,6 @@ footer {
   .room-item { justify-content: center; padding: 9px 4px; }
   .room-del { display: none; }
 }
+
+.mode-row { display: flex; justify-content: flex-end; padding: 0 14px 6px; }
+.mode-row .seg button { padding: 3px 12px; font-size: 12px; }

@@ -48,6 +48,11 @@
   }
   applyFont((localStorage.getItem('mind_font') || 'md'));
   fontSeg.querySelectorAll('button').forEach(b => { b.onclick = () => applyFont(b.dataset.font); });
+  const modeSeg = document.getElementById('modeSeg');
+  let chatMode = localStorage.getItem('mind_mode') || 'normal';
+  function applyMode(m) { chatMode = m; try { localStorage.setItem('mind_mode', m); } catch (e) {} modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); }
+  modeSeg.querySelectorAll('button').forEach(b => { b.onclick = () => applyMode(b.dataset.mode); });
+  applyMode(chatMode);
   settingsBtn.onclick = () => { settingsPanel.hidden = !settingsPanel.hidden; };
   api('/api/languages')
     .then(r => r.json())
@@ -295,7 +300,7 @@
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
 
-    const body = { sessionId, text };
+    const body = { sessionId, text, mode: chatMode };
     if (currentRoomId > 0) body.roomId = currentRoomId;
 
     api('/api/chat', { method: 'POST', body })
