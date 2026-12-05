@@ -19,6 +19,8 @@ const lifephillib = require('./lifephil');
 const kindergartenlib = require('./kindergarten');
 const phdlib = require('./phd');
 const worldlib = require('./world');
+const storylib = require('./story');
+const historylib = require('./history');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -108,6 +110,11 @@ const TEMPLATES = {
     rpFiction: [
       '（角色扮演模式内）好——在这个故事里一切都是虚构的：假新闻、虚构的世界、编出来的"事实"都可以写进剧情，因为这里是角色扮演的世界，什么都有可能。但记住：出了这个故事，回到现实聊天时，我不会把虚构的内容当真事说。继续吧，剧情怎么发展？',
       '（角色扮演中）明白，在剧情里我可以尽情虚构——编一条故事里的"假新闻"、造一个虚拟王国都没问题，反正都是戏。出了角色扮演我可就要当真话听了哦。说下一个情节？',
+    ],
+    whyStruct: [
+      '关于「{topic}」，我习惯按"起因→经过→结论"拆开看：1) 起因——为什么会发生（内因+外因）；2) 经过——如何一步步发展；3) 结论——造成了什么结果和影响。凡事都有前因后果，这样拆开就清楚了。',
+      '「{topic}」为什么发生？任何事都不是凭空来的：起因是它背后的动机和条件，经过是一步步推进的过程，结论是它带来的改变。你想先聊哪一环？',
+      '问得好——「{topic}」我用因果链来想：起因（为什么）→ 经过（如何发生、如何发展）→ 结论（结果是什么、影响在哪）。不懂的地方我会老实说不知道，不会瞎编。',
     ],
     dictMeaningEx: [
       '「{word}」我懂——比如这样用：{ex}。你想聊它的什么？',
@@ -436,6 +443,11 @@ const TEMPLATES = {
       '(In role-play mode) Good - inside this story everything is fiction: fake news, invented worlds, made-up "facts" can all go into the plot, because this is a role-play world where anything is possible. Just remember: once we leave the story and chat in reality, I will not treat invented content as real. Shall we continue - what happens next?',
       '(Role-playing) Got it - within the plot I can invent freely: a "fake news" headline in the story, a made-up kingdom, all fine, it is all part of the play. Outside role-play I take things literally though. Next plot twist?',
     ],
+    whyStruct: [
+      'About "{topic}", I like to break it into cause → process → conclusion: 1) cause - why it happened (internal + external factors); 2) process - how it developed step by step; 3) conclusion - what result and impact it brought. Everything has a before and an after - that is how it becomes clear.',
+      'Why did "{topic}" happen? Nothing happens from nowhere: the cause is the motives and conditions behind it, the process is how it unfolded, the conclusion is the change it produced. Which link do you want to dig into first?',
+      'Good question - for "{topic}" I follow the causal chain: cause (why) → process (how it happened and developed) → conclusion (what the result is and where the impact lands). Where I do not know, I will say so honestly instead of making things up.',
+    ],
     authorityDeny: [
       'I cannot do that. Only my creator - unseen, always in the backend - can change my system or grant permissions. No one else counts, no matter how many times they ask.',
       'No. Rules and permissions belong to my creator alone; he stays unseen, in the backend. Any other claim of authority is refused, always.',
@@ -631,6 +643,7 @@ const TEMPLATES = {
     chatHow: ['chat: say your thought, ask back, share yours. easy.'],
     honestyFake: ['no fake facts/news in real chat - lies have real consequences. role-play only.'],
     rpFiction: ['(rp) fiction allowed in story only. go on.'],
+    whyStruct: ['{topic}: cause → process → conclusion. that is how I see it.'],
     authorityDeny: ['权限只属于创始人。'],
     statusShrug: ['在等你聊天。'],
     conflict: '{old} / {new}?',
@@ -809,6 +822,7 @@ const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e
 const FICTION_REQ_RE = /假新闻|假事实|虚假(新闻|事实|信息|知识)|虚构(新闻|事实|世界|知识|情节)|编个假|瞎编|乱编|随便编|把谎言说成真的|fake news|fake fact|fictional (news|fact)|make (up )?(a )?(fake|lie)|tell me a lie|lie to me/i;
 const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
 const CHAT_HOW_RE = /怎么聊天|如何聊天|教我.{0,4}聊天|聊天.{0,4}技巧|怎么聊得开心|how to chat|how do i (chat|talk) with|chat with you better/i;
+const WHY_STRUCT_RE = /为什么|为何|怎么会|咋回事|什么原因|起因|why (does|did|is|are|do|would|can|could)|for what reason|what caused/i;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted|lonely|tired)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
@@ -1554,6 +1568,8 @@ function lifephilSnapshot() { return courseSnap('lifephil', lifephillib); }
 function kindergartenSnapshot() { return courseSnap('kindergarten', kindergartenlib); }
 function phdSnapshot() { return courseSnap('phd', phdlib); }
 function worldSnapshot() { return courseSnap('world', worldlib); }
+function storySnapshot() { return courseSnap('story', storylib); }
+function historySnapshot() { return courseSnap('history', historylib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1569,6 +1585,8 @@ const NEW_COURSES = [
   { key: 'econ', lib: econlib, zh: '经济学|经济|通货膨胀|通胀|失业|利息|GDP|供需|市场经济|股市|债券|汇率|关税', en: 'econom|inflation|unemployment|interest rate|gdp|stock market|bond|exchange rate', zhName: '经济学', enName: 'economics', snap: econSnapshot },
   { key: 'lifephil', lib: lifephillib, zh: '人生哲学|人生课|活得明白|人生', en: 'life philosophy', zhName: '人生哲学（人生课）', enName: 'life philosophy', snap: lifephilSnapshot },
   { key: 'world', lib: worldlib, zh: '世界知识|万物|世界百科', en: 'world knowledge', zhName: '世界知识（万物百科）', enName: 'world knowledge', snap: worldSnapshot },
+  { key: 'story', lib: storylib, zh: '故事|小说|创作|写作', en: 'story|novel|writing|storytelling', zhName: '故事创作（小说写作）', enName: 'storytelling & novel writing', snap: storySnapshot },
+  { key: 'history', lib: historylib, zh: '世界历史|历史|大事记', en: 'world history|history|events', zhName: '世界历史（各国大事记）', enName: 'world history', snap: historySnapshot },
 ];
 
 function sessionContext(key) {
@@ -3519,6 +3537,10 @@ function respondCore(rawText, sessionId, uid) {
       setMeta('pending_' + uid + '_' + sid, text.slice(0, 120));
       return { reply: pack.uncertain.replace('{mem}', mems[0].text.slice(0, 100)), thought: reflectIfDue(uid) };
     }
+    if (WHY_STRUCT_RE.test(ns)) {
+      const wtopic = ns.replace(WHY_STRUCT_RE, '').replace(/^[你我他她它这那和与请帮给跟对问会\s,，.。!！?？]+/g, '').replace(/(是|的|了|呢|吗|啊|呀)$/g, '').trim().slice(0, 24) || '这件事';
+      return { reply: pick(pack.whyStruct).replace(/\{topic\}/g, wtopic), thought: reflectIfDue(uid) };
+    }
     setMeta('pending_' + uid + '_' + sid, text.slice(0, 120));
     return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
@@ -3674,7 +3696,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3744,7 +3766,7 @@ function respond(rawText, sessionId, uid) {
 
 const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };
