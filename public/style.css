@@ -49,7 +49,7 @@ header {
 .title {
   font-family: "Avenir Next", "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 21px;
-  font-weight: 300;
+  font-weight: 700;
   letter-spacing: 7px;
   background: linear-gradient(180deg, #ffffff 0%, #cfe0f7 60%, #8fa8d8 100%);
   -webkit-background-clip: text;
@@ -403,7 +403,7 @@ footer {
 .auth-brand {
   font-family: "Avenir Next", "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 46px;
-  font-weight: 200;
+  font-weight: 700;
   letter-spacing: 10px;
   text-align: center;
   background: linear-gradient(180deg, #ffffff 0%, #d4e2fa 55%, #93a9d4 100%);
@@ -463,3 +463,62 @@ footer {
 
 .mode-row { display: flex; justify-content: flex-end; padding: 0 14px 6px; }
 .mode-row .seg button { padding: 3px 12px; font-size: 12px; }
+
+/* ---------- 简介行（设置面板内） ---------- */
+.profile-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.profile-box #setUser { color: var(--text); font-weight: 600; font-size: 13px; }
+
+/* ---------- 白页黑字（浅色）主题 ---------- */
+body[data-theme="light"] {
+  --bg1: #eef2fb;
+  --bg2: #e2ecf9;
+  --bg3: #fbe9f1;
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-solid: rgba(255, 255, 255, 0.94);
+  --stroke: rgba(15, 23, 42, 0.16);
+  --bubble-user: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+  --bubble-mind: linear-gradient(135deg, #ffffff 0%, #e8edf5 100%);
+  --text: #0f172a;
+  --dim: #475569;
+  --accent: #4f46e5;
+  --accent2: #0f766e;
+  --good: #16a34a;
+  --bad: #dc2626;
+  --danger: #dc2626;
+}
+body[data-theme="light"]::before {
+  background:
+    radial-gradient(600px 400px at 15% 10%, rgba(79, 70, 229, 0.10), transparent 60%),
+    radial-gradient(700px 500px at 85% 90%, rgba(2, 132, 199, 0.10), transparent 60%),
+    radial-gradient(500px 380px at 70% 20%, rgba(219, 39, 119, 0.06), transparent 60%);
+}
+body[data-theme="light"] .title {
+  background: linear-gradient(180deg, #0f172a 0%, #334155 60%, #64748b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: none;
+}
+body[data-theme="light"] .auth-brand {
+  background: linear-gradient(180deg, #0f172a 0%, #334155 55%, #64748b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body[data-theme="light"] .icon-btn { background: rgba(15, 23, 42, 0.06); }
+body[data-theme="light"] .icon-btn:hover { background: rgba(15, 23, 42, 0.12); }
+body[data-theme="light"] .settings-panel { background: rgba(255, 255, 255, 0.72); }
+body[data-theme="light"] .settings-panel select,
+body[data-theme="light"] #langSel { background: rgba(15, 23, 42, 0.06); }
+body[data-theme="light"] .room-item:hover { background: rgba(15, 23, 42, 0.06); }
+body[data-theme="light"] .intro { color: #334155; border-color: rgba(15, 23, 42, 0.25); background: rgba(255, 255, 255, 0.6); }
+body[data-theme="light"] .msg .tools .chip { background: rgba(15, 23, 42, 0.06); }
+body[data-theme="light"] .msg .tools .chip:hover { background: rgba(15, 23, 42, 0.12); }
+body[data-theme="light"] #selBar button,
+body[data-theme="light"] #input { background: rgba(15, 23, 42, 0.06); box-shadow: none; }
+body[data-theme="light"] .tl-wrap { background: rgba(255, 255, 255, 0.6); }
+body[data-theme="light"] .clock { color: #4f46e5; }
+body[data-theme="light"] .ai-notice { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.35); color: #b91c1c; }
+body[data-theme="light"] .modal { background: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(241, 245, 249, 0.98)); box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25); }
+body[data-theme="light"] .modal input,
+body[data-theme="light"] .auth-btn { background: rgba(15, 23, 42, 0.05); }
+body[data-theme="light"] .modal-mask { background: rgba(241, 245, 249, 0.72); }
+body[data-theme="light"] .persist-warn { color: #92400e; background: rgba(252, 211, 77, 0.25); border-color: rgba(217, 119, 6, 0.4); }

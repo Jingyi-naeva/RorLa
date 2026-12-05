@@ -46,6 +46,14 @@
   }
   applyFont((localStorage.getItem('mind_font') || 'md'));
   fontSeg.querySelectorAll('button').forEach(b => { b.onclick = () => applyFont(b.dataset.font); });
+  const themeSeg = document.getElementById('themeSeg');
+  function applyTheme(th) {
+    document.body.dataset.theme = (th === 'light') ? 'light' : 'dark';
+    try { localStorage.setItem('mind_theme', document.body.dataset.theme); } catch (e) {}
+    themeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.theme === document.body.dataset.theme));
+  }
+  applyTheme(localStorage.getItem('mind_theme') || 'dark');
+  themeSeg.querySelectorAll('button').forEach(b => { b.onclick = () => applyTheme(b.dataset.theme); });
   const modeSeg = document.getElementById('modeSeg');
   let chatMode = localStorage.getItem('mind_mode') || 'normal';
   function applyMode(m) { chatMode = m; try { localStorage.setItem('mind_mode', m); } catch (e) {} modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); }
@@ -427,24 +435,19 @@
 
   /* ---------- 账号 ---------- */
   function renderUserArea(user) {
+    const su = document.getElementById('setUser');
+    if (su) su.textContent = user ? '👤 ' + user.username : '👤 –';
     userArea.textContent = '';
-    if (user) {
-      const name = document.createElement('span');
-      name.textContent = '👤 ' + user.username;
-      const out = document.createElement('span');
-      out.textContent = T('logout');
-      out.onclick = () => {
-        if (!confirm(T('logoutCf'))) return;
-        api('/api/logout', { method: 'POST' });
-        token = '';
-        localStorage.removeItem('mind_token');
-        localStorage.removeItem('mind_user');
-        renderUserArea(null);
-        loadRooms(); loadHistory();
-      };
-      const pwd = document.createElement('span');
-      pwd.textContent = T('changePass');
-      pwd.onclick = async () => {
+    if (!user) {
+      const btn = document.createElement('span');
+      btn.textContent = T('login') + ' / ' + T('register');
+      btn.onclick = () => openAuth('login');
+      userArea.appendChild(btn);
+    }
+  }
+  const setPass = document.getElementById('setPass');
+  if (setPass) setPass.onclick = doChangePass;
+  async function doChangePass() {
         try {
           let sentTo = '';
           const r1 = await api('/api/password-code', { method: 'POST', body: {} });
@@ -474,15 +477,7 @@
           const r3 = await api('/api/password', { method: 'POST', body: { code: code.trim(), newPassword: newP } });
           const d3 = await r3.json();
           alert(d3.error ? ('修改失败：' + d3.error) : '密码已修改，其他设备已自动退出');
-        } catch (e) { alert(T('netErrShort')); }
-      };
-      userArea.append(name, pwd, out);
-    } else {
-      const btn = document.createElement('span');
-      btn.textContent = T('login') + ' / ' + T('register');
-      btn.onclick = () => openAuth('login');
-      userArea.appendChild(btn);
-    }
+    } catch (e) { alert(T('netErrShort')); }
   }
 
   function openAuth(mode) {

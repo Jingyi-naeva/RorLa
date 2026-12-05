@@ -23,6 +23,12 @@
         </div>
       </div>
       <div class="set-row">
+        <span data-i18n="theme">主题</span>
+        <div class="seg" id="themeSeg">
+          <button data-theme="dark" data-i18n="themeDark">深色</button><button data-theme="light" data-i18n="themeLight">白页黑字</button>
+        </div>
+      </div>
+      <div class="set-row">
         <span data-i18n="language">语言</span>
         <select id="langSel"></select>
       </div>
@@ -31,9 +37,12 @@
         <select id="tlCountry" data-i18n-aria="pickCountry" aria-label="选择国家"></select>
       </div>
       <div class="set-row">
-        <span data-i18n="account">账号</span>
-        <div class="seg">
-          <button id="setLogout" data-i18n="logout">退出登录</button><button id="setDelete" class="danger" data-i18n="delAccount">删除账号</button>
+        <span data-i18n="profile">简介</span>
+        <div class="profile-box">
+          <span id="setUser">👤 –</span>
+          <div class="seg">
+            <button id="setPass" data-i18n="changePass">改密码</button><button id="setLogout" data-i18n="logout">退出登录</button><button id="setDelete" class="danger" data-i18n="delAccount">删除账号</button>
+          </div>
         </div>
       </div>
     </div>
