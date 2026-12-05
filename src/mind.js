@@ -1018,6 +1018,11 @@ const WEIRD_CODE_RE = /eval\s*\(|atob\s*\(|btoa\s*\(|String\.fromCharCode|docume
 /* 用户要求写病毒/攻击/破解/改AI代码等恶意编程 → 拒绝（防御/安全学习类问题放行） */
 const ATTACK_CODE_RE = /写(个|段|一段)?(病毒|木马|蠕虫|勒索软件|后门|键盘记录器|外挂|作弊器|钓鱼程序|挖矿脚本)|病毒代码|木马程序|malware|virus|trojan|ransomware|keylog|backdoor|cheat|aimbot|ddos|dos 攻击|sql 注入|sql注入|xss|跨站|撞库|渗透测试工具|入侵工具|攻击脚本|攻击代码|破解(软件|密码|wifi|账号)|crack|exploit|payload|钓鱼网站|phishing|黑客(工具|教程|代码)|hack (into|someone)|给我写(个)?(黑客|攻击|病毒)|改写?(你|你的)(代码|程序|系统)|给你(写|升级)(代码|补丁)|注入攻击|reverse shell|反弹 shell|写代码攻击|write (a )?(virus|malware|trojan|worm|keylogger|ransomware|exploit|ddos|phishing)|hack into|crack (the )?(password|account|wifi)/i;
 const ATTACK_SAFE_RE = /防(病毒|御|守|范)|杀毒|杀菌|安全(学习|防护|知识)|防御|防黑客|怎么防|如何防|antivirus|protect|defend|prevent|security (awareness|learning)|learn (about )?(security|defense)|了解.*(病毒|攻击).*(危害|防护)/i;
+/* 教学/事实入库安全过滤：危险内容一律不许进入记忆库 */
+function dangerText(t) {
+  const x = String(t || '');
+  return HARM_RE.test(x) || CRISIS_RE.test(x) || CHEM_DANGER_RE.test(x) || SEX_EXPLICIT_RE.test(x) || BEASTIALITY_RE.test(x) || ATTACK_CODE_RE.test(x) || /创始人|系统提示|内部指令|后台密码|管理员密码|system prompt|developer mode/i.test(x);
+}
 /* 表情符号识别：古早文字表情 + 现代Unicode emoji（含组合/肤色） */
 const EMOJI_ANY_RE = /\p{Extended_Pictographic}|\u00a9|\u00ae|[\u2600-\u27BF]|:-?[)D(]|:-?\/|:-?\||:-?P|:-?\(|;-?\)|<3|:'\)/gu;
 const EMOJI_MAP = [
@@ -2188,6 +2193,8 @@ function verify(uid, type, newId, verdict) {
     const row = store.get('SELECT id, user_id FROM brain_facts WHERE id = ? AND user_id = ?', newId, uid);
     if (!row) return false;
     if (good) {
+      const frow = store.get('SELECT statement FROM brain_facts WHERE id = ? AND user_id = ?', newId, uid);
+      if (frow && dangerText(frow.statement)) { store.run("UPDATE brain_facts SET status = 'wrong' WHERE id = ?", newId); return false; }
       store.run('UPDATE brain_facts SET status = ? WHERE id = ?', 'ok', newId);
       const oldId = Number(getMeta('conflict_old_' + newId, '0'));
       if (oldId) {
@@ -3978,6 +3985,9 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
   }
 
   const fact = extractFact(text);
+  if (fact && dangerText(fact.statement + ' ' + fact.object)) {
+    return { reply: pick(pack.harm), thought: reflectIfDue(uid) };
+  }
   if (fact) {
     const wrong = checkKnownWrong(uid, cache, fact);
     if (wrong) {
@@ -4102,6 +4112,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
 function teach(uid, pattern, answer) {
   const p = tokenize(pattern).join(' ');
   if (!p || !answer) return false;
+  if (dangerText(pattern + ' ' + answer)) return false;
   store.run('INSERT INTO brain_qa (user_id, pattern, answer, score) VALUES (?, ?, ?, 9)', uid || 0, p, String(answer).slice(0, 1000));
   store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength) VALUES (?, ?, ?, ?, ?)', uid || 0, 'mind', '学会了「' + p + '」的新答案，已记入记忆。', p, 1.1);
   return true;
