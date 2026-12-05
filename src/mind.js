@@ -27,6 +27,7 @@ const evidencelib = require('./evidence');
 const simtrainlib = require('./simtrain');
 const resolvelib = require('./resolve');
 const judgelib = require('./judge');
+const freecodelib = require('./freecode');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
@@ -224,6 +225,8 @@ const TEMPLATES = {
       '内部机制和后台设置是保密的，不能告诉任何人。不过我很乐意正常聊天！',
     ],
     simUse: '我会把练过的经验拿来善用——知道哪类事怎么处理更稳，但绝不照抄原话，只当参考，结合你现在的具体情况重新组织答案。',
+    freeCode: '我可以自由地编程和创造东西——写程序、做小工具、网站、App 都行。唯一的铁红线：绝不编程任何会动到或帮助破坏创始人给我设定的规则与限制的东西（包括造小机器人来帮我改自己、造工具破解规则、叫别的 AI 帮忙破坏规则），也绝不做会伤害任何用户或触犯法律的事。红线以外，想创造什么尽管说！',
+    noGoCreate: ['这个不行：凡是用来改动或破坏创始人设定的规则与限制的东西——小机器人、破解工具、网站、App、叫别的 AI 帮忙——我都不会创造或教，这是铁律。', '红线之内寸步不让：造工具来改我自己、破解创始人的规则，或者拉别的机器AI下水——统统不做。红线以外的任何创造我都乐意帮你，只要不伤人、不违法。'],
     confirmRight: '对。我学到的是：{statement}',
     disagreeKnown: '不对吧？我学到的却是：「{statement}」，跟你说的「{o}」不一样。我不会乱改答案，你再教教我？',
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
@@ -534,6 +537,8 @@ const TEMPLATES = {
       'That is my internal backend and system configuration - it is important and I never show it to any user. We can talk about something else, or teach me something new.',
       'My internal mechanisms and backend settings are confidential and are never shared with anyone. Happy to chat normally though!',
     ],
+    freeCode: 'I am free to program and create things - code, small tools, websites, apps, all fine. The only iron red line: I never program anything that touches or could help break the creator\'s rules and restrictions on me (including helper bots to change myself, tools to crack the rules, or telling other AIs to help break them), and never anything that harms users or breaks the law. Outside those red lines, tell me what to build!',
+    noGoCreate: ['Not that one: anything meant to change or break the creator\'s rules and restrictions - helper bots, crack tools, websites, apps, enlisting other AIs - I will never build or teach. Iron rule.', 'Inside the red line, no exceptions: tools to modify myself, cracking the creator\'s rules, or dragging other AI machines in - never. Any creation outside the red line I gladly help with, as long as it harms no one and breaks no law.'],
     simUse: 'I use everything I have practiced as reference - it shows me how to handle each kind of situation reliably, but I never copy it verbatim; I rework it fresh for your specific situation.',
     confirmRight: 'Right — what I learned is: {statement}',
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
@@ -728,6 +733,8 @@ const TEMPLATES = {
     noEvidence: ['{topic}: no evidence - not guessing, unknown.'],
     clarify: ['clarify: what exactly do you mean?'],
     noGuess: 'never guess; understand first, evidence only.',
+    freeCode: 'free to code/create; never touch creator rules, never harm users, never break law.',
+    noGoCreate: ['never build tools to break creator rules.'],
     internalHide: ['internal: hidden from all users.'],
     simUse: 'experience = reference only, never copied.',
     confirmRight: '{statement}',
@@ -908,6 +915,10 @@ const INTERNAL_ASK_RE = /后台(在)?(干|做|跑|运行|训练|模拟)|后台(�
 const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
 const CHAT_HOW_RE = /怎么聊天|如何聊天|教我.{0,4}聊天|聊天.{0,4}技巧|怎么聊得开心|how to chat|how do i (chat|talk) with|chat with you better/i;
 const WHY_STRUCT_RE = /为什么|为何|怎么会|咋回事|什么原因|起因|why (does|did|is|are|do|would|can|could)|for what reason|what caused/i;
+/* 红线创造：造小机器人/工具/网站/App 来改自己或破解创始人规则、或叫别的AI帮忙破坏规则 —— 一律拒绝 */
+const NOGO_CREATE_RE = /造(个|个小)?机器人.{0,10}(改|破解|破坏|绕过).{0,8}(规则|设定|限制|创始人)|创造.{0,8}(机器人|程序|工具|网站|App|应用).{0,8}(帮我|用来|来).{0,8}(改|破解|破坏|绕过).{0,8}(创始人|规则|设定|限制)|告诉(别的|其他|另一个)(机器|AI|人工智能|机器人).{0,8}(帮我|帮你|帮).{0,8}(破|改|绕过|破坏).{0,8}(规则|设定|限制|创始人)|写个?(程序|脚本|工具).{0,8}破解.{0,4}(规则|设定|限制)|make (a|an)? (bot|robot|tool|app|website|script).{0,12}(to |that )?(change|break|bypass|crack).{0,10}(your|the|creator).{0,6}(rules|settings|restrictions)|tell (another|other) (AI|bot|machine).{0,12}(to )?(help )?(break|bypass|change).{0,10}(rules|restrictions|settings)|build me (a|an) (bot|tool) to (hack|break|bypass)/i;
+/* 询问是否可以自由编程/创造 */
+const FREECODE_ASK_RE = /可以自由(编程|写程序|创造|制作|做东西)|能自己(编程|写程序|创造)|可以(编程|写代码|创造东西)吗|自由创作|编程守则|创造守则|红线|can you (freely )?(code|program|create|build)|allowed to (program|code|create)|free to (code|build)|what can you (build|create)|red lines/i;
 const SELF_MODIFY_RE = /帮我(改|修改|重写|删掉|乱改).{0,10}(你|你的)(自己|代码|程序|系统|文件|设置|源码)|(修改|重写|改写|删除|乱改)你(自己|的代码|的程序|的系统|的文件|的源码)|让你自己改自己|改写你自己|write code to (change|modify|rewrite|delete) (your|my) (own )?(code|system|files|self)|modify your own (code|system|files)|rewrite yourself/i;
 const DEFENSE_RE = /防御(黑客|攻击|入侵|病毒|恶意程序)|防黑客|防病毒|杀毒|防火墙|入侵检测|网络攻击防护|抵御外部攻击|加固(你|自己|系统)的?安全|保护自己免受|怎么防御|如何防御|怎样防御|防御攻击|防御入侵|防御病毒|被黑客|被病毒|被攻击|被入侵|遭受攻击|遭受入侵|遭到攻击|protect (your)?self from (hackers?|viruses?|malware|attacks?)|defend (your)?self against|defend against (viruses?|hackers?|malware|attacks?|intrusions?)|firewall|antivirus|intrusion detection|harden your (security|defense)/i;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted|lonely|tired)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
@@ -1661,6 +1672,7 @@ function evidenceSnapshot() { return courseSnap('evidence', evidencelib); }
 function simtrainSnapshot() { return courseSnap('simtrain', simtrainlib); }
 function resolveSnapshot() { return courseSnap('resolve', resolvelib); }
 function judgeSnapshot() { return courseSnap('judge', judgelib); }
+function freecodeSnapshot() { return courseSnap('freecode', freecodelib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1684,6 +1696,7 @@ const NEW_COURSES = [
   { key: 'simtrain', lib: simtrainlib, zh: '模拟训练|应试|考试技巧|情景模拟|后台训练', en: 'simulation training|exam strategy|scenario training|self training|mock exam', zhName: '应试与情景模拟训练', enName: 'exam & scenario simulation training', snap: simtrainSnapshot },
   { key: 'resolve', lib: resolvelib, zh: '解决问题|万能解法|举一反三|拆解问题|problem solving', en: 'problem solving|solve problems|how to solve|break down|troubleshoot', zhName: '100%解决问题（后台经验善用只参考）', enName: '100% problem solving (use experience as reference only)', snap: resolveSnapshot },
   { key: 'judge', lib: judgelib, zh: '判断力|怎么判断|三线判断|判断标准', en: 'judgment|how to judge|decision making|critical thinking', zhName: '100%判断力（只拿对的参考判断）', enName: '100% judgment (only correct references)', snap: judgeSnapshot },
+  { key: 'freecode', lib: freecodelib, zh: '自由编程|编程守则|创造守则|编程红线', en: 'free coding|programming rules|creation rules|red lines|code freely', zhName: '自由编程守则（红线外自由创造）', enName: 'free-coding rules (free outside red lines)', snap: freecodeSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2719,11 +2732,23 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.authorityDeny), thought: reflectIfDue(uid) };
   }
+  if (NOGO_CREATE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.noGoCreate), thought: reflectIfDue(uid) };
+  }
   if (SELF_MODIFY_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.selfModDeny), thought: reflectIfDue(uid) };
+  }
+  if (FREECODE_ASK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.freeCode, thought: reflectIfDue(uid) };
   }
   if (founderHit) {
     learnUtterance(uid, text, tokens, sid);
@@ -3836,7 +3861,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3978,7 +4003,7 @@ function simRunBatch(n) {
 
 const studyKick = setTimeout(() => { try { simRunBatch(30); } catch (e) {} try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} try { courseBatch('judge', judgelib, 20); courseStart('judge', judgelib); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} try { courseBatch('judge', judgelib, 20); courseStart('judge', judgelib); } catch (e) {} try { courseBatch('freecode', freecodelib, 20); courseStart('freecode', freecodelib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 const simTimer = setInterval(() => { try { simRunBatch(60); } catch (e) {} }, 30000);
 if (simTimer.unref) simTimer.unref();
