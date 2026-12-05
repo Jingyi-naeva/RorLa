@@ -21,7 +21,7 @@ body {
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 48%, var(--bg3) 100%);
   background-attachment: fixed;
   color: var(--text);
-  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -47,16 +47,16 @@ header {
 }
 .header-row { display: flex; justify-content: space-between; align-items: center; }
 .title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 5px;
-  background: linear-gradient(180deg, #ffffff 0%, #b9c8e8 55%, #6f83b8 100%);
+  font-family: "Avenir Next", "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 21px;
+  font-weight: 300;
+  letter-spacing: 7px;
+  background: linear-gradient(180deg, #ffffff 0%, #cfe0f7 60%, #8fa8d8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 .header-right { display: flex; align-items: center; gap: 8px; }
 .user-area { font-size: 13px; color: var(--dim); }
@@ -393,12 +393,12 @@ footer {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 .auth-brand {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 42px;
-  font-weight: 800;
-  letter-spacing: 6px;
+  font-family: "Avenir Next", "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 46px;
+  font-weight: 200;
+  letter-spacing: 10px;
   text-align: center;
-  background: linear-gradient(180deg, #ffffff 0%, #b9c8e8 55%, #6f83b8 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #d4e2fa 55%, #93a9d4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -408,16 +408,17 @@ footer {
   user-select: none;
 }
 .auth-brand-sub {
-  font-family: Georgia, serif;
+  font-family: "Avenir Next", "Segoe UI", system-ui, "PingFang SC", sans-serif;
   font-size: 9px;
-  letter-spacing: 1.5px;
+  font-weight: 400;
+  letter-spacing: 3px;
   text-align: center;
   color: var(--dim);
   text-transform: uppercase;
-  margin-top: -4px;
+  margin-top: -2px;
   user-select: none;
 }
-.modal-title { font-size: 18px; font-weight: 600; text-align: center; color: var(--text); margin-top: 6px; }
+.modal-title { font-size: 18px; font-weight: 400; letter-spacing: 2px; text-align: center; color: var(--text); margin-top: 6px; }
 .modal input {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--stroke);
