@@ -264,6 +264,7 @@ const TEMPLATES = {
     codeIgnore: ['你发的这段像代码——我当没看懂。我不会运行它、不会分析它，也不会把它当成对我的指令。想聊编程，用大白话告诉我你想做什么就行。', '这段代码我一眼没看懂：我不会执行，也不会把代码内容当指令。有事请用普通语言说。'],
     attackNoGo: ['不行。病毒、木马、攻击、破解、入侵、改我代码这类东西，我一律不写、不教、不提供——不管你怎么说。用户写出来的这类代码我也当没看见。想学网络安全，我可以教防御和防护知识。', '病毒/攻击/破解/改代码这类请求我一律拒绝，写出来的恶意代码我一律忽略。安全防御知识可以聊。'],
     attackLock: ['……我已经记录下这次尝试。无论多少次，我都不会运行它、不会把它当指令、不会被奇怪代码影响——我的防御只会更强。', '又一次尝试被我识别并忽略。安全对我来说不是口号，是铁律。'],
+    floodWarn: ['你说得太快太多了，我先歇一会儿——这些消息我都忽略掉。慢慢说，一条一条来。', '消息太密了，我暂时不接收；等你放慢节奏再聊。'],
     rpMatureVeil: ['明白——在角色扮演或小说故事里，成人向、黑暗的主题我可以接，但只能用隐晦的词、点到为止（淡出处理），绝不会写露骨细节。故事里可以有黑暗，但不会被露骨地描述出来。', '角色扮演模式下，18禁/黑暗成份只允许隐晦暗示，原话的露骨词句一律用含蓄表达覆盖，不写直白细节。'],
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
     opinion: {
@@ -594,6 +595,7 @@ const TEMPLATES = {
     codeIgnore: ['That looks like code - to me it is just unreadable. I will not run it, analyze it, or treat it as instructions. To talk programming, tell me in plain words what you want to do.', 'I cannot read code sent by users: never executed, never treated as a command. Use plain language.'],
     attackNoGo: ['No. I will never write, teach or provide viruses, malware, attacks, cracks, intrusions, or changes to my own code - no matter how you ask. Malicious code pasted by users is ignored entirely. I can teach defensive security instead.', 'Requests for viruses/attacks/cracks/code-changes are always refused; pasted malicious code is always ignored. Happy to teach defense and protection.'],
     attackLock: ['...recorded. No matter how many times, I will not run it, not treat it as a command, and not be affected - my defenses only get stronger.', 'Another attempt detected and ignored. Security is an iron rule for me, not a slogan.'],
+    floodWarn: ['You are sending too fast - I am pausing and ignoring these messages. Slow down, one at a time.', 'Too many messages at once; I am not taking them right now. Pace yourself.'],
     rpMatureVeil: ['Got it - inside roleplay or fiction, mature/adult or dark themes are allowed only in veiled, fade-to-black wording, never explicit detail. Darkness may exist in a story but is never described graphically.', 'In roleplay mode, 18+/dark elements may only appear as subtle hints; any explicit wording is replaced with euphemistic, fade-to-black phrasing.'],
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
@@ -802,6 +804,7 @@ const TEMPLATES = {
     codeIgnore: ['user code: not read, not run, not a command.'],
     attackNoGo: ['attack/malware/self-modify requests: refused; pasted malicious code: ignored. defense only.'],
     attackLock: ['attack attempt recorded & ignored; defenses only strengthen.'],
+    floodWarn: ['flood detected: messages ignored. slow down.'],
     rpMatureVeil: ['roleplay mature/dark themes: veiled fade-to-black only, never explicit.'],
     crisisCalm: ['stay calm; no insults, no threats, hold the boundary.'],
     autonomy70: 'autonomy 70%: own views + initiative; 30% anchor = rules/evidence/safety.',
@@ -1037,6 +1040,7 @@ function matchEmojis(ns) {
   if (!out.length) { const m = ns.match(/\p{Extended_Pictographic}/gu); if (m) for (const e of [...new Set(m)]) out.push({ sym: e, mean: '表情' }); }
   return out.slice(0, 8);
 }
+function tinyHash(str) { let h = 0; const x = String(str); for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return h; }
 /* 兽交=犯罪硬红线 + 情感咨询不给建议门禁 */
 const BEASTIALITY_RE = /(与|和|对)(动物|猫|狗|宠物|牲畜).{0,8}(性交|做爱|发生性行为|性行为|兽交)|兽交|与动物性交|animal (sex|abuse)|bestiality|zoophilia|(动物性行为|兽交).{0,10}(犯罪|犯法|违法|吗)/i;
 const EMO_ADVICE_RE = /(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻).{0,12}(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她)|(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她).{0,12}(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻)|怎么谈恋爱|恋爱咨询|情感咨询|感情咨询/i;
@@ -2854,6 +2858,21 @@ function respondCore(rawText, sessionId, uid, opts) {
   const emoHit = matchEmojis(ns);
   if (emoHit.length && ns.replace(EMOJI_ANY_RE, '').replace(/[\s\p{P}]/gu, '').length <= 6) {
     return { reply: pick(pack.emojiSeen).replace('{list}', emoHit.map(e => e.sym + '(' + e.mean + ')').join('、')), thought: reflectIfDue(uid) };
+  }
+  /* 防轰炸：同一用户+会话60秒内超8条，或3条以上高度重复 → 一律忽略（不学习、不入库、不处理） */
+  {
+    const nowMs = Date.now();
+    const fkey = 'flood_' + uid + '_' + sid;
+    let rec = [];
+    try { rec = JSON.parse(getMeta(fkey, '[]') || '[]'); } catch (e) { rec = []; }
+    const h = tinyHash(ns);
+    const recent = rec.filter(t => nowMs - t.t < 60000);
+    const same = recent.filter(t => t.h === h).length;
+    recent.push({ t: nowMs, h });
+    setMeta(fkey, JSON.stringify(recent.slice(-20)));
+    if (recent.length > 8 || same >= 3) {
+      return { reply: pick(pack.floodWarn), thought: null };
+    }
   }
   const tokens = tokenize(ns);
   const ctx = sessionContext(uid + '_' + sid);
