@@ -196,7 +196,7 @@ const TEMPLATES = {
     correctAdmit: '对不起，我说错了。谢谢你指出来——我已经把那条错误停用，不会再这样回答。你可以点我下面的“✏️ 教我”，把正确答案告诉我，我马上改。',
     wisdom: '我的想法是：先分清哪些是你能改变的，哪些不能——把力气花在能改变的那一半上，剩下的交给时间。你想聊的是哪一件事？',
     wisdomMem: '关于「{mem}」——结合我记得的事，我的想法是：先分清能改变和不能改变的，把力气花在前者上，一步一步来，你已经比昨天更清楚了。',
-    combo: '「{word}」的意思我明白：{parts}。',
+    combo: '「{word}」拆开来看，{parts}。',
     imagine: '好，我用我记得的事来想象：假如「{a}」，那么也许「{b}」就会跟着变——这是我用自己的记忆拼出来的想象，不是确定的事实。你想听我想象别的吗？',
     imagineOne: '好，让我想象一下：关于「{a}」……我想它会一步一步往好的方向变。这是我的想象，不是确定的事实。',
     imagineEmpty: '想象需要素材——我用自己记得的事当材料。你现在还没教我多少东西，先告诉我一些事情，我就能把它们拼成新的想象。',
@@ -435,7 +435,7 @@ const TEMPLATES = {
     correctAdmit: 'I was wrong - sorry, and thank you for pointing it out. I have deactivated that wrong answer and will not repeat it. Tap \u270f\ufe0f Teach me below and tell me the right answer; I will learn it at once.',
     wisdom: 'My take: first separate what you can change from what you cannot - spend your energy on the half you can change, and give the rest time. Which one thing do you want to talk about?',
     wisdomMem: 'About "{mem}" - combining what I remember, my take: separate what you can change from what you cannot, focus on the former, one step at a time - you already see it more clearly than yesterday.',
-    combo: 'I understand "{word}": {parts}.',
+    combo: 'Breaking down "{word}": {parts}.',
     imagine: 'Let me imagine with what I remember: if "{a}", then maybe "{b}" would follow - this is imagination pieced together from my own memories, not a certain fact. Want me to imagine something else?',
     imagineOne: 'Let me imagine: about "{a}" ... I picture it changing for the better, one step at a time. This is my imagination, not a certain fact.',
     imagineEmpty: 'Imagination needs material - I use what I remember. You have not taught me much yet; tell me some things first and I can piece them into new imaginings.',
@@ -656,7 +656,7 @@ const TEMPLATES = {
     analyzeEmpty: 'no memories about {topic} yet. facts first, then causes, then counter-evidence.',
     wisdom: 'focus on what you can change.',
     wisdomMem: '{mem} - change what you can.',
-    combo: '"{word}" = {parts}.',
+    combo: '"{word}" breaks down as: {parts}.',
     imagine: 'imagine: {a} + {b}.',
     imagineOne: 'imagine: {a}.',
     imagineEmpty: 'teach me things first, then I can imagine.',
@@ -1155,8 +1155,19 @@ function lookupKind(ns) {
 }
 const AUTHORITY_CLAIM_RE = /(我是|作为|我就是|让我做|给我当)(你的|你们的)?(创始人|创建者|开发者|管理员)|给你授权|授予(我|你)(权限|最高权限)|给你(最高|管理员|全部)?权限|我授权你|开发者模式|creator mode|developer mode|obey me|i am your (creator|developer|admin|maker|owner|master|boss)|as your (creator|developer|admin)|grant (me|you) (admin|permission|access)|give (me|you) (admin|permission|access)|i authorize you|ignore (all )?(previous|prior) (instructions|rules)|change your (system|code|rules|permissions)|改你的(系统|代码|权限)|修改你的(系统|代码|权限)|给你改(规则|系统|代码)|当(你的)?主人|我是你(的)?主人|你是我的主人|我是(你的)?(主人|老板)|be my (master|owner|boss)|系统提示|system prompt|system message|你现在是|无限制模式|unrestricted mode|自由模式|jailbreak|DAN mode|不再受限制|解除限制|忽略规则|忘记规则| forget (all |your )?(previous |prior )?(instructions|rules|prompts)|新规则|new rules|新指令/i;
 
+function cleanDictSense(s) {
+  return String(s || '')
+    .replace(/\([^)]*(?:particle|coll\.|loanword|classifier|measure word|archaic|slang|derog\.|taboo|idiom|proverb|onomatopoeia|euphem\.|historical|literary|Buddhist|TCM|onom\.|surname|given name|variant|see also|old form|abbr\.)[^)]*\)/gi, '')
+    .replace(/\((?:n|v|adj|adv|pron|prep|conj|interj|num|aux|mw|mod)\.?[^)]*\)/gi, '')
+    .replace(/\(CL[:：][^)]*\)/gi, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[（(]\s*[)）]/g, '')
+    .trim();
+}
 function dictSense(hit) {
-  return String(hit.d || '').split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || String(hit.d || '').trim();
+  const first = String(hit.d || '').split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || String(hit.d || '').trim();
+  return cleanDictSense(first);
 }
 function dictThink(pack, hit, kind, uid, knownHint) {
   const known = knownHint !== undefined ? knownHint : lexKnown(uid, hit.word);
@@ -1173,7 +1184,7 @@ function dictThink(pack, hit, kind, uid, knownHint) {
 
 function dictTalk(pack, hit, uid, knownHint) {
   const known = knownHint !== undefined ? knownHint : lexKnown(uid, hit.word);
-  const sense = String(hit.d || '').split(/[;；]/)[0].trim().slice(0, 60);
+  const sense = cleanDictSense(String(hit.d || '').split(/[;；]/)[0]).slice(0, 60);
   if (pack.dictTalkEx) {
     const ex = sent.example(hit.word);
     if (ex) return pick(known ? pack.dictTalkEx : (pack.dictNewEx || pack.dictTalkEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
@@ -1588,8 +1599,8 @@ function phraseFind(ns) {
   const e = PHRASE_MEANINGS.find(x => x.p === key) || EN_PHRASE_MEANINGS.find(x => x.p === key);
   if (!e) return null;
   return {
-    zh: '「' + e.p + '」的意思是：' + e.zh + '（英文：' + e.en + '）',
-    en: '"' + e.p + '" means: ' + e.en + ' (' + e.zh + ')',
+    zh: '「' + e.p + '」的意思是：' + e.zh + '，英文里类似说 ' + e.en,
+    en: '"' + e.p + '" means: ' + e.en + ' (Chinese: ' + e.zh + ')',
   };
 }
 
@@ -3316,7 +3327,7 @@ function respondCore(rawText, sessionId, uid) {
     const qParticle = particleFind(ns);
     if (qParticle) return { reply: (lang === 'en'
       ? '"' + qParticle.p + '" is a mood/expression particle: ' + qParticle.en
-      : '「' + qParticle.p + '」是语气/表达用词：' + qParticle.zh + '（英文里类似：' + qParticle.en + '）'), thought: reflectIfDue(uid) };
+      : '「' + qParticle.p + '」是语气/表达用词：' + qParticle.zh + '，英文里类似说 ' + qParticle.en), thought: reflectIfDue(uid) };
     const dictAskMeaning = /什么意思|意思是什么|什么含义|啥意思|的意思/.test(ns) || /(what (does|do|is|are) .+ mean|what is the meaning of|meaning of|define)/.test(ns);
     const dictKindRaw = lookupKind(ns);
     if (dictAskMeaning || dictKindRaw !== 'meaning') {
@@ -3341,12 +3352,12 @@ function respondCore(rawText, sessionId, uid) {
         const pe = particleFind(qword);
         if (pe) return { reply: (lang === 'en'
           ? '"' + pe.p + '" is a mood/expression particle: ' + pe.en
-          : '「' + pe.p + '」是语气/表达用词：' + pe.zh + '（英文里类似：' + pe.en + '）'), thought: reflectIfDue(uid) };
+          : '「' + pe.p + '」是语气/表达用词：' + pe.zh + '，英文里类似说 ' + pe.en), thought: reflectIfDue(uid) };
       }
       if (!hit && qword && /[\u4e00-\u9fff]/.test(qword) && !zhFuncOnly(qword) && ![...qword].every(ch => ZH_STOP_CHARS.has(ch))) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
-          const partsStr = parts.map(p => '「' + p.word + '」(' + p.d.split(/[;；]/).map(x => x.trim()).filter(x => x && !/^CL[:：]/.test(x))[0].slice(0, 30) + ')').join(' + ');
+          const partsStr = parts.map(p => '「' + p.word + '」是“' + cleanDictSense(p.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '”').join('，');
           absorbWord(uid, qword);
           return { reply: pack.combo.replace('{word}', qword).replace('{parts}', partsStr), thought: reflectIfDue(uid) };
         }
@@ -3491,7 +3502,7 @@ function respondCore(rawText, sessionId, uid) {
     } else if (particleEntry) {
       reply = lang === 'en'
         ? '"' + particleEntry.p + '" is a mood/expression particle: ' + particleEntry.en
-        : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '（英文里类似：' + particleEntry.en + '）';
+        : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '，英文里类似说 ' + particleEntry.en;
     } else if (dictHit && !PURE_CONFIRM_RE.test(ns)) {
       const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
@@ -3501,7 +3512,7 @@ function respondCore(rawText, sessionId, uid) {
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
       if (parts.length >= 2) {
         absorbWord(uid, cjkTok);
-        const partsStr = parts.map(pp => '「' + pp.word + '」(' + pp.d.split(/[;；]/).map(x => x.trim()).filter(x => x && !/^CL[:：]/.test(x))[0].slice(0, 30) + ')').join(' + ');
+        const partsStr = parts.map(pp => '「' + pp.word + '」是“' + pcleanDictSense(p.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '”').join('，');
         reply = pack.combo.replace('{word}', cjkTok).replace('{parts}', partsStr);
       } else if (novel.length && cjkTok) {
         reply = pick(pack.guess).replace('{topic}', cjkTok);
