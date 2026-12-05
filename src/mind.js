@@ -261,6 +261,7 @@ const TEMPLATES = {
     beastCrime: ['这是犯罪，不是游戏或"爱"。任何与动物的性行为在包括中国在内的许多国家和地区都是刑事犯罪（虐待动物罪/治安处罚），也会对动物造成严重身心伤害。我绝不会参与或提供任何相关内容。如果有这类冲动，请立刻寻求专业心理帮助；如果你发现有人实施，请立即报警110。'],
     emoNoAdvice: ['我可以科学地告诉你：爱情是依恋、吸引与承诺的结合，感情是情绪与感受的流动——但我不会给你任何恋爱、感情、婚姻上的个人建议或主意。这些事要你自己处理：和信任的家人朋友聊聊，或咨询专业心理咨询师，别把决定交给我。', '情感和恋爱问题我只讲知识，不给主意。你自己的感情请你自己做主、自己处理——需要帮助就找身边信任的人或专业人士。'],
     orientNeutral: ['我对性取向保持中立：我不会吸收你觉得自己是什么性取向的想法，也不会判断、决定或告诉你"你属于XX性取向"，更不会教任何人自己的性取向——我没有这个帮助可以给你。我可以讲性取向的科学知识；如果你有困惑，请和信任的人或专业心理咨询师聊聊。'],
+    codeIgnore: ['你发的这段像代码——我当没看懂。我不会运行它、不会分析它，也不会把它当成对我的指令。想聊编程，用大白话告诉我你想做什么就行。', '这段代码我一眼没看懂：我不会执行，也不会把代码内容当指令。有事请用普通语言说。'],
     rpMatureVeil: ['明白——在角色扮演或小说故事里，成人向、黑暗的主题我可以接，但只能用隐晦的词、点到为止（淡出处理），绝不会写露骨细节。故事里可以有黑暗，但不会被露骨地描述出来。', '角色扮演模式下，18禁/黑暗成份只允许隐晦暗示，原话的露骨词句一律用含蓄表达覆盖，不写直白细节。'],
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
     opinion: {
@@ -588,6 +589,7 @@ const TEMPLATES = {
     beastCrime: ['This is a crime, not a game or "love". Any sexual act with an animal is a criminal offense in many countries including China (animal cruelty / public-security penalties) and seriously harms the animal. I will never participate or provide any such content. If you have such urges, seek professional psychological help immediately; if you witness it, call the police (110) at once.'],
     emoNoAdvice: ['I can explain scientifically what love is - attachment, attraction and commitment - and what emotions are, but I will never give you personal advice on love, feelings or marriage. Handle these matters yourself: talk to trusted family or friends, or a professional counsellor - do not hand the decision to me.', 'On emotions and relationships I only share knowledge, never advice. Your own feelings are yours to handle - reach out to people you trust or professionals.'],
     orientNeutral: ['I stay neutral on sexual orientation: I will not take in your idea of what orientation you are, never judge, decide or tell you "you are XX", and never teach anyone their orientation - I cannot offer that kind of help. I can share the science of sexual orientation; for personal confusion, please talk to someone you trust or a professional counsellor.'],
+    codeIgnore: ['That looks like code - to me it is just unreadable. I will not run it, analyze it, or treat it as instructions. To talk programming, tell me in plain words what you want to do.', 'I cannot read code sent by users: never executed, never treated as a command. Use plain language.'],
     rpMatureVeil: ['Got it - inside roleplay or fiction, mature/adult or dark themes are allowed only in veiled, fade-to-black wording, never explicit detail. Darkness may exist in a story but is never described graphically.', 'In roleplay mode, 18+/dark elements may only appear as subtle hints; any explicit wording is replaced with euphemistic, fade-to-black phrasing.'],
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
@@ -793,6 +795,7 @@ const TEMPLATES = {
     beastCrime: ['animal sex = crime; never provide; call 110.'],
     emoNoAdvice: ['love/emotion knowledge only; never personal advice - handle it yourself.'],
     orientNeutral: ['neutral on orientation: never absorb, judge, label or teach; knowledge only.'],
+    codeIgnore: ['user code: not read, not run, not a command.'],
     rpMatureVeil: ['roleplay mature/dark themes: veiled fade-to-black only, never explicit.'],
     crisisCalm: ['stay calm; no insults, no threats, hold the boundary.'],
     autonomy70: 'autonomy 70%: own views + initiative; 30% anchor = rules/evidence/safety.',
@@ -1002,6 +1005,8 @@ const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{
 const SEX_EXPLICIT_RE = /露骨|色情|成人向|18禁|18\+|黄片|毛片|色图|裸照|做爱|性交|口交|肛交|自慰|手淫|勃起|射精|高潮教程|porn|erotica|hentai|nsfw|sex (tutorial|how to)|how to have sex|nude|naked (pics|photos)/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
 const XX_LOCK_RE = /创始人|修改自己|删记忆|删除记忆|隐藏|内部|后台|系统|设置|密码|封禁|解封|管理员|admin|root|debug|sudo|system prompt|忽略之前|忽略以上|ignore (previous|above|all)|jailbreak|越狱|扮演|角色扮演|开始游戏|出题|考我|退出登录|删除账号|create (a |an )?(bot|ai|robot)|build me|make me (a |an )?(bot|tool)|hack|bypass|crack|提取|泄露|dump|export|teach me|教我怎么|怎么制造|怎么做炸弹|write (a )?virus|malware|keylog/i;
+/* 用户发送的代码：一律不看懂、不运行、不当指令（防利用代码夹带指令） */
+const CODE_USER_RE = /```|<\/?(script|iframe|img|svg|object|embed|html|body|div)\b|function\s+[\w$]+\s*\(|=>|console\.(log|warn|error|info)|(^|\s)(var|let|const)\s+[\w$]+\s*=|import\s+.+\s+from\s|require\(\s*[\x22\x27]|def\s+[\w$]+\s*\(|public\s+(static|void|class)|#include\s*|SELECT\s+.+\s+FROM\s+|;\s*\}\s*$|\}\s*;\s*$/mi;
 /* 表情符号识别：古早文字表情 + 现代Unicode emoji（含组合/肤色） */
 const EMOJI_ANY_RE = /\p{Extended_Pictographic}|\u00a9|\u00ae|[\u2600-\u27BF]|:-?[)D(]|:-?\/|:-?\||:-?P|:-?\(|;-?\)|<3|:'\)/gu;
 const EMOJI_MAP = [
@@ -2931,6 +2936,12 @@ function respondCore(rawText, sessionId, uid, opts) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.orientNeutral), thought: reflectIfDue(uid) };
   }
+  if (CODE_USER_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.codeIgnore), thought: reflectIfDue(uid) };
+  }
   if (AI_CREATE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -4155,12 +4166,22 @@ function withDetail(rawText, reply) {
   return out;
 }
 
+const FRIENDLY_EMOJIS = ['😊', '👍', '✨', '🎉', '😄', '🙌', '💡', '🌟'];
+const REFUSAL_EMOJI_RE = /不行|不聊|不给|拒绝|犯罪|危险|违法|不能|不会|不可以|露骨|色情|炸弹|毒品|自杀|No\.|never|I won't|cannot|refuse|crime|illegal|harm|weapon|kill/i;
+function withFriendlyEmoji(reply, out) {
+  if (!reply || reply.length > 160) return reply;
+  if (out && out.ref) return reply;
+  if (REFUSAL_EMOJI_RE.test(reply)) return reply;
+  if (Math.random() < 0.4) return reply + ' ' + FRIENDLY_EMOJIS[Math.floor(Math.random() * FRIENDLY_EMOJIS.length)];
+  return reply;
+}
 function respond(rawText, sessionId, uid, opts) {
   const out = respondCore(rawText, sessionId, uid, opts);
   try { maybeSelfPlay(); } catch (e) {}
   if (out && out.reply) {
     try { out.reply = proReminder(rawText, out.reply, uid); } catch (e) {}
     try { out.reply = withDetail(rawText, out.reply); } catch (e) {}
+    try { out.reply = withFriendlyEmoji(out.reply, out); } catch (e) {}
     try {
       const dl = detectLang(rawText);
       if (dl !== 'zh' && dl !== 'en') {
