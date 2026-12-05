@@ -57,6 +57,28 @@
     settingsPanel.hidden = !settingsPanel.hidden;
     settingsBtn.setAttribute('aria-expanded', String(!settingsPanel.hidden));
   };
+  /* ⚙️ 设置面板里的账号操作：退出登录（保留账号和全部资料）/ 删除账号（不可恢复） */
+  function doLogout() {
+    if (!confirm(T('logoutCf'))) return;
+    api('/api/logout', { method: 'POST' });
+    token = '';
+    localStorage.removeItem('mind_token');
+    localStorage.removeItem('mind_user');
+    renderUserArea(null);
+    loadRooms(); loadHistory();
+  }
+  const setLogout = document.getElementById('setLogout');
+  const setDelete = document.getElementById('setDelete');
+  if (setLogout) setLogout.onclick = doLogout;
+  if (setDelete) setDelete.onclick = async () => {
+    if (!confirm(T('delCf'))) return;
+    const r = await api('/api/account', { method: 'DELETE' });
+    if (r.error) { alert(r.error); return; }
+    token = '';
+    localStorage.removeItem('mind_token');
+    localStorage.removeItem('mind_user');
+    location.reload();
+  };
   api('/api/languages')
     .then(r => r.json())
     .then(data => {

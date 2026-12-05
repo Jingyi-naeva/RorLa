@@ -26,6 +26,12 @@
         <span data-i18n="language">语言</span>
         <select id="langSel"></select>
       </div>
+      <div class="set-row">
+        <span data-i18n="account">账号</span>
+        <div class="seg">
+          <button id="setLogout" data-i18n="logout">退出登录</button><button id="setDelete" class="danger" data-i18n="delAccount">删除账号</button>
+        </div>
+      </div>
     </div>
     <div class="stats" id="stats"></div>
     <div class="persist-warn" id="persistWarn" hidden>⚠️ 数据未启用云端持久化：服务器重启后账号和聊天记录会丢失。请在 Render 检查环境变量 TURSO_DATABASE_URL / TURSO_AUTH_TOKEN。</div>

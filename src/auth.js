@@ -275,6 +275,17 @@ function logout(req) {
   return true;
 }
 
+/* 注销只清会话，账号与全部聊天/学习数据保留；删除账号才彻底清除该 uid 的全部数据（不可恢复） */
+function deleteAccount(uid) {
+  if (!uid || uid < 1) return false;
+  for (const t of ['sessions', 'brain_memories', 'brain_qa', 'brain_facts', 'brain_assoc', 'brain_lex', 'brain_msg_feedback', 'chat_rooms']) {
+    try { store.run('DELETE FROM ' + t + ' WHERE user_id = ?', uid); } catch (e) {}
+  }
+  try { store.run("DELETE FROM meta WHERE k LIKE '%\\_' || ? ESCAPE '\\'", String(uid)); } catch (e) {}
+  try { store.run('DELETE FROM users WHERE id = ?', uid); } catch (e) {}
+  return true;
+}
+
 const mailer = require('./mailer');
 
-module.exports = { register, login, logout, authUid, changePassword, requestPasswordCode, bindEmail };
+module.exports = { register, login, logout, deleteAccount, authUid, changePassword, requestPasswordCode, bindEmail };

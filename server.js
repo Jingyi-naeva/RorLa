@@ -186,7 +186,16 @@ async function handleApi(req, res, urlPath, uid, ip, qs) {
   }
 
   if (urlPath === '/api/logout' && req.method === 'POST') {
+    /* 只清会话 cookie，账号、聊天记录、学习数据全部保留，重新登录即可找回 */
     return json(res, 200, { ok: auth.logout(req) });
+  }
+
+  if (urlPath === '/api/account' && req.method === 'DELETE') {
+    /* 删除账号：仅限已登录的真实账号，彻底删除该 uid 全部数据（不可恢复） */
+    if (!uid || uid >= GUEST_MIN) return json(res, 401, { error: 'login required' });
+    auth.deleteAccount(uid);
+    auth.logout(req);
+    return json(res, 200, { ok: true });
   }
 
   if (urlPath === '/api/me' && req.method === 'GET') {
