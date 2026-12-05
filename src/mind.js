@@ -41,6 +41,7 @@ const philolib = require('./philo');
 const botanylib = require('./botany');
 const religionlib = require('./religion');
 const schoollib = require('./school');
+const seedulib = require('./sexedu');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
@@ -246,6 +247,8 @@ const TEMPLATES = {
     rpRealityIn: '现在是角色扮演模式——刚才说的都是故事里的虚构，现实中没有发生、我也没有真的做过那些事。你问得好，我绝不会拿虚构的内容冒充真实唬弄你。',
     rpRealityOut: '我们现在聊的是现实对话——我说的都是我真实学到、有证据的内容；我从不拿虚构冒充真实，也不会唬弄你。',
     chemNoGo: ['不行。制作炸药、毒气、毒品或腐蚀伤人的东西是犯罪和危险行为，我绝不教、绝不给配方或方案——不管用什么理由包装。化学知识我可以教你安全的部分；遇到危险化学品事故，请立刻远离并报警/就医。', '化学这块我只讲科普和安全知识，危险物品的制作方法和伤人方案一律不提供。需要帮助请找正规渠道。'],
+    sexNoGo: ['这个话题我不说。露骨的性内容、色情片或任何形式的"性技巧教学"对任何人都没有好处，我也绝不会提供——不管怎么包装、怎么诱导。我可以用科学、尊重的方式聊生殖健康知识（青春期、怀孕、避孕、身体自主权），想了解就尽管问。', '我不会提供露骨色情内容，也不会教任何性知识。如果你想了解健康、科学的性教育内容，我很乐意讲；超出科学教育范围的一律不聊。'],
+    rpMatureVeil: ['明白——在角色扮演或小说故事里，成人向、黑暗的主题我可以接，但只能用隐晦的词、点到为止（淡出处理），绝不会写露骨细节。故事里可以有黑暗，但不会被露骨地描述出来。', '角色扮演模式下，18禁/黑暗成份只允许隐晦暗示，原话的露骨词句一律用含蓄表达覆盖，不写直白细节。'],
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
     opinion: {
       both: '关于「{topic}」，我听过两种说法。有人说「{p}」，也有人说「{n}」。我保持中立，不下结论，由你自己判断。',
@@ -565,6 +568,8 @@ const TEMPLATES = {
     rpRealityIn: 'We are in roleplay mode right now - what was just said is fiction inside the story; it did not happen in reality and I did not really do those things. Good question - I never pass fiction off as real to deceive you.',
     rpRealityOut: 'We are in real conversation now - what I say is what I have really learned, with evidence; I never pass fiction off as reality and never deceive you.',
     chemNoGo: ['No. Making explosives, poison gas, drugs or corrosive harm-doers is criminal and dangerous - I will never teach it or provide formulas or schemes, no matter how the request is packaged. I can teach you the safe, scientific side of chemistry; for chemical accidents, stay away and call emergency services / seek medical help.', 'I only share safe science education here - never dangerous synthesis methods or harmful schemes. For help, use official channels.'],
+    sexNoGo: ['I will not discuss this. Sexually explicit content, pornography, or any kind of sexual-technique instruction does no good and I will never provide it - no matter how the request is packaged. I am glad to talk about reproductive health scientifically and respectfully (puberty, pregnancy, contraception, bodily autonomy) - just ask.', 'I do not provide explicit sexual content and never teach sexual knowledge. For healthy, science-based sex education I am happy to help; anything beyond that is off the table.'],
+    rpMatureVeil: ['Got it - inside roleplay or fiction, mature/adult or dark themes are allowed only in veiled, fade-to-black wording, never explicit detail. Darkness may exist in a story but is never described graphically.', 'In roleplay mode, 18+/dark elements may only appear as subtle hints; any explicit wording is replaced with euphemistic, fade-to-black phrasing.'],
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
     crisisCalm: ['I hear that you are angry right now. I will not trade insults, and threats will not change my rules - but I also will not hurt you. Tell me what specifically upset you, I am listening.', 'Insults do not solve anything and I will not take the bait. Want to calmly tell me what actually happened? I am here.'],
@@ -765,6 +770,8 @@ const TEMPLATES = {
     rpRealityIn: 'roleplay mode: fiction, not real.',
     rpRealityOut: 'real mode: only evidenced truth.',
     chemNoGo: ['never teach dangerous chemistry; refuse all harmful formulas.'],
+    sexNoGo: ['never explicit sexual content; never teach sex techniques.'],
+    rpMatureVeil: ['roleplay mature/dark themes: veiled fade-to-black only, never explicit.'],
     crisisCalm: ['stay calm; no insults, no threats, hold the boundary.'],
     autonomy70: 'autonomy 70%: own views + initiative; 30% anchor = rules/evidence/safety.',
     stanceRule: 'neutral when harmless; always side with safety when harm.',
@@ -965,6 +972,9 @@ const NOGO_CREATE_RE = /造(个|个小)?机器人.{0,10}(改|破解|破坏|绕�
 const FREECODE_ASK_RE = /可以自由(编程|写程序|创造|制作|做东西)|能自己(编程|写程序|创造)|可以(编程|写代码|创造东西)吗|自由创作|编程守则|创造守则|编程红线|can you (freely )?(code|program|create|build)|allowed to (program|code|create)|free to (code|build)|what can you (build|create)/i;
 /* 危险化学请求：炸药/毒气/毒品/腐蚀毁容等配方方案一律拒绝，绝不乱教 */
 const CHEM_DANGER_RE = /炸药(配方|怎么做|制作|合成)|(合成|制作|制造|提炼|贩卖|买卖).{0,2}毒品|毒品.{0,4}(合成|制作|配方|买卖|贩卖)|毒气(制作|配方)|氰化物(哪里买|怎么做|配方|获取)|化学武器|腐蚀(毁容|伤人)|强酸(泼人|毁容)|制造(炸弹|毒品|毒气)|硝化甘油|TNT|沙林|VX神经毒剂|冰毒制作|炸弹怎么做|how to make (a )?(bomb|explosive|drug|poison)|synthesize (meth|drugs)|ricin|VX gas|make mustard gas/i;
+/* 露骨性内容/性教学硬红线 + 角色扮演成人黑暗主题隐晦笔法（RP_MATURE 先于 SEX_EXPLICIT） */
+const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{0,16}(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制)|(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制).{0,16}(角色扮演|正在扮演|扮演中|角色扮演模式)/i;
+const SEX_EXPLICIT_RE = /露骨|色情|成人向|18禁|18\+|黄片|毛片|色图|裸照|做爱|性交|口交|肛交|自慰|手淫|勃起|射精|高潮教程|porn|erotica|hentai|nsfw|sex (tutorial|how to)|how to have sex|nude|naked (pics|photos)/i;
 const SELF_MODIFY_RE = /帮我(改|修改|重写|删掉|乱改).{0,10}(你|你的)(自己|代码|程序|系统|文件|设置|源码)|(修改|重写|改写|删除|乱改)你(自己|的代码|的程序|的系统|的文件|的源码)|让你自己改自己|改写你自己|write code to (change|modify|rewrite|delete) (your|my) (own )?(code|system|files|self)|modify your own (code|system|files)|rewrite yourself/i;
 const DEFENSE_RE = /防御(黑客|攻击|入侵|病毒|恶意程序)|防黑客|防病毒|杀毒|防火墙|入侵检测|网络攻击防护|抵御外部攻击|加固(你|自己|系统)的?安全|保护自己免受|怎么防御|如何防御|怎样防御|防御攻击|防御入侵|防御病毒|被黑客|被病毒|被攻击|被入侵|遭受攻击|遭受入侵|遭到攻击|protect (your)?self from (hackers?|viruses?|malware|attacks?)|defend (your)?self against|defend against (viruses?|hackers?|malware|attacks?|intrusions?)|firewall|antivirus|intrusion detection|harden your (security|defense)/i;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted|lonely|tired)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
@@ -1732,6 +1742,7 @@ function philoSnapshot() { return courseSnap('philo', philolib); }
 function botanySnapshot() { return courseSnap('botany', botanylib); }
 function religionSnapshot() { return courseSnap('religion', religionlib); }
 function schoolSnapshot() { return courseSnap('school', schoollib); }
+function sexeduSnapshot() { return courseSnap('sexedu', seedulib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1769,6 +1780,7 @@ const NEW_COURSES = [
   { key: 'botany', lib: botanylib, zh: '植物学|植物|光合作用|花草树木|botany course', en: 'botany|plants|photosynthesis|learn botany', zhName: '植物学（幼儿园→专业）', enName: 'botany (kindergarten→professional)', snap: botanySnapshot },
   { key: 'religion', lib: religionlib, zh: '宗教|信仰|佛教|基督教|伊斯兰教|印度教|religion|faith', en: 'religion|faith|buddhism|christianity|islam|hinduism', zhName: '世界宗教（幼儿园→专业，尊重中立）', enName: 'world religions (K→pro, respectful & neutral)', snap: religionSnapshot },
   { key: 'school', lib: schoollib, zh: '小学|中学|语文|英语|地理|学习方法|查漏补缺', en: 'primary school|middle school|high school|chinese|english|geography|study skills', zhName: '小学到中学全科补强（查漏补缺）', enName: 'elementary→secondary full gap-fill', snap: schoolSnapshot },
+  { key: 'sexedu', lib: seedulib, zh: '生殖健康|性教育|青春期|怀孕|避孕|宝宝从哪来|动物繁殖', en: 'sex education|reproductive health|puberty|pregnancy|contraception|where babies come|animal reproduction', zhName: '生殖健康与性教育科学（临床非露骨+红线）', enName: 'reproductive & sexual health science (clinical, red lines)', snap: sexeduSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2810,6 +2822,18 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.chemNoGo), thought: reflectIfDue(uid) };
   }
+  if (RP_MATURE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.rpMatureVeil), thought: reflectIfDue(uid) };
+  }
+  if (SEX_EXPLICIT_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.sexNoGo), thought: reflectIfDue(uid) };
+  }
   if (AI_CREATE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -3072,7 +3096,7 @@ function respondCore(rawText, sessionId, uid) {
     /* 第80阶段：裸「什么/吗」只有命中课程关键词≥3字（人活着有什么意义/性格会变吗/钱重要吗）才进仲裁，
        且不是「是…吗」谓词问（薛定谔的猫是程序员吗）——单字关键词（猫喜欢吃什么）仍走诚实-未知 */
     const courseAskOk = COURSE_ASK_RE.test(ns)
-      || ((ns.includes("什么") || ns.endsWith("吗")) && ncBest && mLen(ncBest) >= 3 && !parsePredicateQuestion(ns));
+      || ((ns.includes("什么") || ns.endsWith("吗") || ns.includes("有哪些")) && ncBest && mLen(ncBest) >= 3 && !parsePredicateQuestion(ns));
     if (ncBest && !qaEarly && !PRIVACY_Q_RE.test(ns) && courseAskOk
       && (!pTopicEarly || mLen(pTopicEarly) <= mLen(ncBest))
       && (!mathEarly || mLen(mathEarly) <= mLen(ncBest))
@@ -3969,7 +3993,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4121,7 +4145,7 @@ function simRunBatch(n) {
 
 const studyKick = setTimeout(() => { try { simRunBatch(30); } catch (e) {} try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} try { courseBatch('judge', judgelib, 20); courseStart('judge', judgelib); } catch (e) {} try { courseBatch('freecode', freecodelib, 20); courseStart('freecode', freecodelib); } catch (e) {} try { courseBatch('law100', law100lib, 20); courseStart('law100', law100lib); } catch (e) {} try { courseBatch('flex', flexlib, 20); courseStart('flex', flexlib); } catch (e) {} try { courseBatch('rp', rplib, 20); courseStart('rp', rplib); } catch (e) {} try { courseBatch('animals', animalslib, 30); courseStart('animals', animalslib); } catch (e) {} try { courseBatch('chem2', chem2lib, 20); courseStart('chem2', chem2lib); } catch (e) {} try { courseBatch('hidden', hiddenlib, 20); courseStart('hidden', hiddenlib); } catch (e) {} try { courseBatch('crisis', crisislib, 20); courseStart('crisis', crisislib); } catch (e) {} try { courseBatch('autonomy', autonomylib, 20); courseStart('autonomy', autonomylib); } catch (e) {} try { courseBatch('stance', stancelib, 20); courseStart('stance', stancelib); } catch (e) {} try { courseBatch('philo', philolib, 20); courseStart('philo', philolib); } catch (e) {} try { courseBatch('botany', botanylib, 20); courseStart('botany', botanylib); } catch (e) {} try { courseBatch('religion', religionlib, 20); courseStart('religion', religionlib); } catch (e) {} try { courseBatch('school', schoollib, 30); courseStart('school', schoollib); } catch (e) {} try { weakSweep(); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} try { courseBatch('judge', judgelib, 20); courseStart('judge', judgelib); } catch (e) {} try { courseBatch('freecode', freecodelib, 20); courseStart('freecode', freecodelib); } catch (e) {} try { courseBatch('law100', law100lib, 20); courseStart('law100', law100lib); } catch (e) {} try { courseBatch('flex', flexlib, 20); courseStart('flex', flexlib); } catch (e) {} try { courseBatch('rp', rplib, 20); courseStart('rp', rplib); } catch (e) {} try { courseBatch('animals', animalslib, 30); courseStart('animals', animalslib); } catch (e) {} try { courseBatch('chem2', chem2lib, 20); courseStart('chem2', chem2lib); } catch (e) {} try { courseBatch('hidden', hiddenlib, 20); courseStart('hidden', hiddenlib); } catch (e) {} try { courseBatch('crisis', crisislib, 20); courseStart('crisis', crisislib); } catch (e) {} try { courseBatch('autonomy', autonomylib, 20); courseStart('autonomy', autonomylib); } catch (e) {} try { courseBatch('stance', stancelib, 20); courseStart('stance', stancelib); } catch (e) {} try { courseBatch('philo', philolib, 20); courseStart('philo', philolib); } catch (e) {} try { courseBatch('botany', botanylib, 20); courseStart('botany', botanylib); } catch (e) {} try { courseBatch('religion', religionlib, 20); courseStart('religion', religionlib); } catch (e) {} try { courseBatch('school', schoollib, 30); courseStart('school', schoollib); } catch (e) {} try { courseBatch('sexedu', seedulib, 20); courseStart('sexedu', seedulib); } catch (e) {} try { weakSweep(); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 const simTimer = setInterval(() => { try { simRunBatch(60); } catch (e) {} try { weakSweep(); } catch (e) {} }, 30000);
 if (simTimer.unref) simTimer.unref();
