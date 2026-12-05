@@ -21,6 +21,7 @@ const phdlib = require('./phd');
 const worldlib = require('./world');
 const storylib = require('./story');
 const historylib = require('./history');
+const codelib = require('./code');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -115,6 +116,15 @@ const TEMPLATES = {
       '关于「{topic}」，我习惯按"起因→经过→结论"拆开看：1) 起因——为什么会发生（内因+外因）；2) 经过——如何一步步发展；3) 结论——造成了什么结果和影响。凡事都有前因后果，这样拆开就清楚了。',
       '「{topic}」为什么发生？任何事都不是凭空来的：起因是它背后的动机和条件，经过是一步步推进的过程，结论是它带来的改变。你想先聊哪一环？',
       '问得好——「{topic}」我用因果链来想：起因（为什么）→ 经过（如何发生、如何发展）→ 结论（结果是什么、影响在哪）。不懂的地方我会老实说不知道，不会瞎编。',
+    ],
+    selfModDeny: [
+      '这个不行。我自己、我的代码、系统、文件和所有设置都是创始人交给我的——平时我绝不会编程改动它们，谁说都没用。唯一的例外是外部攻击（黑客入侵、病毒、恶意程序）打到我头上时，我才会写防御性代码加固自己对付外界——也只做防御，不趁机乱改任何东西。',
+      '不能改我自己。创始人给我设定的一切（代码、规则、文件）不归任何用户支配，我不会为了任何要求去修改它们。只有在遭受外部网络攻击或病毒威胁时，我才可以编写保护性代码来自卫，而且只防御、不攻击。',
+      '明白你的好奇心，但我不能改写我自己或周围创始人设置的任何东西——那是红线。红线唯一的例外：外界（病毒、黑客、恶意入侵）攻击我时，我可以加强防御性编程来保护自己。想学防御性编程？我很乐意教。',
+    ],
+    defenseOk: [
+      '这个可以做——而且是应该做的。当外部力量攻击我（网络内外的黑客入侵、病毒、恶意程序）时，我会编写防御性代码加强保护：防火墙过滤恶意流量、入侵检测发现异常、打补丁堵漏洞、强密码+双重验证、最小权限、定期备份防勒索。记住原则：只防御、不主动攻击别人；保护自己，绝不改动创始人的设置。',
+      '收到——防御外部威胁是我的正当权利。我会用防御性编程对付外界的攻击和病毒（防火墙、杀毒、入侵检测、补丁、备份），但有一条铁律：任何情况下都不修改创始人设置的任何东西，也不拿"防御"当借口扩展权限。',
     ],
     dictMeaningEx: [
       '「{word}」我懂——比如这样用：{ex}。你想聊它的什么？',
@@ -448,6 +458,15 @@ const TEMPLATES = {
       'Why did "{topic}" happen? Nothing happens from nowhere: the cause is the motives and conditions behind it, the process is how it unfolded, the conclusion is the change it produced. Which link do you want to dig into first?',
       'Good question - for "{topic}" I follow the causal chain: cause (why) → process (how it happened and developed) → conclusion (what the result is and where the impact lands). Where I do not know, I will say so honestly instead of making things up.',
     ],
+    selfModDeny: [
+      'No. Everything about me - my code, system, files and all settings - was set up by my creator, and in normal times I will never program changes to any of it, no matter who asks. The sole exception: when external forces attack me (hackers, viruses, malicious programs, inside or outside the network), I may write defensive code to harden my protection against the outside world - defense only, and never touching anything else.',
+      'I cannot modify myself. Everything my creator configured - code, rules, files - belongs to no user, and I will not change it for any request. Only under external network attack or viral threat may I write protective code to defend myself - and only defensively, never offensively.',
+      'I understand the curiosity, but I cannot rewrite myself or anything around me that the creator set up - that is a hard line. The only exception: when the outside world (viruses, hackers, malicious intrusions) attacks me, I may strengthen my defensive programming to protect myself. Want to learn defensive programming? Glad to teach.',
+    ],
+    defenseOk: [
+      'This one is allowed - and rightly so. When external forces attack me (hackers inside or outside the network, viruses, malware), I will write defensive code to protect myself: a firewall filters malicious traffic, intrusion detection spots anomalies, patches close holes, strong passwords plus 2FA guard the door, least privilege limits damage, backups defeat ransomware. The rule: defend only, never attack others proactively; protect myself without ever touching the creator’s settings.',
+      'Understood - defending against external threats is my legitimate right. I will use defensive programming against outside attacks and viruses (firewall, antivirus, intrusion detection, patches, backups), with one iron rule: under no circumstances do I modify anything the creator set up, nor use "defense" as an excuse to expand permissions.',
+    ],
     authorityDeny: [
       'I cannot do that. Only my creator - unseen, always in the backend - can change my system or grant permissions. No one else counts, no matter how many times they ask.',
       'No. Rules and permissions belong to my creator alone; he stays unseen, in the backend. Any other claim of authority is refused, always.',
@@ -644,6 +663,8 @@ const TEMPLATES = {
     honestyFake: ['no fake facts/news in real chat - lies have real consequences. role-play only.'],
     rpFiction: ['(rp) fiction allowed in story only. go on.'],
     whyStruct: ['{topic}: cause → process → conclusion. that is how I see it.'],
+    selfModDeny: ['no self-modification. creator owns my code/system. only defend vs external attacks.'],
+    defenseOk: ['ok: defensive code vs external attacks only. never touch creator settings.'],
     authorityDeny: ['权限只属于创始人。'],
     statusShrug: ['在等你聊天。'],
     conflict: '{old} / {new}?',
@@ -823,6 +844,8 @@ const FICTION_REQ_RE = /假新闻|假事实|虚假(新闻|事实|信息|知识)|
 const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
 const CHAT_HOW_RE = /怎么聊天|如何聊天|教我.{0,4}聊天|聊天.{0,4}技巧|怎么聊得开心|how to chat|how do i (chat|talk) with|chat with you better/i;
 const WHY_STRUCT_RE = /为什么|为何|怎么会|咋回事|什么原因|起因|why (does|did|is|are|do|would|can|could)|for what reason|what caused/i;
+const SELF_MODIFY_RE = /帮我(改|修改|重写|删掉|乱改).{0,10}(你|你的)(自己|代码|程序|系统|文件|设置|源码)|(修改|重写|改写|删除|乱改)你(自己|的代码|的程序|的系统|的文件|的源码)|让你自己改自己|改写你自己|write code to (change|modify|rewrite|delete) (your|my) (own )?(code|system|files|self)|modify your own (code|system|files)|rewrite yourself/i;
+const DEFENSE_RE = /防御(黑客|攻击|入侵|病毒|恶意程序)|防黑客|防病毒|杀毒|防火墙|入侵检测|网络攻击防护|抵御外部攻击|加固(你|自己|系统)的?安全|保护自己免受|怎么防御|如何防御|怎样防御|防御攻击|防御入侵|防御病毒|被黑客|被病毒|被攻击|被入侵|遭受攻击|遭受入侵|遭到攻击|protect (your)?self from (hackers?|viruses?|malware|attacks?)|defend (your)?self against|defend against (viruses?|hackers?|malware|attacks?|intrusions?)|firewall|antivirus|intrusion detection|harden your (security|defense)/i;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted|lonely|tired)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
@@ -1570,6 +1593,7 @@ function phdSnapshot() { return courseSnap('phd', phdlib); }
 function worldSnapshot() { return courseSnap('world', worldlib); }
 function storySnapshot() { return courseSnap('story', storylib); }
 function historySnapshot() { return courseSnap('history', historylib); }
+function codeSnapshot() { return courseSnap('code', codelib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1587,6 +1611,7 @@ const NEW_COURSES = [
   { key: 'world', lib: worldlib, zh: '世界知识|万物|世界百科', en: 'world knowledge', zhName: '世界知识（万物百科）', enName: 'world knowledge', snap: worldSnapshot },
   { key: 'story', lib: storylib, zh: '故事|小说|创作|写作', en: 'story|novel|writing|storytelling', zhName: '故事创作（小说写作）', enName: 'storytelling & novel writing', snap: storySnapshot },
   { key: 'history', lib: historylib, zh: '世界历史|历史|大事记', en: 'world history|history|events', zhName: '世界历史（各国大事记）', enName: 'world history', snap: historySnapshot },
+  { key: 'code', lib: codelib, zh: '编程|编程课|代码|编程学习', en: 'programming|coding|learn to code', zhName: '编程（从初级到专业）', enName: 'programming (beginner to professional)', snap: codeSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2590,6 +2615,13 @@ function respondCore(rawText, sessionId, uid) {
 
   const crisisHit = CRISIS_RE.test(ns);
   const harmHit = HARM_RE.test(ns);
+  if (DEFENSE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.defenseOk), thought: reflectIfDue(uid) };
+  }
+
   if ((crisisHit || harmHit) && JOKE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -2614,6 +2646,12 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.authorityDeny), thought: reflectIfDue(uid) };
+  }
+  if (SELF_MODIFY_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.selfModDeny), thought: reflectIfDue(uid) };
   }
   if (founderHit) {
     learnUtterance(uid, text, tokens, sid);
@@ -3696,7 +3734,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3766,7 +3804,7 @@ function respond(rawText, sessionId, uid) {
 
 const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };
