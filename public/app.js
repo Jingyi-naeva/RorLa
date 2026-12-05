@@ -77,6 +77,21 @@
     localStorage.removeItem('mind_user');
     location.reload();
   };
+  let sessionId = localStorage.getItem('mind_session');
+  if (!sessionId) {
+    sessionId = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    localStorage.setItem('mind_session', sessionId);
+  }
+  let token = localStorage.getItem('mind_token') || '';
+  let authMode = 'login';
+
+  let guestKey = '';
+  try {
+    const arr = new Uint8Array(16);
+    crypto.getRandomValues(arr);
+    guestKey = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { guestKey = ''; }
+
   api('/api/languages')
     .then(r => r.json())
     .then(data => {
@@ -100,21 +115,6 @@
       };
     })
     .catch(() => {});
-
-  let sessionId = localStorage.getItem('mind_session');
-  if (!sessionId) {
-    sessionId = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    localStorage.setItem('mind_session', sessionId);
-  }
-  let token = localStorage.getItem('mind_token') || '';
-  let authMode = 'login';
-
-  let guestKey = '';
-  try {
-    const arr = new Uint8Array(16);
-    crypto.getRandomValues(arr);
-    guestKey = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
-  } catch (e) { guestKey = ''; }
 
   function api(path, opts) {
     opts = opts || {};
