@@ -68,6 +68,22 @@ CREATE TABLE IF NOT EXISTS brain_lex (
   PRIMARY KEY (user_id, word)
 );
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS chat_rooms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER DEFAULT 0,
+  name TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_rooms_uid ON chat_rooms(user_id, id DESC);
+CREATE TABLE IF NOT EXISTS brain_msg_feedback (
+  user_id INTEGER DEFAULT 0,
+  message_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  created_at TEXT DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, message_id)
+);
 `;
 
 function makeSyncHttpDriver(baseUrl, token) {

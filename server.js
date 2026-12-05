@@ -137,7 +137,7 @@ function serveStatic(req, res, urlPath) {
   });
 }
 
-async function handleApi(req, res, urlPath, uid, ip) {
+async function handleApi(req, res, urlPath, uid, ip, qs) {
   let body = {};
   if (req.method === 'POST') {
     try { body = JSON.parse(await readBody(req, res) || '{}'); }
@@ -181,8 +181,16 @@ async function handleApi(req, res, urlPath, uid, ip) {
   if (urlPath === '/api/chat' && req.method === 'POST') {
     const text = String(body.text || '').trim().slice(0, 3000);
     if (!text) return json(res, 400, { error: 'empty' });
+    let sid = String(body.sessionId || '').slice(0, 64);
+    const roomId = Number(body.roomId || 0);
+    if (roomId) {
+      const room = store.get('SELECT session_id FROM chat_rooms WHERE id = ? AND user_id = ?', roomId, uid);
+      if (!room) return json(res, 400, { error: 'room not found' });
+      sid = room.session_id;
+      store.run("UPDATE chat_rooms SET updated_at = datetime('now') WHERE id = ?", roomId);
+    }
     const t0 = Date.now();
-    const out = mind.respond(text, String(body.sessionId || '').slice(0, 64), uid);
+    const out = mind.respond(text, sid, uid);
     if (out.reply) out.reply = String(out.reply).slice(0, 3000);
     if (out.thought) out.thought = String(out.thought).slice(0, 3000);
     out.took_ms = Date.now() - t0;
@@ -209,7 +217,87 @@ async function handleApi(req, res, urlPath, uid, ip) {
   }
 
   if (urlPath === '/api/history' && req.method === 'GET') {
+    if (qs.all === '1') return json(res, 200, { messages: mind.history(uid, 200) });
+    const roomId = Number(qs.roomId || 0);
+    if (roomId) {
+      const room = store.get('SELECT session_id FROM chat_rooms WHERE id = ? AND user_id = ?', roomId, uid);
+      if (!room) return json(res, 400, { error: 'room not found' });
+      return json(res, 200, { messages: mind.history(uid, 200, room.session_id) });
+    }
     return json(res, 200, { messages: mind.history(uid, 60) });
+  }
+
+  /* ---- 聊天室 ---- */
+  if (urlPath === '/api/rooms' && req.method === 'GET') {
+    const rooms = store.all(`SELECT r.id, r.name, r.session_id, r.created_at, r.updated_at,
+      (SELECT COUNT(*) FROM brain_memories m WHERE m.user_id = r.user_id AND m.session_id = r.session_id AND m.role IN ('user','mind','thought')) AS msgs,
+      (SELECT m.text FROM brain_memories m WHERE m.user_id = r.user_id AND m.session_id = r.session_id AND m.role IN ('user','mind','thought') ORDER BY m.id DESC LIMIT 1) AS last
+      FROM chat_rooms r WHERE r.user_id = ? ORDER BY r.updated_at DESC, r.id DESC`, uid);
+    const legacy = store.get(`SELECT COUNT(*) AS n FROM brain_memories m WHERE m.user_id = ? AND m.role IN ('user','mind','thought') AND m.session_id NOT IN (SELECT session_id FROM chat_rooms WHERE user_id = ?)`, uid, uid);
+    const list = rooms.map(r => ({ id: r.id, name: r.name, msgs: r.msgs, last: r.last ? String(r.last).slice(0, 60) : '', updated_at: r.updated_at }));
+    if (legacy && legacy.n > 0) list.push({ id: 0, name: '默认聊天室', legacy: true, msgs: legacy.n, last: '', updated_at: '' });
+    return json(res, 200, { rooms: list });
+  }
+  if (urlPath === '/api/rooms' && req.method === 'POST') {
+    const name = String(body.name || '').trim().slice(0, 40) || ('聊天室 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
+    const sid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    const info = store.run('INSERT INTO chat_rooms (user_id, name, session_id) VALUES (?, ?, ?)', uid, name, sid);
+    const room = store.get('SELECT id, name, session_id, created_at, updated_at FROM chat_rooms WHERE id = ?', info.lastInsertRowid);
+    return json(res, 200, { room: { id: room.id, name: room.name, msgs: 0, last: '', updated_at: room.updated_at } });
+  }
+  let mRoom = urlPath.match(/^\/api\/rooms\/(\d+)$/);
+  if (mRoom && req.method === 'DELETE') {
+    const id = Number(mRoom[1]);
+    const room = store.get('SELECT session_id FROM chat_rooms WHERE id = ? AND user_id = ?', id, uid);
+    if (!room) return json(res, 404, { error: 'room not found' });
+    store.run("DELETE FROM brain_memories WHERE user_id = ? AND session_id = ? AND role IN ('user','mind','thought')", uid, room.session_id);
+    store.run('DELETE FROM brain_msg_feedback WHERE user_id = ? AND message_id NOT IN (SELECT id FROM brain_memories WHERE user_id = ?)', uid, uid);
+    store.run('DELETE FROM chat_rooms WHERE id = ? AND user_id = ?', id, uid);
+    return json(res, 200, { ok: true });
+  }
+
+  /* ---- 单条消息操作：删除 / 点赞倒赞 / 重写（禁止编辑机器人消息内容） ---- */
+  let mMsg = urlPath.match(/^\/api\/messages\/(\d+)\/(feedback|regenerate)$/);
+  let mDel = urlPath.match(/^\/api\/messages\/(\d+)$/);
+  if (mDel && req.method === 'DELETE') {
+    const id = Number(mDel[1]);
+    const row = store.get('SELECT id FROM brain_memories WHERE id = ? AND user_id = ?', id, uid);
+    if (!row) return json(res, 404, { error: 'message not found' });
+    store.run('DELETE FROM brain_msg_feedback WHERE user_id = ? AND message_id = ?', uid, id);
+    store.run('DELETE FROM brain_memories WHERE id = ? AND user_id = ?', id, uid);
+    return json(res, 200, { ok: true });
+  }
+  if (mMsg && mMsg[2] === 'feedback' && req.method === 'POST') {
+    const id = Number(mMsg[1]);
+    const kind = body.kind === 'up' ? 'up' : body.kind === 'down' ? 'down' : '';
+    if (!kind) return json(res, 400, { error: 'kind must be up or down' });
+    const row = store.get('SELECT id FROM brain_memories WHERE id = ? AND user_id = ?', id, uid);
+    if (!row) return json(res, 404, { error: 'message not found' });
+    const cur = store.get('SELECT kind FROM brain_msg_feedback WHERE user_id = ? AND message_id = ?', uid, id);
+    if (cur && cur.kind === kind) {
+      store.run('DELETE FROM brain_msg_feedback WHERE user_id = ? AND message_id = ?', uid, id);
+      return json(res, 200, { ok: true, kind: null });
+    }
+    store.run("INSERT INTO brain_msg_feedback (user_id, message_id, kind) VALUES (?, ?, ?) ON CONFLICT(user_id, message_id) DO UPDATE SET kind = excluded.kind, created_at = datetime('now')", uid, id, kind);
+    return json(res, 200, { ok: true, kind });
+  }
+  if (mMsg && mMsg[2] === 'regenerate' && req.method === 'POST') {
+    const id = Number(mMsg[1]);
+    const row = store.get('SELECT id, role, session_id FROM brain_memories WHERE id = ? AND user_id = ?', id, uid);
+    if (!row) return json(res, 404, { error: 'message not found' });
+    if (row.role !== 'mind') return json(res, 400, { error: 'only bot messages can be regenerated' });
+    const prev = store.get("SELECT text FROM brain_memories WHERE user_id = ? AND role = 'user' AND session_id = ? AND id < ? ORDER BY id DESC LIMIT 1", uid, row.session_id || '', id);
+    if (!prev) return json(res, 400, { error: 'no previous user message to regenerate from' });
+    const out = mind.respond(String(prev.text).slice(0, 3000), row.session_id || 'default', uid);
+    const reply = String((out && out.reply) || '').slice(0, 3000);
+    if (!reply) return json(res, 500, { error: 'regenerate failed' });
+    store.run('UPDATE brain_memories SET text = ? WHERE id = ? AND user_id = ?', reply, id, uid);
+    return json(res, 200, { ok: true, reply });
+  }
+
+  /* ---- 语言注册表（前端 i18n 用） ---- */
+  if (urlPath === '/api/languages' && req.method === 'GET') {
+    return json(res, 200, { languages: require('./src/languages').LANGUAGES.map(l => ({ code: l.code, name: l.name, native: l.native })) });
   }
 
   if (urlPath === '/api/state' && req.method === 'GET') {
@@ -226,9 +314,11 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  let urlPath;
+  let urlPath, qs = {};
   try {
-    urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    const u = new URL(req.url || '/', 'http://x');
+    urlPath = decodeURIComponent(u.pathname);
+    for (const [k, v] of u.searchParams) qs[k] = v;
   } catch (e) {
     return json(res, 400, { error: 'bad url' });
   }
@@ -244,7 +334,7 @@ const server = http.createServer(async (req, res) => {
       const uid = resolveUid(req);
       inFlight++;
       try {
-        return await handleApi(req, res, urlPath, uid, ip);
+        return await handleApi(req, res, urlPath, uid, ip, qs);
       } finally {
         inFlight--;
       }

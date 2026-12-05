@@ -3737,11 +3737,12 @@ function feedback(uid, text, delta) {
   return true;
 }
 
-function history(uid, limit = 50) {
-  return store.all(
-    "SELECT id, role, text, created_at FROM brain_memories WHERE user_id = ? AND role IN ('user', 'mind', 'thought') ORDER BY id DESC LIMIT ?",
-    uid, Math.min(limit, 200)
-  ).reverse();
+function history(uid, limit = 50, sessionId) {
+  const lim = Math.min(limit, 200);
+  const rows = sessionId
+    ? store.all("SELECT m.id, m.role, m.text, m.created_at, m.session_id, f.kind AS fb FROM brain_memories m LEFT JOIN brain_msg_feedback f ON f.message_id = m.id AND f.user_id = m.user_id WHERE m.user_id = ? AND m.role IN ('user', 'mind', 'thought') AND m.session_id = ? ORDER BY m.id DESC LIMIT ?", uid, sessionId, lim)
+    : store.all("SELECT m.id, m.role, m.text, m.created_at, m.session_id, f.kind AS fb FROM brain_memories m LEFT JOIN brain_msg_feedback f ON f.message_id = m.id AND f.user_id = m.user_id WHERE m.user_id = ? AND m.role IN ('user', 'mind', 'thought') ORDER BY m.id DESC LIMIT ?", uid, lim);
+  return rows.reverse();
 }
 
 function stats(uid) {
@@ -3819,8 +3820,8 @@ function respond(rawText, sessionId, uid) {
     } catch (e) {}
     try {
       const rt = tokenize(out.reply);
-      store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',
-        uid || 0, 'mind', out.reply, rt.join(' '), 1.0, seedValence(rt));
+      store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        uid || 0, 'mind', out.reply, rt.join(' '), 1.0, seedValence(rt), String(sessionId || ''));
     } catch (e) {}
   }
   return out;

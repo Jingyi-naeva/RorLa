@@ -15,18 +15,32 @@
     <div class="stats" id="stats"></div>
     <div class="persist-warn" id="persistWarn" hidden>⚠️ 数据未启用云端持久化：服务器重启后账号和聊天记录会丢失。请在 Render 检查环境变量 TURSO_DATABASE_URL / TURSO_AUTH_TOKEN。</div>
   </header>
-  <main id="chat">
-    <div class="intro" id="intro">
-      这是一个完全空白的 AI：没有性格，没有记忆，不借用任何别的 AI。<br>
-      它天生只有学习、记忆、联想、情绪感知、对错判断和思考的能力。<br>
-      内置 19 万条中文词典、16 万条英文词典和中英例句库，可以查词义、学造句。<br>
-      <b>登录</b>后它的大脑只属于你，聊天记录永久保存。直接开始聊天吧。
-    </div>
-  </main>
+  <div class="body-row">
+    <aside id="sidebar">
+      <div class="side-head">
+        <span class="side-title" data-i18n="rooms">聊天室</span>
+        <button id="newRoomBtn" data-i18n="newRoom">＋ 新建聊天室</button>
+      </div>
+      <div id="roomList" class="room-list"></div>
+    </aside>
+    <main id="chat">
+      <div class="intro" id="intro">
+        <span data-i18n="intro1">这是一个完全空白的 AI：没有格言，没有记忆，不借用任何别人的 AI。</span><br>
+        <span data-i18n="intro2">它天生只有学习、记忆、联想、情绪、判断和思考的能力。</span><br>
+        <span data-i18n="intro3">内置 19 万条中文词典、16 万条英文词典和中英例句库，可以查词义、学造句。</span><br>
+        <span data-i18n="intro4">登录后它的大脑只属于你，聊天记录永久保存。直接开始聊天吧。</span>
+      </div>
+    </main>
+  </div>
+  <div id="selBar" hidden>
+    <span id="selCount"></span>
+    <button id="selDelete" class="danger" data-i18n="selDelete">删除所选</button>
+    <button id="selCancel" data-i18n="selCancel">取消</button>
+  </div>
   <footer>
     <div class="input-row">
-      <input id="input" type="text" placeholder="说点什么…（每条最多 3000 字）" autocomplete="off" maxlength="3000">
-      <button id="send" aria-label="发送">➤</button>
+      <input id="input" type="text" data-i18n-ph="placeholder" placeholder="说点什么…（每条最多 3000 字）" autocomplete="off" maxlength="3000">
+      <button id="send" aria-label="发送" data-i18n-aria="send">➤</button>
     </div>
     <div class="ai-notice" id="aiNotice"></div>
   </footer>
@@ -35,17 +49,18 @@
     <div class="modal">
       <div class="auth-brand" aria-label="RorLa">RorLa</div>
       <div class="auth-brand-sub">Reasoning · Observation · Reflection · Learning · Adaptation</div>
-      <div class="modal-title" id="authTitle">登录</div>
-      <input id="authUser" type="text" placeholder="用户名（2-20位）" autocomplete="username">
-      <input id="authEmail" type="email" placeholder="Gmail 邮箱（注册必填，改密码时用它收验证码）" autocomplete="email" hidden>
-      <input id="authPass" type="password" placeholder="密码（至少8位，必须含字母和数字）" autocomplete="current-password">
+      <div class="modal-title" id="authTitle" data-i18n="authTitleLogin">登录</div>
+      <input id="authUser" type="text" data-i18n-ph="usernamePh" placeholder="用户名（2-20 位）" autocomplete="username">
+      <input id="authEmail" type="email" data-i18n-ph="emailPh" placeholder="Gmail 邮箱（注册必填，改密码时用它收验证码）" autocomplete="email" hidden>
+      <input id="authPass" type="password" data-i18n-ph="passPh" placeholder="密码（至少 6 位，必须含字母和数字）" autocomplete="current-password">
       <div class="auth-error" id="authError"></div>
-      <button class="auth-btn primary" id="authGo">登录</button>
-      <button class="auth-btn" id="authSwitch">没有账号？去注册</button>
-      <button class="auth-btn ghost" id="authClose">先逛逛（游客模式）</button>
+      <button class="auth-btn primary" id="authGo" data-i18n="login">登录</button>
+      <button class="auth-btn" id="authSwitch" data-i18n="noAccount">没有账号？去注册</button>
+      <button class="auth-btn ghost" id="authClose" data-i18n="guest">先逛逛（游客模式）</button>
     </div>
   </div>
 
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

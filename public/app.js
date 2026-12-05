@@ -1,5 +1,6 @@
 'use strict';
 (function () {
+  const T = (k, v) => window.I18N.t(k, v);
   const chat = document.getElementById('chat');
   const input = document.getElementById('input');
   const sendBtn = document.getElementById('send');
@@ -16,15 +17,24 @@
   const authSwitch = document.getElementById('authSwitch');
   const authClose = document.getElementById('authClose');
   const noticeEl = document.getElementById('aiNotice');
+  const sidebar = document.getElementById('sidebar');
+  const roomList = document.getElementById('roomList');
+  const newRoomBtn = document.getElementById('newRoomBtn');
+  const selBar = document.getElementById('selBar');
+  const selCount = document.getElementById('selCount');
+  const selDelete = document.getElementById('selDelete');
+  const selCancel = document.getElementById('selCancel');
   const NOTICES = [
-    '\u26a0\ufe0f AI\u53ea\u662f\u5de5\u5177\uff0c\u5982\u6709\u771f\u6b63\u9700\u8981\u8bf7\u53e6\u5bfb\u6c42\u5e2e\u52a9 | AI is only a tool. If you have real needs, please seek proper help.',
-    '\u26a0\ufe0f AI\u672a\u5fc5\u56de\u7b54\u6b63\u786e\uff0c\u5982\u6709\u7591\u95ee\u8bf7\u5bfb\u4e13\u4e1a\u4eba\u58eb | AI may not always be correct. For doubts, please consult a professional.'
+    '⚠️ AI 只是工具，如有真实需求请另寻专业帮助 | AI is only a tool. If you have real needs, please seek proper help.',
+    '⚠️ AI 未必永远回答正确，如有疑问请咨询专业人士 | AI may not always be correct. For doubts, please consult a professional.'
   ];
   let noticeIdx = 0;
   if (noticeEl) {
     noticeEl.textContent = NOTICES[0];
     setInterval(() => { noticeIdx = (noticeIdx + 1) % NOTICES.length; noticeEl.textContent = NOTICES[noticeIdx]; }, 5000);
   }
+
+  window.I18N.apply(document);
 
   let sessionId = localStorage.getItem('mind_session');
   if (!sessionId) {
@@ -34,8 +44,6 @@
   let token = localStorage.getItem('mind_token') || '';
   let authMode = 'login';
 
-  /* 游客身份（第58阶段）：每次打开页面生成全新随机 key（只在内存里，不保存）。
-     刷新/重开页面 = 新 key = 全新开始，聊天记录不保留、不串看。 */
   let guestKey = '';
   try {
     const arr = new Uint8Array(16);
@@ -52,32 +60,286 @@
     return fetch(path, opts);
   }
 
-  let lastUserText = '';
   let lastTook = null;
 
+  /* ---------- 聊天室 ---------- */
+  let currentRoomId = 0; // 0 = 默认(旧会话), -1 = 全部记忆, >0 = 具体聊天室
+  let rooms = [];
+
+  function renderRooms() {
+    roomList.textContent = '';
+    const allItem = document.createElement('div');
+    allItem.className = 'room-item' + (currentRoomId === -1 ? ' active' : '');
+    const allName = document.createElement('span');
+    allName.className = 'room-name';
+    allName.textContent = '🧠 ' + T('allMemories');
+    allItem.appendChild(allName);
+    allItem.onclick = () => switchRoom(-1);
+    roomList.appendChild(allItem);
+    for (const r of rooms) {
+      const item = document.createElement('div');
+      item.className = 'room-item' + (currentRoomId === r.id ? ' active' : '');
+      const name = document.createElement('span');
+      name.className = 'room-name';
+      name.textContent = (r.legacy ? '💬 ' : '🗨️ ') + r.name;
+      name.title = r.last || r.name;
+      const meta = document.createElement('span');
+      meta.className = 'room-meta';
+      meta.textContent = r.msgs ? r.msgs + '' : '';
+      const del = document.createElement('span');
+      del.className = 'room-del';
+      del.textContent = '🗑';
+      del.title = '🗑';
+      del.onclick = (e) => {
+        e.stopPropagation();
+        if (!r.legacy && confirm(T('delRoomCf'))) deleteRoom(r.id);
+      };
+      if (r.legacy) del.style.visibility = 'hidden';
+      item.append(name, meta, del);
+      item.onclick = () => switchRoom(r.id);
+      roomList.appendChild(item);
+    }
+  }
+
+  function loadRooms() {
+    return api('/api/rooms')
+      .then(r => r.json())
+      .then(data => {
+        rooms = data.rooms || [];
+        renderRooms();
+      })
+      .catch(() => {});
+  }
+
+  function switchRoom(id) {
+    currentRoomId = id;
+    clearSelection();
+    renderRooms();
+    loadHistory();
+  }
+
+  function newRoom() {
+    const name = prompt(T('roomNamePh'));
+    if (name === null) return;
+    api('/api/rooms', { method: 'POST', body: { name: name.trim() } })
+      .then(r => r.json())
+      .then(data => {
+        if (data.room) { loadRooms().then(() => switchRoom(data.room.id)); }
+      });
+  }
+
+  function deleteRoom(id) {
+    api('/api/rooms/' + id, { method: 'DELETE' })
+      .then(() => {
+        if (currentRoomId === id) currentRoomId = -1;
+        loadRooms().then(() => { renderRooms(); loadHistory(); });
+      });
+  }
+
+  newRoomBtn.onclick = newRoom;
+
+  /* ---------- 选中删除 ---------- */
+  function selectedBubbles() {
+    return Array.from(chat.querySelectorAll('.msg.selected'));
+  }
+  function refreshSelBar() {
+    const n = selectedBubbles().length;
+    selBar.hidden = n === 0;
+    selCount.textContent = T('selCount', { n });
+  }
+  function clearSelection() {
+    chat.querySelectorAll('.msg.selected').forEach(el => el.classList.remove('selected'));
+    refreshSelBar();
+  }
+  selCancel.onclick = clearSelection;
+  selDelete.onclick = async () => {
+    const els = selectedBubbles();
+    if (!els.length) return;
+    for (const el of els) {
+      const mid = el.dataset.mid;
+      if (mid) { try { await api('/api/messages/' + mid, { method: 'DELETE' }); } catch (e) {} }
+      el.remove();
+    }
+    refreshSelBar();
+    loadRooms();
+  };
+
+  /* ---------- 消息气泡 ---------- */
+  function addBubble(role, text, ref) {
+    if (intro.parentNode) intro.remove();
+    text = String(text || '').slice(0, 3000);
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    if (ref && ref.id) div.dataset.mid = ref.id;
+    const body = document.createElement('div');
+    body.className = 'bubble-text';
+    body.textContent = text;
+    div.appendChild(body);
+    if (role === 'mind') attachMindTools(div, ref);
+    div.onclick = () => { div.classList.toggle('selected'); refreshSelBar(); };
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  /* 机器人气泡工具栏：只保留 赞 / 倒赞 / 重写 / 复制（禁止自由编辑气泡内容） */
+  function attachMindTools(div, ref) {
+    const tools = document.createElement('div');
+    tools.className = 'tools';
+    const mid = ref && ref.id ? String(ref.id) : (div.dataset.mid || '');
+    const up = document.createElement('span');
+    up.className = 'fb chip' + (ref && ref.fb === 'up' ? ' on' : '');
+    up.textContent = '👍';
+    up.title = T('fbUp');
+    const down = document.createElement('span');
+    down.className = 'fb chip' + (ref && ref.fb === 'down' ? ' on down' : '');
+    down.textContent = '👎';
+    down.title = T('fbDown');
+    if (mid) {
+      up.onclick = (e) => { e.stopPropagation(); toggleFeedback(mid, 'up', up, down); };
+      down.onclick = (e) => { e.stopPropagation(); toggleFeedback(mid, 'down', up, down); };
+    }
+    const regen = document.createElement('span');
+    regen.className = 'chip regen';
+    regen.textContent = '↻';
+    regen.title = T('regen');
+    if (mid) regen.onclick = (e) => { e.stopPropagation(); regenerate(div, mid); };
+    else regen.style.visibility = 'hidden';
+    const copy = document.createElement('span');
+    copy.className = 'chip copy';
+    copy.textContent = '📋';
+    copy.title = T('copy');
+    copy.onclick = (e) => {
+      e.stopPropagation();
+      const txt = div.querySelector('.bubble-text').textContent;
+      const done = () => { copy.classList.add('copied'); setTimeout(() => copy.classList.remove('copied'), 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
+      else done();
+    };
+    tools.append(up, down, regen, copy);
+    div.appendChild(tools);
+  }
+
+  function toggleFeedback(mid, kind, upEl, downEl) {
+    api('/api/messages/' + mid + '/feedback', { method: 'POST', body: { kind } })
+      .then(r => r.json())
+      .then(data => {
+        if (!data || data.ok !== true) return;
+        upEl.classList.toggle('on', data.kind === 'up');
+        downEl.classList.toggle('on', data.kind === 'down');
+        downEl.classList.toggle('down', data.kind === 'down');
+      })
+      .catch(() => {});
+  }
+
+  function regenerate(div, mid) {
+    if (div.dataset.busy) return;
+    div.dataset.busy = '1';
+    const body = div.querySelector('.bubble-text');
+    const old = body.textContent;
+    body.textContent = T('typing');
+    api('/api/messages/' + mid + '/regenerate', { method: 'POST', body: {} })
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.reply) body.textContent = data.reply;
+        else body.textContent = old;
+      })
+      .catch(() => { body.textContent = old; })
+      .finally(() => { delete div.dataset.busy; });
+  }
+
+  /* ---------- 发送 ---------- */
+  let busy = false;
+  function send() {
+    const text = input.value.trim();
+    if (!text || busy) return;
+    busy = true;
+    input.value = '';
+    addBubble('user', text);
+    const typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.textContent = T('typing');
+    chat.appendChild(typing);
+    chat.scrollTop = chat.scrollHeight;
+
+    const body = { sessionId, text };
+    if (currentRoomId > 0) body.roomId = currentRoomId;
+
+    api('/api/chat', { method: 'POST', body })
+      .then(r => r.json())
+      .then(data => {
+        typing.remove();
+        if (data.reply) addBubble('mind', data.reply, data.ref);
+        if (data.thought) addBubble('thought', data.thought);
+        if (typeof data.took_ms === 'number') lastTook = data.took_ms;
+        refreshStats();
+        loadRooms();
+      })
+      .catch(() => {
+        typing.remove();
+        addBubble('mind', T('netError'));
+      })
+      .finally(() => { busy = false; });
+  }
+
+  function refreshStats() {
+    api('/api/state')
+      .then(r => r.json())
+      .then(s => {
+        statsEl.textContent = '📖 ' + s.dict + ' · 🧠 ' + s.memories + ' · 🔤 ' + s.vocab +
+          ' · ❓ ' + s.qa + ' · 📚 ' + s.facts + ' · 🔗 ' + s.associations +
+          (lastTook !== null ? ' · ⚡ ' + lastTook + 'ms' : '') +
+          ' · IQ ' + (s.iq != null ? s.iq : 160) + ' · EQ ' + (s.eq != null ? s.eq : 100);
+        const pw = document.getElementById('persistWarn');
+        if (pw) pw.hidden = s.persist !== 'local';
+      })
+      .catch(() => {});
+  }
+
+  function loadHistory() {
+    let path = '/api/history';
+    if (currentRoomId === -1) path = '/api/history?all=1';
+    else if (currentRoomId > 0) path = '/api/history?roomId=' + currentRoomId;
+    api(path)
+      .then(r => r.json())
+      .then(data => {
+        chat.querySelectorAll('.msg').forEach(el => el.remove());
+        const msgs = data.messages || [];
+        for (const m of msgs) {
+          if (m.role === 'user') addBubble('user', m.text, m);
+          else if (m.role === 'mind') addBubble('mind', m.text, m);
+          else if (m.role === 'thought') addBubble('thought', m.text, m);
+        }
+        if (!msgs.length) {
+          addBubble('mind', T('hello'));
+        }
+      })
+      .catch(() => {});
+  }
+
+  sendBtn.onclick = send;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+  /* ---------- 账号 ---------- */
   function renderUserArea(user) {
     userArea.textContent = '';
     if (user) {
       const name = document.createElement('span');
       name.textContent = '👤 ' + user.username;
-      name.style.cursor = 'default';
       const out = document.createElement('span');
-      out.textContent = '退出';
+      out.textContent = T('logout');
       out.onclick = () => {
         api('/api/logout', { method: 'POST' });
         token = '';
         localStorage.removeItem('mind_token');
         localStorage.removeItem('mind_user');
         renderUserArea(null);
-        loadHistory();
+        loadRooms(); loadHistory();
       };
       const pwd = document.createElement('span');
-      pwd.textContent = '改密码';
-      pwd.style.cursor = 'pointer';
-      pwd.style.marginLeft = '8px';
+      pwd.textContent = T('changePass');
       pwd.onclick = async () => {
         try {
-          /* 第59阶段：全自动 —— 不用再输邮箱，系统直接把验证码发到账号绑定的 Gmail */
           let sentTo = '';
           const r1 = await api('/api/password-code', { method: 'POST', body: {} });
           const d1 = await r1.json();
@@ -106,12 +368,12 @@
           const r3 = await api('/api/password', { method: 'POST', body: { code: code.trim(), newPassword: newP } });
           const d3 = await r3.json();
           alert(d3.error ? ('修改失败：' + d3.error) : '密码已修改，其他设备已自动退出');
-        } catch (e) { alert('网络错误，再试一次'); }
+        } catch (e) { alert(T('netErrShort')); }
       };
       userArea.append(name, pwd, out);
     } else {
       const btn = document.createElement('span');
-      btn.textContent = '登录 / 注册';
+      btn.textContent = T('login') + ' / ' + T('register');
       btn.onclick = () => openAuth('login');
       userArea.appendChild(btn);
     }
@@ -119,10 +381,10 @@
 
   function openAuth(mode) {
     authMode = mode;
-    authTitle.textContent = mode === 'login' ? '登录' : '注册新账号';
-    authGo.textContent = mode === 'login' ? '登录' : '注册并登录';
+    authTitle.textContent = mode === 'login' ? T('authTitleLogin') : T('authTitleReg');
+    authGo.textContent = mode === 'login' ? T('login') : T('registerLogin');
     authEmail.hidden = mode !== 'register';
-    authSwitch.textContent = mode === 'login' ? '没有账号？去注册' : '已有账号？去登录';
+    authSwitch.textContent = mode === 'login' ? T('noAccount') : T('hasAccount');
     if (mode === 'login' && !authUser.value) authUser.value = localStorage.getItem('mind_user') || '';
     authError.textContent = '';
     authMask.hidden = false;
@@ -143,134 +405,12 @@
       localStorage.setItem('mind_user', data.user.username);
       authMask.hidden = true;
       renderUserArea(data.user);
-      loadHistory();
+      loadRooms(); loadHistory();
       refreshStats();
     } catch (e) {
-      authError.textContent = '网络错误，再试一次';
+      authError.textContent = T('netErrShort');
     }
   };
-
-  function addBubble(role, text, ref) {
-    if (intro.parentNode) intro.remove();
-    text = String(text || '').slice(0, 3000);
-    const div = document.createElement('div');
-    div.className = 'msg ' + role;
-    div.textContent = text;
-    if (role === 'mind') attachMindTools(div, text, ref);
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
-    return div;
-  }
-
-  function attachMindTools(div, text, ref) {
-    const tools = document.createElement('div');
-    tools.className = 'tools';
-    if (ref && ref.id) {
-      const right = document.createElement('span');
-      right.className = 'v-right';
-      right.textContent = '✓ 对';
-      right.onclick = (e) => { e.stopPropagation(); sendVerify(ref, 'right'); };
-      const wrong = document.createElement('span');
-      wrong.className = 'v-wrong';
-      wrong.textContent = '✗ 错';
-      wrong.onclick = (e) => { e.stopPropagation(); sendVerify(ref, 'wrong'); };
-      tools.append(right, wrong);
-    }
-    const up = document.createElement('span');
-    up.className = 'fb';
-    up.textContent = '👍';
-    up.onclick = (e) => { e.stopPropagation(); sendFeedback(text, 'up'); };
-    const down = document.createElement('span');
-    down.className = 'fb';
-    down.textContent = '👎';
-    down.onclick = (e) => { e.stopPropagation(); sendFeedback(text, 'down'); };
-    const teach = document.createElement('span');
-    teach.className = 'teach';
-    teach.textContent = '✏️ 教我';
-    teach.onclick = (e) => {
-      e.stopPropagation();
-      const better = prompt('它应该怎么回答？\n\n（针对你这句话：「' + lastUserText.slice(0, 40) + '」）');
-      if (better && better.trim()) {
-        api('/api/teach', { method: 'POST', body: { pattern: lastUserText, answer: better.trim() } }).then(refreshStats);
-      }
-    };
-    tools.append(up, down, teach);
-    div.appendChild(tools);
-    div.onclick = () => div.classList.toggle('selected');
-  }
-
-  function sendVerify(ref, verdict) {
-    api('/api/verify', { method: 'POST', body: { type: ref.type, id: ref.id, verdict } }).then(refreshStats);
-  }
-
-  function sendFeedback(text, kind) {
-    api('/api/feedback', { method: 'POST', body: { text, kind } });
-  }
-
-  let busy = false;
-  function send() {
-    const text = input.value.trim();
-    if (!text || busy) return;
-    busy = true;
-    input.value = '';
-    lastUserText = text;
-    addBubble('user', text);
-    const typing = document.createElement('div');
-    typing.className = 'typing';
-    typing.textContent = '正在想…';
-    chat.appendChild(typing);
-    chat.scrollTop = chat.scrollHeight;
-
-    api('/api/chat', { method: 'POST', body: { sessionId, text } })
-      .then(r => r.json())
-      .then(data => {
-        typing.remove();
-        if (data.reply) addBubble('mind', data.reply, data.ref);
-        if (data.thought) addBubble('thought', data.thought);
-        if (typeof data.took_ms === 'number') lastTook = data.took_ms;
-        refreshStats();
-      })
-      .catch(() => {
-        typing.remove();
-        addBubble('mind', '（我走神了，网络好像出了问题，再说一次？）');
-      })
-      .finally(() => { busy = false; });
-  }
-
-  function refreshStats() {
-    api('/api/state')
-      .then(r => r.json())
-      .then(s => {
-        statsEl.textContent = '词典 ' + s.dict + ' · 记忆 ' + s.memories + ' · 词汇 ' + s.vocab +
-          ' · 问答 ' + s.qa + ' · 知识 ' + s.facts + ' · 联想 ' + s.associations +
-          (lastTook !== null ? ' · 反应 ' + lastTook + 'ms' : '') +
-          ' · IQ ' + (s.iq != null ? s.iq : 160) + ' · EQ ' + (s.eq != null ? s.eq : 100);
-        const pw = document.getElementById('persistWarn');
-        if (pw) pw.hidden = s.persist !== 'local';
-      })
-      .catch(() => {});
-  }
-
-  function loadHistory() {
-    api('/api/history')
-      .then(r => r.json())
-      .then(data => {
-        chat.querySelectorAll('.msg').forEach(el => el.remove());
-        const msgs = data.messages || [];
-        for (const m of msgs) {
-          if (m.role === 'user') addBubble('user', m.text);
-          else if (m.role === 'mind') addBubble('mind', m.text);
-          else if (m.role === 'thought') addBubble('thought', m.text);
-        }
-        if (!msgs.length) {
-          addBubble('mind', '你好。我是 RorLa，一张刚展开的白纸，现在还什么都不懂。但你说的话我都会记住，也会自己想问题。你愿意教我吗？');
-        }
-      })
-      .catch(() => {});
-  }
-
-  sendBtn.onclick = send;
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 
   token = localStorage.getItem('mind_token') || '';
   if (token) {
@@ -278,16 +418,16 @@
       if (me.guest) {
         token = ''; localStorage.removeItem('mind_token');
         renderUserArea(null); openAuth('login');
-        authError.textContent = '登录已过期，请重新登录（账号和资料仍保存在云端）。';
+        authError.textContent = '登录已过期，请重新登录（账号和资料重连后仍保存在云端）';
       }
       else renderUserArea({ username: me.username });
-      loadHistory();
+      loadRooms(); loadHistory();
       refreshStats();
-    }).catch(() => { loadHistory(); });
+    }).catch(() => { loadRooms(); loadHistory(); });
   } else {
     renderUserArea(null);
     openAuth('login');
-    loadHistory();
+    loadRooms(); loadHistory();
   }
   refreshStats();
 })();
