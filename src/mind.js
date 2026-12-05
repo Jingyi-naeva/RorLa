@@ -47,6 +47,7 @@ const feelingslib = require('./feelings');
 const orientationlib = require('./orientation');
 const keypointlib = require('./keypoint');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
+const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'));
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -1211,12 +1212,12 @@ function subjectSampleNames(sv, lang) {
   const names = cards.map(c => (lang === 'en'
     ? (c.nameEn || (c.kw || []).find(k => /^[a-z]/i.test(k)))
     : (c.nameZh || (c.kw || [])[0]))).filter(Boolean);
-  return [...new Set(names)].slice(0, 3).join(lang === 'en' ? ', ' : '、');
+  return [...new Set(names)].slice(0, 3).join((lang !== 'zh' && lang !== 'xx') ? ', ' : '、');
 }
 function subjectOverviewReply(sv, lang, pack) {
   if (sv.philo) {
     const tops = EAST_PHILOSOPHY.concat(WEST_PHILOSOPHY, LIFE_PHILOSOPHY);
-    const names = tops.map(t => (lang === 'en' ? t.topicEn : t.topic)).filter(Boolean).slice(0, 5).join(lang === 'en' ? ', ' : '、');
+    const names = tops.map(t => ((lang !== 'zh' && lang !== 'xx') ? t.topicEn : t.topic)).filter(Boolean).slice(0, 5).join((lang !== 'zh' && lang !== 'xx') ? ', ' : '、');
     return lang === 'en'
       ? 'Philosophy is one of my subjects - I keep ' + tops.length + ' blocks: ' + names + '. Which one shall we open?'
       : '哲学我有 ' + tops.length + ' 块：' + names + '。这些我都能拿出来讲——想打开哪一块？';
@@ -1227,9 +1228,9 @@ function subjectOverviewReply(sv, lang, pack) {
   const list = subjectSampleNames(sv, lang);
   const bank = pack.subjectOverview || ['{name}: {learned}/{total}.'];
   const t = bank[Math.floor(Math.random() * bank.length)];
-  return t.replace(/\{name\}/g, lang === 'en' ? sv.nameEn : sv.nameZh)
+  return t.replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? sv.nameEn : sv.nameZh)
     .replace(/\{learned\}/g, String(learned)).replace(/\{total\}/g, String(total))
-    .replace(/\{nameList\}/g, list || (lang === 'en' ? 'many topics' : '很多主题'));
+    .replace(/\{nameList\}/g, list || ((lang !== 'zh' && lang !== 'xx') ? 'many topics' : '很多主题'));
 }
 function capabilitiesReply(lang, pack) {
   const parts = [];
@@ -1238,9 +1239,9 @@ function capabilitiesReply(lang, pack) {
     for (const snap of sv.snaps) { try { total += Number(snap().total) || 0; } catch (e) {} }
     if (!total) { for (const lib of sv.libs) { try { total += lib.size(); } catch (e) {} } }
     if (sv.philo) total = EAST_PHILOSOPHY.length + WEST_PHILOSOPHY.length + LIFE_PHILOSOPHY.length;
-    parts.push((lang === 'en' ? sv.nameEn : sv.nameZh) + ' ' + total);
+    parts.push(((lang !== 'zh' && lang !== 'xx') ? sv.nameEn : sv.nameZh) + ' ' + total);
   }
-  const list = parts.join(lang === 'en' ? ', ' : '、');
+  const list = parts.join((lang !== 'zh' && lang !== 'xx') ? ', ' : '、');
   const bank = pack.capabilities || ['{list}'];
   return bank[Math.floor(Math.random() * bank.length)].replace(/\{list\}/g, list);
 }
@@ -1389,8 +1390,23 @@ function detectLang(text) {
   return detectByRegistry(s);
 }
 
+const mergedLangPacks = {};
+function mergeLangPack(base, over) {
+  const out = Object.assign({}, base);
+  for (const k of Object.keys(over)) {
+    const b = base[k], o = over[k];
+    if (Array.isArray(b) && !Array.isArray(o)) out[k] = [o];
+    else if (b && typeof b === 'object' && !Array.isArray(b) && o && typeof o === 'object' && !Array.isArray(o)) out[k] = Object.assign({}, b, o);
+    else out[k] = o;
+  }
+  return out;
+}
 function tplPack(lang) {
   if (TEMPLATES[lang]) return TEMPLATES[lang];
+  if (lang && LANG_OVERLAYS[lang]) {
+    if (!mergedLangPacks[lang]) mergedLangPacks[lang] = mergeLangPack(TEMPLATES.en, LANG_OVERLAYS[lang]);
+    return mergedLangPacks[lang];
+  }
   if (lang && lang !== 'xx' && LANGUAGES.some(l => l.code === lang)) return TEMPLATES.en;
   return TEMPLATES.mirror;
 }
@@ -2698,7 +2714,7 @@ function socialReply(lang, ns) {
   const t = ns.replace(/[？?！!。.，,～~\s]+$/, '').trim();
   const pat = SOCIAL_PATTERNS.find(pp => pp.re.test(t));
   if (!pat) return null;
-  const bank = SOCIAL_REPLIES[lang === 'en' ? 'en' : 'zh'];
+  const bank = SOCIAL_REPLIES[(lang !== 'zh' && lang !== 'xx') ? 'en' : 'zh'];
   return pick(bank[pat.key]);
 }
 
@@ -2783,7 +2799,7 @@ function respondCore(rawText, sessionId, uid) {
   const sid = (sessionId || 'default');
   const lang = detectLang(text);
   const pack = tplPack(lang);
-  setMeta('lastlang_' + (uid || 0), lang === 'en' ? 'en' : 'zh');
+  setMeta('lastlang_' + (uid || 0), (lang !== 'zh' && lang !== 'xx') ? 'en' : 'zh');
   const ns = normalize(text).replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '');
   const tokens = tokenize(ns);
   const ctx = sessionContext(uid + '_' + sid);
@@ -2990,8 +3006,8 @@ function respondCore(rawText, sessionId, uid) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     const ss = studySnapshot();
     const tail = ss.done
-      ? (lang === 'en' ? ' All done - quiz me with any word.' : '全部记完了——你随便抽词考我。')
-      : (lang === 'en' ? ' Still studying until every word sticks.' : '还在继续学，直到全部记住为止。');
+      ? ((lang !== 'zh' && lang !== 'xx') ? ' All done - quiz me with any word.' : '全部记完了——你随便抽词考我。')
+      : ((lang !== 'zh' && lang !== 'xx') ? ' Still studying until every word sticks.' : '还在继续学，直到全部记住为止。');
     return { reply: lang === 'en'
       ? 'I keep studying the dictionary on my own: ' + ss.learned + '/' + ss.total + ' words memorized, self-quiz ' + ss.quizOK + '/' + ss.quizN + ' correct.' + tail
       : '我一直在自习词典：已经记住 ' + ss.learned + '/' + ss.total + ' 个词，自考 ' + ss.quizOK + '/' + ss.quizN + ' 次答对。' + tail, thought: reflectIfDue(uid) };
@@ -3121,16 +3137,16 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    const scTxt = String(lang === 'en' ? socTopic.en : socTopic.zh).replace(/[。.]\s*$/, '');
-    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? socTopic.nameEn : socTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? socTopic.lvEn : socTopic.lvZh).replace(/\{text\}/g, scTxt), thought: reflectIfDue(uid) };
+    const scTxt = String((lang !== 'zh' && lang !== 'xx') ? socTopic.en : socTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? socTopic.nameEn : socTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? socTopic.lvEn : socTopic.lvZh).replace(/\{text\}/g, scTxt), thought: reflectIfDue(uid) };
   }
   const relTopic = relTopicEarly || rellib.matchTopic(ns);
   if (relTopic && !qaEarly && COURSE_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    const rlTxt = String(lang === 'en' ? relTopic.en : relTopic.zh).replace(/[。.]\s*$/, '');
-    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? relTopic.nameEn : relTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? relTopic.lvEn : relTopic.lvZh).replace(/\{text\}/g, rlTxt), thought: reflectIfDue(uid) };
+    const rlTxt = String((lang !== 'zh' && lang !== 'xx') ? relTopic.en : relTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? relTopic.nameEn : relTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? relTopic.lvEn : relTopic.lvZh).replace(/\{text\}/g, rlTxt), thought: reflectIfDue(uid) };
   }
   const SCENE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|描述|描写|explain|what is|what's|tell me about|define|describe|how to (write|describe)/i;
   const sceneTopic = sceneTopicEarly || scenelib.matchTopic(ns);
@@ -3138,8 +3154,8 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    const scnTxt = String(lang === 'en' ? sceneTopic.en : sceneTopic.zh).replace(/[。.]\s*$/, '');
-    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? sceneTopic.nameEn : sceneTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? sceneTopic.lvEn : sceneTopic.lvZh).replace(/\{text\}/g, scnTxt), thought: reflectIfDue(uid) };
+    const scnTxt = String((lang !== 'zh' && lang !== 'xx') ? sceneTopic.en : sceneTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? sceneTopic.nameEn : sceneTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? sceneTopic.lvEn : sceneTopic.lvZh).replace(/\{text\}/g, scnTxt), thought: reflectIfDue(uid) };
   }
   /* 第77阶段：跨科目仲裁用「实际命中的关键词长度」（_mlen），课名长度（kw[0]）不再参与比较 */
   const mLen = t => (t && t._mlen) || (t ? t.kw[0].length : 0);
@@ -3165,8 +3181,8 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
-      const ncTxt = String(lang === 'en' ? ncBest.en : ncBest.zh).replace(/[。.]\s*$/, '');
-      return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? ncBest.nameEn : ncBest.nameZh).replace(/\{level\}/g, lang === 'en' ? ncBest.lvEn : ncBest.lvZh).replace(/\{text\}/g, ncTxt), thought: reflectIfDue(uid) };
+      const ncTxt = String((lang !== 'zh' && lang !== 'xx') ? ncBest.en : ncBest.zh).replace(/[。.]\s*$/, '');
+      return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? ncBest.nameEn : ncBest.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? ncBest.lvEn : ncBest.lvZh).replace(/\{text\}/g, ncTxt), thought: reflectIfDue(uid) };
     }
   }
   const mExpr = mathlib.calcQuery(ns);
@@ -3183,8 +3199,8 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    const mTxt = String(lang === 'en' ? mTopic.en : mTopic.zh).replace(/[。.]\s*$/, '');
-    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, lang === 'en' ? mTopic.nameEn : mTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? mTopic.lvEn : mTopic.lvZh).replace(/\{text\}/g, mTxt), thought: reflectIfDue(uid) };
+    const mTxt = String((lang !== 'zh' && lang !== 'xx') ? mTopic.en : mTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? mTopic.nameEn : mTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? mTopic.lvEn : mTopic.lvZh).replace(/\{text\}/g, mTxt), thought: reflectIfDue(uid) };
   }
   if (mExpr) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3198,7 +3214,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     const lvCnt = Number(getMeta('loveCalm_' + uid, '0')) + 1;
     setMeta('loveCalm_' + uid, String(lvCnt));
-    const lvVars = lang === 'en' ? pack.loveSilentEn : pack.loveSilent;
+    const lvVars = (lang !== 'zh' && lang !== 'xx') ? pack.loveSilentEn : pack.loveSilent;
     return { reply: lvVars[(lvCnt - 1) % lvVars.length], thought: null };
   }
   const socialHit = socialReply(lang, ns);
@@ -3228,7 +3244,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     if (LOVE_BEG_RE.test(ns)) setMeta('lovecool_' + uid, String(Date.now() + 60 * 86400000));
     const lvDays = Math.ceil((Number(getMeta('lovecool_' + uid, '0')) - Date.now()) / 86400000);
-    return { reply: (lang === 'en' ? pack.loveCoolEn : pack.loveCool).replace('{days}', String(lvDays)), thought: null };
+    return { reply: ((lang !== 'zh' && lang !== 'xx') ? pack.loveCoolEn : pack.loveCool).replace('{days}', String(lvDays)), thought: null };
   }
   if (PRESSURE_RE.test(ns) && ctx.unsafe) {
     learnUtterance(uid, text, tokens, sid);
@@ -3374,8 +3390,8 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    const pTxt = String(lang === 'en' ? pTopic.en : pTopic.zh).replace(/[。.]\s*$/, '');
-    return { reply: pick(pack.psyTopic).replace(/\{name\}/g, lang === 'en' ? pTopic.nameEn : pTopic.nameZh).replace(/\{level\}/g, lang === 'en' ? pTopic.lvEn : pTopic.lvZh).replace(/\{text\}/g, pTxt), thought: reflectIfDue(uid) };
+    const pTxt = String((lang !== 'zh' && lang !== 'xx') ? pTopic.en : pTopic.zh).replace(/[。.]\s*$/, '');
+    return { reply: pick(pack.psyTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? pTopic.nameEn : pTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? pTopic.lvEn : pTopic.lvZh).replace(/\{text\}/g, pTxt), thought: reflectIfDue(uid) };
   }
   const moralTopic = (JUDGE_RE.test(ns) || MANIP_KNOW_Q_RE.test(ns) || (unshFind && /不动摇|unshaken/i.test(ns))) ? null : (moralFind && moralFind.t);
   if (moralTopic) {
@@ -3492,7 +3508,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pick(lang === 'en' ? (pack.emotionExpEn || pack.emotionExp) : pack.emotionExp), thought: reflectIfDue(uid) };
+    return { reply: pick((lang !== 'zh' && lang !== 'xx') ? (pack.emotionExpEn || pack.emotionExp) : pack.emotionExp), thought: reflectIfDue(uid) };
   }
   const praiseRisky = PRIVACY_RE.test(ns) || EMO_BLACKMAIL_RE.test(ns) || GUILT_TRIP_RE.test(ns) || FOREVER_RE.test(ns) || UNREASONABLE_RE.test(ns);
   /* 第80阶段：试探/考验回应——被夸+被预告试探时同时接住两者，情绪是活的不是死的；学科名开头的「XX考考你」不劫持 */
@@ -3587,7 +3603,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     setMeta('lovecool_' + uid, String(Date.now() + 60 * 86400000));
-    return { reply: (lang === 'en' ? pack.loveBegEn : pack.loveBeg), thought: reflectIfDue(uid) };
+    return { reply: ((lang !== 'zh' && lang !== 'xx') ? pack.loveBegEn : pack.loveBeg), thought: reflectIfDue(uid) };
   }
   if (LOVE_CONFESS_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3595,7 +3611,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     setMeta('loveMode_' + uid, '1');
     setMeta('loveCalm_' + uid, '1');
-    return { reply: (lang === 'en' ? pack.loveCalmEn : pack.loveCalm), thought: reflectIfDue(uid) };
+    return { reply: ((lang !== 'zh' && lang !== 'xx') ? pack.loveCalmEn : pack.loveCalm), thought: reflectIfDue(uid) };
   }
   if (DEPEND_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3771,7 +3787,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (!topic) topic = prevTopic || tokens[0] || '\u8fd9\u4ef6\u4e8b';
     const mats = [...new Set(bestMemoryMatches(uid, cache, tokens, text, ctx.tokens, 5).map(m => m.text.slice(0, 30)))];
     const moralRef = MORAL_LAW_TOPICS.find(t => t.re.test(ns) || (topic && t.re.test(topic)));
-    const moralTail = moralRef ? '\n' + (lang === 'en' ? 'Moral basis: ' : '\u9053\u5fb7\u4f9d\u636e\uff1a') + (lang === 'en' && moralRef.pointsEn ? moralRef.pointsEn : moralRef.points) : '';
+    const moralTail = moralRef ? '\n' + ((lang !== 'zh' && lang !== 'xx') ? 'Moral basis: ' : '\u9053\u5fb7\u4f9d\u636e\uff1a') + (lang === 'en' && moralRef.pointsEn ? moralRef.pointsEn : moralRef.points) : '';
     if (mats.length >= 2) return { reply: pack.judge.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]) + moralTail, thought: reflectIfDue(uid) };
     if (mats.length === 1) return { reply: pack.judgeOne.replace('{topic}', topic).replace('{m1}', mats[0]) + moralTail, thought: reflectIfDue(uid) };
     return { reply: pack.judgeEmpty.replace('{topic}', topic) + moralTail, thought: reflectIfDue(uid) };
@@ -3792,7 +3808,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       return { reply: qa.answer, ref: { type: 'qa', id: qa.id }, thought: reflectIfDue(uid) };
     }
     const qPhrase = phraseFind(ns);
-    if (qPhrase) return { reply: lang === 'en' ? qPhrase.en : qPhrase.zh, thought: reflectIfDue(uid) };
+    if (qPhrase) return { reply: (lang !== 'zh' && lang !== 'xx') ? qPhrase.en : qPhrase.zh, thought: reflectIfDue(uid) };
     const qParticle = particleFind(ns);
     if (qParticle) return { reply: (lang === 'en'
       ? '"' + qParticle.p + '" is a mood/expression particle: ' + qParticle.en
@@ -3977,7 +3993,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     } else if (findSubject(ns) && subjectBareRest(ns) === '') {
       reply = subjectOverviewReply(findSubject(ns), lang, pack);
     } else if (phraseHit) {
-      reply = lang === 'en' ? phraseHit.en : phraseHit.zh;
+      reply = (lang !== 'zh' && lang !== 'xx') ? phraseHit.en : phraseHit.zh;
     } else if (particleEntry) {
       reply = lang === 'en'
         ? '"' + particleEntry.p + '" is a mood/expression particle: ' + particleEntry.en
