@@ -176,16 +176,29 @@
     }
   };
   const ALIAS = { zh: 'zh', en: 'en', ja: 'ja', ko: 'ko', ru: 'ru', de: 'de', fr: 'fr', es: 'es', pt: 'pt' };
-  const saved = (localStorage.getItem('mind_ui_lang') || '').toLowerCase().slice(0, 2);
-  const nav = (navigator.language || 'en').toLowerCase().slice(0, 2);
-  let lang = ALIAS[saved] || ALIAS[nav] || 'en';
+  /* 任意语言码都可选：有完整翻译包就用，否则回落英文包（t() 按键回退），界面主题随所选语言切换 */
+  function norm(code) {
+    const raw = String(code || '').toLowerCase();
+    if (!raw) return 'en';
+    if (STR[raw]) return raw;
+    const base = raw.slice(0, 2);
+    return ALIAS[base] || (STR[base] ? base : 'en');
+  }
+  const savedRaw = (localStorage.getItem('mind_ui_lang') || '').toLowerCase();
+  const nav = (navigator.language || 'en').toLowerCase();
+  let uiCode = savedRaw || nav || 'en';
+  let lang = norm(uiCode);
   window.I18N = {
     get lang() { return lang; },
+    get code() { return uiCode; },
+    match(code) { return norm(code) === lang; },
     setLang(code) {
-      const c = ALIAS[String(code || '').toLowerCase().slice(0, 2)];
-      if (!c) return;
-      lang = c;
-      try { localStorage.setItem('mind_ui_lang', c); } catch (e) {}
+      const raw = String(code || '').toLowerCase();
+      if (!raw) return;
+      uiCode = raw;
+      lang = norm(raw);
+      try { localStorage.setItem('mind_ui_lang', raw); } catch (e) {}
+      document.documentElement.lang = lang;
       window.I18N.apply(document);
     },
     t(key, vars) {

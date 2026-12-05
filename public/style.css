@@ -73,6 +73,10 @@ header {
   transition: transform .12s, background .15s;
 }
 .icon-btn:hover { background: rgba(255, 255, 255, 0.16); transform: rotate(30deg); }
+.settings-btn { width: auto; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.settings-btn:hover { transform: none; }
+.settings-btn span { line-height: 1; }
+#langSel { max-width: 46vw; }
 .settings-panel {
   margin-top: 10px;
   padding: 10px 12px;

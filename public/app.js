@@ -53,7 +53,10 @@
   function applyMode(m) { chatMode = m; try { localStorage.setItem('mind_mode', m); } catch (e) {} modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); }
   modeSeg.querySelectorAll('button').forEach(b => { b.onclick = () => applyMode(b.dataset.mode); });
   applyMode(chatMode);
-  settingsBtn.onclick = () => { settingsPanel.hidden = !settingsPanel.hidden; };
+  settingsBtn.onclick = () => {
+    settingsPanel.hidden = !settingsPanel.hidden;
+    settingsBtn.setAttribute('aria-expanded', String(!settingsPanel.hidden));
+  };
   api('/api/languages')
     .then(r => r.json())
     .then(data => {
@@ -63,11 +66,13 @@
         const o = document.createElement('option');
         o.value = l.code;
         o.textContent = l.native + ' (' + l.name + ')';
-        if (l.code.slice(0, 2) === window.I18N.lang) o.selected = true;
+        if (window.I18N.match(l.code)) o.selected = true;
         langSel.appendChild(o);
       }
       langSel.onchange = () => {
         window.I18N.setLang(langSel.value);
+        document.documentElement.lang = window.I18N.lang;
+        if (noticeEl) noticeEl.textContent = NOTICES[noticeIdx];
         renderRooms();
         refreshSelBar();
       };
