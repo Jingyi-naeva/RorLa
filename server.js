@@ -121,6 +121,7 @@ function json(res, code, obj, extra) {
 }
 
 const STATIC_EXT = new Set(['.html', '.js', '.css', '.json', '.svg', '.png', '.ico']);
+const staticCache = new Map();
 function serveStatic(req, res, urlPath) {
   let file = urlPath === '/' ? '/index.html' : urlPath;
   if (file.includes('\0')) { res.writeHead(404); res.end(); return; }
@@ -130,11 +131,26 @@ function serveStatic(req, res, urlPath) {
   if (file !== '/index.html' && !STATIC_EXT.has(ext)) { res.writeHead(404); res.end(); return; }
   const full = path.join(PUBLIC_DIR, file);
   if (!full.startsWith(PUBLIC_DIR)) { res.writeHead(403); res.end(); return; }
-  fs.readFile(full, (err, data) => {
-    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Not Found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
-    res.end(data);
+  let entry = null;
+  try {
+    const st = fs.statSync(full);
+    entry = staticCache.get(full);
+    if (!entry || entry.mtimeMs !== st.mtimeMs) {
+      entry = { data: fs.readFileSync(full), mtimeMs: st.mtimeMs };
+      if (staticCache.size > 64) staticCache.clear();
+      staticCache.set(full, entry);
+    }
+  } catch (e) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
+    return;
+  }
+  res.writeHead(200, {
+    'Content-Type': MIME[ext] || 'application/octet-stream',
+    'Cache-Control': file === '/index.html' ? 'no-cache' : 'public, max-age=300',
+    'X-Content-Type-Options': 'nosniff'
   });
+  res.end(entry.data);
 }
 
 async function handleApi(req, res, urlPath, uid, ip, qs) {

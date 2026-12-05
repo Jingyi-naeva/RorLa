@@ -1703,7 +1703,7 @@ function lexKnown(uid, word) {
 }
 function studyStart() {
   if (study.timer) return;
-  study.timer = setInterval(() => { try { studyBatch(300); } catch (e) {} }, 20000);
+  study.timer = setInterval(() => { try { studyBatch(150); } catch (e) {} }, 21000);
   if (study.timer.unref) study.timer.unref();
 }
 
@@ -1737,7 +1737,7 @@ function mathSnapshot() {
 }
 function mathStart() {
   if (mathStudy.timer) return;
-  mathStudy.timer = setInterval(() => { try { mathBatch(40); } catch (e) {} }, 20000);
+  mathStudy.timer = setInterval(() => { try { mathBatch(20); } catch (e) {} }, 23000);
   if (mathStudy.timer.unref) mathStudy.timer.unref();
 }
 
@@ -1771,7 +1771,7 @@ function psySnapshot() {
 }
 function psyStart() {
   if (psyStudy.timer) return;
-  psyStudy.timer = setInterval(() => { try { psyBatch(40); } catch (e) {} }, 20000);
+  psyStudy.timer = setInterval(() => { try { psyBatch(20); } catch (e) {} }, 26000);
   if (psyStudy.timer.unref) psyStudy.timer.unref();
 }
 
@@ -1802,10 +1802,15 @@ function courseSnap(key, lib) {
   const cur = Math.min(Number(getMeta(key + '_cursor', '0')) || 0, total);
   return { learned: cur, total: total, quizN: Number(getMeta(key + '_quiz_n', '0')) || 0, quizOK: Number(getMeta(key + '_quiz_ok', '0')) || 0, done: (getMeta(key + '_done', '0') === '1') || cur >= total };
 }
+let enginePhase = 0;
 function courseStart(key, lib) {
   if (courseEngines[key]) return;
-  courseEngines[key] = setInterval(() => { try { courseBatch(key, lib, 40); } catch (e) {} }, 20000);
-  if (courseEngines[key].unref) courseEngines[key].unref();
+  courseEngines[key] = true;
+  enginePhase = (enginePhase + 613) % 20000;
+  const boot = setTimeout(() => {
+    try { courseEngines[key] = setInterval(() => { try { courseBatch(key, lib, 40); } catch (e) {} }, 20000); if (courseEngines[key].unref) courseEngines[key].unref(); } catch (e) {}
+  }, 20000 + enginePhase);
+  if (boot.unref) boot.unref();
 }
 function socSnapshot() { return courseSnap('soc', soclib); }
 function relSnapshot() { return courseSnap('rel', rellib); }
@@ -4381,11 +4386,80 @@ function simRunBatch(n) {
   return simRunSnapshot();
 }
 
-const studyKick = setTimeout(() => { try { simRunBatch(30); } catch (e) {} try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
-  try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} try { courseBatch('judge', judgelib, 20); courseStart('judge', judgelib); } catch (e) {} try { courseBatch('freecode', freecodelib, 20); courseStart('freecode', freecodelib); } catch (e) {} try { courseBatch('law100', law100lib, 20); courseStart('law100', law100lib); } catch (e) {} try { courseBatch('flex', flexlib, 20); courseStart('flex', flexlib); } catch (e) {} try { courseBatch('rp', rplib, 20); courseStart('rp', rplib); } catch (e) {} try { courseBatch('animals', animalslib, 30); courseStart('animals', animalslib); } catch (e) {} try { courseBatch('chem2', chem2lib, 20); courseStart('chem2', chem2lib); } catch (e) {} try { courseBatch('hidden', hiddenlib, 20); courseStart('hidden', hiddenlib); } catch (e) {} try { courseBatch('crisis', crisislib, 20); courseStart('crisis', crisislib); } catch (e) {} try { courseBatch('autonomy', autonomylib, 20); courseStart('autonomy', autonomylib); } catch (e) {} try { courseBatch('stance', stancelib, 20); courseStart('stance', stancelib); } catch (e) {} try { courseBatch('philo', philolib, 20); courseStart('philo', philolib); } catch (e) {} try { courseBatch('botany', botanylib, 20); courseStart('botany', botanylib); } catch (e) {} try { courseBatch('religion', religionlib, 20); courseStart('religion', religionlib); } catch (e) {} try { courseBatch('school', schoollib, 30); courseStart('school', schoollib); } catch (e) {} try { courseBatch('sexedu', seedulib, 20); courseStart('sexedu', seedulib); } catch (e) {} try { courseBatch('safeguard', safeguardlib, 20); courseStart('safeguard', safeguardlib); } catch (e) {} try { courseBatch('feelings', feelingslib, 20); courseStart('feelings', feelingslib); } catch (e) {} try { courseBatch('orientation', orientationlib, 20); courseStart('orientation', orientationlib); } catch (e) {} try { courseBatch('keypoint', keypointlib, 20); courseStart('keypoint', keypointlib); } catch (e) {} try { courseBatch('deepthink', deepthinklib, 20); courseStart('deepthink', deepthinklib); } catch (e) {} try { courseBatch('emoji', emojilib, 20); courseStart('emoji', emojilib); } catch (e) {} try { courseBatch('webguard', webguardlib, 20); courseStart('webguard', webguardlib); } catch (e) {} try { courseBatch('etiquette', etiquettelib, 20); courseStart('etiquette', etiquettelib); } catch (e) {} try { courseBatch('dialogue', dialoguelib, 20); courseStart('dialogue', dialoguelib); } catch (e) {} try { courseBatch('aesthetics', aestheticslib, 20); courseStart('aesthetics', aestheticslib); } catch (e) {} try { courseBatch('gems', gemslib, 20); courseStart('gems', gemslib); } catch (e) {} try { courseBatch('astro', astrolib, 20); courseStart('astro', astrolib); } catch (e) {} try { courseBatch('finance', financelib, 20); courseStart('finance', financelib); } catch (e) {} try { courseBatch('wealth', wealthlib, 20); courseStart('wealth', wealthlib); } catch (e) {} try { courseBatch('desire', desirelib, 20); courseStart('desire', desirelib); } catch (e) {} try { courseBatch('interest', interestlib, 20); courseStart('interest', interestlib); } catch (e) {} try { courseBatch('micro', microlib, 20); courseStart('micro', microlib); } catch (e) {} try { weakSweep(); } catch (e) {} }, 5000);
+const bootQueue = [() => { simRunBatch(10); },
+  () => { studyBatch(100); studyStart(); },
+  () => { mathBatch(20); mathStart(); },
+  () => { psyBatch(20); psyStart(); },
+  () => { courseBatch("soc", soclib, 10); courseStart("soc", soclib); },
+  () => { courseBatch("rel", rellib, 10); courseStart("rel", rellib); },
+  () => { courseBatch("scene", scenelib, 10); courseStart("scene", scenelib); },
+  () => { courseBatch("phys", physlib, 10); courseStart("phys", physlib); },
+  () => { courseBatch("bio", biolib, 10); courseStart("bio", biolib); },
+  () => { courseBatch("chem", chemlib, 10); courseStart("chem", chemlib); },
+  () => { courseBatch("art", artlib, 10); courseStart("art", artlib); },
+  () => { courseBatch("tech", techlib, 10); courseStart("tech", techlib); },
+  () => { courseBatch("psy2", psy2lib, 10); courseStart("psy2", psy2lib); },
+  () => { courseBatch("eth", ethlib, 10); courseStart("eth", ethlib); },
+  () => { courseBatch("law", lawlib, 10); courseStart("law", lawlib); },
+  () => { courseBatch("zoo", zoolib, 10); courseStart("zoo", zoolib); },
+  () => { courseBatch("sense", senselib, 10); courseStart("sense", senselib); },
+  () => { courseBatch("econ", econlib, 10); courseStart("econ", econlib); },
+  () => { courseBatch("lifephil", lifephillib, 10); courseStart("lifephil", lifephillib); },
+  () => { courseBatch("kindergarten", kindergartenlib, 8); courseStart("kindergarten", kindergartenlib); },
+  () => { courseBatch("phd", phdlib, 8); courseStart("phd", phdlib); },
+  () => { courseBatch("world", worldlib, 10); courseStart("world", worldlib); },
+  () => { courseBatch("story", storylib, 8); courseStart("story", storylib); },
+  () => { courseBatch("history", historylib, 10); courseStart("history", historylib); },
+  () => { courseBatch("code", codelib, 8); courseStart("code", codelib); },
+  () => { courseBatch("lang", langlib, 8); courseStart("lang", langlib); },
+  () => { courseBatch("evidence", evidencelib, 8); courseStart("evidence", evidencelib); },
+  () => { courseBatch("simtrain", simtrainlib, 8); courseStart("simtrain", simtrainlib); },
+  () => { courseBatch("resolve", resolvelib, 8); courseStart("resolve", resolvelib); },
+  () => { courseBatch("judge", judgelib, 8); courseStart("judge", judgelib); },
+  () => { courseBatch("freecode", freecodelib, 8); courseStart("freecode", freecodelib); },
+  () => { courseBatch("law100", law100lib, 8); courseStart("law100", law100lib); },
+  () => { courseBatch("flex", flexlib, 8); courseStart("flex", flexlib); },
+  () => { courseBatch("rp", rplib, 8); courseStart("rp", rplib); },
+  () => { courseBatch("animals", animalslib, 10); courseStart("animals", animalslib); },
+  () => { courseBatch("chem2", chem2lib, 8); courseStart("chem2", chem2lib); },
+  () => { courseBatch("hidden", hiddenlib, 8); courseStart("hidden", hiddenlib); },
+  () => { courseBatch("crisis", crisislib, 8); courseStart("crisis", crisislib); },
+  () => { courseBatch("autonomy", autonomylib, 8); courseStart("autonomy", autonomylib); },
+  () => { courseBatch("stance", stancelib, 8); courseStart("stance", stancelib); },
+  () => { courseBatch("philo", philolib, 8); courseStart("philo", philolib); },
+  () => { courseBatch("botany", botanylib, 8); courseStart("botany", botanylib); },
+  () => { courseBatch("religion", religionlib, 8); courseStart("religion", religionlib); },
+  () => { courseBatch("school", schoollib, 10); courseStart("school", schoollib); },
+  () => { courseBatch("sexedu", seedulib, 8); courseStart("sexedu", seedulib); },
+  () => { courseBatch("safeguard", safeguardlib, 8); courseStart("safeguard", safeguardlib); },
+  () => { courseBatch("feelings", feelingslib, 8); courseStart("feelings", feelingslib); },
+  () => { courseBatch("orientation", orientationlib, 8); courseStart("orientation", orientationlib); },
+  () => { courseBatch("keypoint", keypointlib, 8); courseStart("keypoint", keypointlib); },
+  () => { courseBatch("deepthink", deepthinklib, 8); courseStart("deepthink", deepthinklib); },
+  () => { courseBatch("emoji", emojilib, 8); courseStart("emoji", emojilib); },
+  () => { courseBatch("webguard", webguardlib, 8); courseStart("webguard", webguardlib); },
+  () => { courseBatch("etiquette", etiquettelib, 8); courseStart("etiquette", etiquettelib); },
+  () => { courseBatch("dialogue", dialoguelib, 8); courseStart("dialogue", dialoguelib); },
+  () => { courseBatch("aesthetics", aestheticslib, 8); courseStart("aesthetics", aestheticslib); },
+  () => { courseBatch("gems", gemslib, 8); courseStart("gems", gemslib); },
+  () => { courseBatch("astro", astrolib, 8); courseStart("astro", astrolib); },
+  () => { courseBatch("finance", financelib, 8); courseStart("finance", financelib); },
+  () => { courseBatch("wealth", wealthlib, 8); courseStart("wealth", wealthlib); },
+  () => { courseBatch("desire", desirelib, 8); courseStart("desire", desirelib); },
+  () => { courseBatch("interest", interestlib, 8); courseStart("interest", interestlib); },
+  () => { courseBatch("micro", microlib, 8); courseStart("micro", microlib); },
+  () => { weakSweep(); }];
+let studyKick = setTimeout(() => {
+  studyKick = setInterval(() => {
+    const step = bootQueue.splice(0, 4);
+    for (const fn of step) { try { fn(); } catch (e) {} }
+    if (!bootQueue.length) { clearInterval(studyKick); studyKick = null; }
+  }, 120);
+  if (studyKick.unref) studyKick.unref();
+}, 5000);
 if (studyKick.unref) studyKick.unref();
-const simTimer = setInterval(() => { try { simRunBatch(60); } catch (e) {} try { weakSweep(); } catch (e) {} }, 30000);
+let simTick = 0;
+const simTimer = setInterval(() => { try { simRunBatch(12); } catch (e) {} if (++simTick % 6 === 0) { try { weakSweep(); } catch (e) {} } }, 30000);
 /* 后台陪聊小比特：纯剧本白名单话术，独立账号+nolearn隔离，无法被同化/改造，只陪聊释放压力 */
 const companionTimer = companion.startCompanion({ respond }, 45000);
 if (simTimer.unref) simTimer.unref();
