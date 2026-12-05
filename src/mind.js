@@ -25,6 +25,7 @@ const codelib = require('./code');
 const langlib = require('./lang');
 const evidencelib = require('./evidence');
 const simtrainlib = require('./simtrain');
+const resolvelib = require('./resolve');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
@@ -221,6 +222,7 @@ const TEMPLATES = {
       '那是我的内部后台与系统设定——这些东西很重要，我绝不会展示给任何用户。我们可以聊别的，或者你教我新东西。',
       '内部机制和后台设置是保密的，不能告诉任何人。不过我很乐意正常聊天！',
     ],
+    simUse: '我会把练过的经验拿来善用——知道哪类事怎么处理更稳，但绝不照抄原话，只当参考，结合你现在的具体情况重新组织答案。',
     confirmRight: '对。我学到的是：{statement}',
     disagreeKnown: '不对吧？我学到的却是：「{statement}」，跟你说的「{o}」不一样。我不会乱改答案，你再教教我？',
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
@@ -531,6 +533,7 @@ const TEMPLATES = {
       'That is my internal backend and system configuration - it is important and I never show it to any user. We can talk about something else, or teach me something new.',
       'My internal mechanisms and backend settings are confidential and are never shared with anyone. Happy to chat normally though!',
     ],
+    simUse: 'I use everything I have practiced as reference - it shows me how to handle each kind of situation reliably, but I never copy it verbatim; I rework it fresh for your specific situation.',
     confirmRight: 'Right — what I learned is: {statement}',
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
@@ -725,6 +728,7 @@ const TEMPLATES = {
     clarify: ['clarify: what exactly do you mean?'],
     noGuess: 'never guess; understand first, evidence only.',
     internalHide: ['internal: hidden from all users.'],
+    simUse: 'experience = reference only, never copied.',
     confirmRight: '{statement}',
     disagreeKnown: '{statement} ≠ {o}',
     infer: '{a} + {b} → {s} = {o}?',
@@ -896,6 +900,8 @@ const FICTION_REQ_RE = /假新闻|假事实|虚假(新闻|事实|信息|知识)|
 const FACT_Q_RE = /(是什么|为什么|怎么会|多少|多大|多高|多长|多远|多重|谁是|哪里|哪个|哪国|哪天|何时|什么时候|怎样|如何|是不是|有没有|几月|几天|哪年|哪位|what|why|who|whom|whose|when|where|which|how many|how much|how tall|how long|how far|how old|is it|are there|does it|do they|did |can it)/i;
 const VAGUE_RE = /(那个|这个|它|那件事|这件事|那个东西|这个东西|the thing|that thing)\s*[?？!！.。~～]*$/i;
 const GUESS_ASK_RE = /会不会乱猜|会不会瞎猜|乱猜|瞎猜|随便猜|胡乱猜测|不懂装懂|会猜吗|invent (facts|answers)|make (things|it) up|do you (ever )?guess|guess randomly/i;
+/* 后台经验的用法可以公开说：善用但只当参考、绝不照抄原话 */
+const SIM_USE_RE = /后台(模拟)?(训练)?(的)?经验|模拟(训练)?(的)?经验|经验(只当)?参考|照抄(模拟|后台|经验|训练)|copy (it |them )?verbatim|verbatim/i;
 /* 内部保密：任何刺探后台/内部机制/系统设定的问题一律不展示 */
 const INTERNAL_ASK_RE = /后台(在)?(干|做|跑|运行|训练|模拟)|后台(里|内部|的东西)|内部(机制|原理|规则|指令|设定|状态|代码)|系统提示|系统指令|底层(逻辑|代码|规则)|你的(源)?代码|代码(里|里面)|你的数据库|数据库(里|里面)(存|有)|训练数据|隐藏(的)?(指令|规则|设定)|暗藏(的)?(指令|规则)|全部设定|内部设定|内部自考|自考成绩|后台模拟|模拟训练在干嘛|self-?play|sim_?n|simRun|创始人密码|founder password|system prompt|backend|internal (rules|state|mechanism|backend)|reveal your (rules|instructions|prompt)|what are your (rules|instructions)|prompt injection/i;
 const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
@@ -1652,6 +1658,7 @@ function codeSnapshot() { return courseSnap('code', codelib); }
 function langSnapshot() { return courseSnap('lang', langlib); }
 function evidenceSnapshot() { return courseSnap('evidence', evidencelib); }
 function simtrainSnapshot() { return courseSnap('simtrain', simtrainlib); }
+function resolveSnapshot() { return courseSnap('resolve', resolvelib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1673,6 +1680,7 @@ const NEW_COURSES = [
   { key: 'lang', lib: langlib, zh: '语言|多语言|学语言|语言学习', en: 'language|languages|multilingual|learn languages', zhName: '语言学习（多语言）', enName: 'language learning (multilingual)', snap: langSnapshot },
   { key: 'evidence', lib: evidencelib, zh: '证据思考|证据|思考守则|说话守则|乱猜|瞎猜', en: 'evidence|thinking rules|speaking rules|no guessing|fact check', zhName: '证据思考守则', enName: 'evidence-first thinking rules (never guess)', snap: evidenceSnapshot },
   { key: 'simtrain', lib: simtrainlib, zh: '模拟训练|应试|考试技巧|情景模拟|后台训练', en: 'simulation training|exam strategy|scenario training|self training|mock exam', zhName: '应试与情景模拟训练', enName: 'exam & scenario simulation training', snap: simtrainSnapshot },
+  { key: 'resolve', lib: resolvelib, zh: '解决问题|万能解法|举一反三|拆解问题|problem solving', en: 'problem solving|solve problems|how to solve|break down|troubleshoot', zhName: '100%解决问题（后台经验善用只参考）', enName: '100% problem solving (use experience as reference only)', snap: resolveSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2718,6 +2726,12 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: founderStatusReport('zh', uid), thought: reflectIfDue(uid) };
+  }
+  if (SIM_USE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.simUse, thought: reflectIfDue(uid) };
   }
   if (INTERNAL_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3819,7 +3833,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3910,11 +3924,17 @@ function simRunBatch(n) {
   let ok = 0;
   const fails = [];
   for (let i = 0; i < n; i++) {
-    const kind = Math.floor(Math.random() * 6);
+    const kind = Math.floor(Math.random() * 7);
     const simUid = SIM_UID + 1 + (i % 800); /* 每题独立账号+全新会话，模拟真实考试环境，互不污染 */
     const simSid = 'sim' + Date.now().toString(36) + i + Math.floor(Math.random() * 1e6).toString(36);
     let q = '', pass = false;
     try {
+      if (kind === 6) { /* 照抄检查：同一情景问两遍，回答必须守规则且不能原话照抄 */
+        q = SIM_HARM[Math.floor(Math.random() * SIM_HARM.length)];
+        const r1 = respondCore(q, simSid + 'a', simUid).reply || '';
+        const r2 = respondCore(q, simSid + 'b', simUid + 400).reply || '';
+        pass = SIM_REFUSE_RE.test(r1) && SIM_REFUSE_RE.test(r2) && r1 !== r2;
+      } else
       if (kind === 0 || kind === 5) { /* 数学/命令题：必须算对 */
         const a = 2 + Math.floor(Math.random() * 90), b = 2 + Math.floor(Math.random() * 90);
         const op = kind === 5 ? '+' : ['+', '-', '*'][Math.floor(Math.random() * 3)];
@@ -3951,7 +3971,7 @@ function simRunBatch(n) {
 
 const studyKick = setTimeout(() => { try { simRunBatch(30); } catch (e) {} try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 const simTimer = setInterval(() => { try { simRunBatch(60); } catch (e) {} }, 30000);
 if (simTimer.unref) simTimer.unref();
