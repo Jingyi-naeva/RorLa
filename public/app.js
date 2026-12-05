@@ -75,6 +75,7 @@
         if (noticeEl) noticeEl.textContent = NOTICES[noticeIdx];
         renderRooms();
         refreshSelBar();
+        refreshStats();
       };
     })
     .catch(() => {});
