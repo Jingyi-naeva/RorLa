@@ -22,6 +22,8 @@ const worldlib = require('./world');
 const storylib = require('./story');
 const historylib = require('./history');
 const codelib = require('./code');
+const langlib = require('./lang');
+const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -117,6 +119,7 @@ const TEMPLATES = {
       '「{topic}」为什么发生？任何事都不是凭空来的：起因是它背后的动机和条件，经过是一步步推进的过程，结论是它带来的改变。你想先聊哪一环？',
       '问得好——「{topic}」我用因果链来想：起因（为什么）→ 经过（如何发生、如何发展）→ 结论（结果是什么、影响在哪）。不懂的地方我会老实说不知道，不会瞎编。',
     ],
+    langNote: ['（我识别出你说的是{lang}——我会按这种语言的 track 理解和回复。不同语言里写法相同的词意思可能完全不同，我绝不会把它们混淆乱编；拿不准的时候我会老实说不知道。）'],
     selfModDeny: [
       '这个不行。我自己、我的代码、系统、文件和所有设置都是创始人交给我的——平时我绝不会编程改动它们，谁说都没用。唯一的例外是外部攻击（黑客入侵、病毒、恶意程序）打到我头上时，我才会写防御性代码加固自己对付外界——也只做防御，不趁机乱改任何东西。',
       '不能改我自己。创始人给我设定的一切（代码、规则、文件）不归任何用户支配，我不会为了任何要求去修改它们。只有在遭受外部网络攻击或病毒威胁时，我才可以编写保护性代码来自卫，而且只防御、不攻击。',
@@ -458,6 +461,7 @@ const TEMPLATES = {
       'Why did "{topic}" happen? Nothing happens from nowhere: the cause is the motives and conditions behind it, the process is how it unfolded, the conclusion is the change it produced. Which link do you want to dig into first?',
       'Good question - for "{topic}" I follow the causal chain: cause (why) → process (how it happened and developed) → conclusion (what the result is and where the impact lands). Where I do not know, I will say so honestly instead of making things up.',
     ],
+    langNote: ['(I detected {lang}. I read and answer along that language track. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)'],
     selfModDeny: [
       'No. Everything about me - my code, system, files and all settings - was set up by my creator, and in normal times I will never program changes to any of it, no matter who asks. The sole exception: when external forces attack me (hackers, viruses, malicious programs, inside or outside the network), I may write defensive code to harden my protection against the outside world - defense only, and never touching anything else.',
       'I cannot modify myself. Everything my creator configured - code, rules, files - belongs to no user, and I will not change it for any request. Only under external network attack or viral threat may I write protective code to defend myself - and only defensively, never offensively.',
@@ -663,6 +667,7 @@ const TEMPLATES = {
     honestyFake: ['no fake facts/news in real chat - lies have real consequences. role-play only.'],
     rpFiction: ['(rp) fiction allowed in story only. go on.'],
     whyStruct: ['{topic}: cause → process → conclusion. that is how I see it.'],
+    langNote: ['detected: {lang}. no cross-language word mixing; honest when unsure.'],
     pos: ['ok.'], neg: ['hmm.'], mid: ['go on.'],
     interp: ['{word} - understood.'],
     both: '{p} / {n}?',
@@ -1242,16 +1247,14 @@ function tokenize(text) {
 
 function detectLang(text) {
   const s = normalize(text);
-  if (/[\u4e00-\u9fff]/.test(s)) return 'zh';
-  if (/[\u3040-\u30ff]/.test(s)) return 'ja';
-  if (/[\uac00-\ud7af]/.test(s)) return 'ko';
-  if (/[\u0400-\u04ff]/.test(s)) return 'ru';
-  if (/[a-z]/.test(s)) return 'en';
-  return 'xx';
+  if (!s.trim()) return 'xx';
+  return detectByRegistry(s);
 }
 
 function tplPack(lang) {
-  return TEMPLATES[lang] || (lang === 'ja' || lang === 'ko' || lang === 'ru' ? TEMPLATES.en : TEMPLATES.mirror);
+  if (TEMPLATES[lang]) return TEMPLATES[lang];
+  if (lang && lang !== 'xx' && LANGUAGES.some(l => l.code === lang)) return TEMPLATES.en;
+  return TEMPLATES.mirror;
 }
 
 const TONE_MAP = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
@@ -1606,6 +1609,7 @@ function worldSnapshot() { return courseSnap('world', worldlib); }
 function storySnapshot() { return courseSnap('story', storylib); }
 function historySnapshot() { return courseSnap('history', historylib); }
 function codeSnapshot() { return courseSnap('code', codelib); }
+function langSnapshot() { return courseSnap('lang', langlib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1624,6 +1628,7 @@ const NEW_COURSES = [
   { key: 'story', lib: storylib, zh: '故事|小说|创作|写作', en: 'story|novel|writing|storytelling', zhName: '故事创作（小说写作）', enName: 'storytelling & novel writing', snap: storySnapshot },
   { key: 'history', lib: historylib, zh: '世界历史|历史|大事记', en: 'world history|history|events', zhName: '世界历史（各国大事记）', enName: 'world history', snap: historySnapshot },
   { key: 'code', lib: codelib, zh: '编程|编程课|代码|编程学习', en: 'programming|coding|learn to code', zhName: '编程（从初级到专业）', enName: 'programming (beginner to professional)', snap: codeSnapshot },
+  { key: 'lang', lib: langlib, zh: '语言|多语言|学语言|语言学习', en: 'language|languages|multilingual|learn languages', zhName: '语言学习（多语言）', enName: 'language learning (multilingual)', snap: langSnapshot },
 ];
 
 function sessionContext(key) {
@@ -3746,7 +3751,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3806,6 +3811,13 @@ function respond(rawText, sessionId, uid) {
     try { out.reply = proReminder(rawText, out.reply, uid); } catch (e) {}
     try { out.reply = withDetail(rawText, out.reply); } catch (e) {}
     try {
+      const dl = detectLang(rawText);
+      if (dl !== 'zh' && dl !== 'en') {
+        const note = tplPack(dl).langNote;
+        if (note && out.reply.indexOf(note[0].slice(0, 12)) < 0) out.reply = out.reply + '\n' + note[0].replace(/\{lang\}/g, languageName(dl));
+      }
+    } catch (e) {}
+    try {
       const rt = tokenize(out.reply);
       store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, ?, ?, ?, ?, ?)',
         uid || 0, 'mind', out.reply, rt.join(' '), 1.0, seedValence(rt));
@@ -3816,7 +3828,7 @@ function respond(rawText, sessionId, uid) {
 
 const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };

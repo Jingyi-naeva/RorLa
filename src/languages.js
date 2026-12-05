@@ -1,0 +1,192 @@
+'use strict';
+/* 世界语言注册表 - 约100种语言：代码/名称/母语名/识别特征（脚本区间或示例词） */
+const LANGUAGES = [
+  { code: 'zh', name: 'Chinese', native: '中文', script: 'han' },
+  { code: 'en', name: 'English', native: 'English', words: /(?<![\p{L}\p{N}])(the|and|is|you|are|what|how|with|this|that)(?![\p{L}\p{N}])/giu },
+  { code: 'de', name: 'German', native: 'Deutsch', script: 'latin', words: /(?<![\p{L}\p{N}])(hallo|welt|deutsch|guten (tag|morgen)|auf wiedersehen|wie geht|dankesch\u00f6n|vielen dank|ich bin)(?![\p{L}\p{N}])/giu },
+  { code: 'fr', name: 'French', native: 'Français', script: 'latin', words: /(?<![\p{L}\p{N}])(bonjour|merci|oui|non|quoi|comment|le|la|des)(?![\p{L}\p{N}])/giu },
+  { code: 'es', name: 'Spanish', native: 'Español', script: 'latin', words: /(?<![\p{L}\p{N}])(hola|c\u00f3mo est\u00e1s|buenos d\u00edas|espa\u00f1ol|muchas gracias|d\u00f3nde est\u00e1)(?![\p{L}\p{N}])/giu },
+  { code: 'pt', name: 'Portuguese', native: 'Português', script: 'latin', words: /(?<![\p{L}\p{N}])(ol\u00e1|bom dia|como vai|portugu\u00eas|muito obrigado|onde fica)(?![\p{L}\p{N}])/giu },
+  { code: 'it', name: 'Italian', native: 'Italiano', script: 'latin', words: /(?<![\p{L}\p{N}])(ciao|grazie|sì|no|che|come|il|la)(?![\p{L}\p{N}])/giu },
+  { code: 'nl', name: 'Dutch', native: 'Nederlands', script: 'latin', words: /(?<![\p{L}\p{N}])(goedemorgen|goedemiddag|alstublieft|hoe gaat het|dankjewel|dank u|hallo)(?![\p{L}\p{N}])/giu },
+  { code: 'sv', name: 'Swedish', native: 'Svenska', script: 'latin', words: /(?<![\p{L}\p{N}])(hall\u00e5|v\u00e4rlden|tack s\u00e5|mycket|svenska|hur m\u00e5r du|god morgon|gott nytt)(?![\p{L}\p{N}])/giu },
+  { code: 'no', name: 'Norwegian', native: 'Norsk', script: 'latin', words: /(?<![\p{L}\p{N}])(hei|takk|ja|nei|hva)(?![\p{L}\p{N}])/giu },
+  { code: 'pl', name: 'Polish', native: 'Polski', script: 'latin', words: /(?<![\p{L}\p{N}])(dzie\u0144 dobry|dzi\u0119kuj\u0119|polski|jak si\u0119 masz|cze\u015b\u0107)(?![\p{L}\p{N}])/giu },
+  { code: 'cs', name: 'Czech', native: 'Čeština', script: 'latin', words: /(?<![\p{L}\p{N}])(\u010dau|\u010desk\u00e9|d\u011bkuji|\u010desk\u00fd den|jak se m\u00e1\u0161)(?![\p{L}\p{N}])/giu },
+  { code: 'tr', name: 'Turkish', native: 'Türkçe', script: 'latin', words: /(?<![\p{L}\p{N}])(merhaba|teşekkür|evet|hayır|nasılsın)(?![\p{L}\p{N}])/giu },
+  { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', script: 'latin', words: /(?<![\p{L}\p{N}])(xin chào|cảm ơn|là gì|không|của)(?![\p{L}\p{N}])/giu },
+  { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', script: 'latin', words: /(?<![\p{L}\p{N}])(halo|terima kasih|ya|tidak|apa|mengapa)(?![\p{L}\p{N}])/giu },
+  { code: 'ja', name: 'Japanese', native: '日本語', script: 'kana' },
+  { code: 'ko', name: 'Korean', native: '한국어', script: 'hangul' },
+  { code: 'ru', name: 'Russian', native: 'Русский', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(привет|это|что|как|спасибо|да|нет)(?![\p{L}\p{N}])/giu },
+  { code: 'ar', name: 'Arabic', native: 'العربية', script: 'arabic' },
+  { code: 'he', name: 'Hebrew', native: 'עברית', script: 'hebrew' },
+  { code: 'hi', name: 'Hindi', native: 'हिन्दी', script: 'devanagari', words: /(?<![\p{L}\p{N}])(\u0928\u092e\u0938\u094d\u0924\u0947|\u0927\u0928\u094d\u092f\u0935\u093e\u0926|\u0936\u0941\u0915\u0930\u093f\u092f\u093e|shukriya|\u0939\u093f\u0928\u094d\u0926\u0940)(?![\p{L}\p{N}])/giu },
+  { code: 'bn', name: 'Bengali', native: 'বাংলা', script: 'devanagari' },
+  { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', script: 'gurmukhi' },
+  { code: 'ta', name: 'Tamil', native: 'தமிழ்', script: 'tamil' },
+  { code: 'te', name: 'Telugu', native: 'తెలుగు', script: 'telugu' },
+  { code: 'th', name: 'Thai', native: 'ไทย', script: 'thai' },
+  { code: 'el', name: 'Greek', native: 'Ελληνικά', script: 'greek' },
+  { code: 'sk', name: 'Slovak', native: 'Slovenčina', script: 'latin', words: /(?<![\p{L}\p{N}])(ahoj|ďakujem|áno|nie)(?![\p{L}\p{N}])/giu },
+  { code: 'uk', name: 'Ukrainian', native: 'Українська', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(привіт|дякую|так|ні)(?![\p{L}\p{N}])/giu },
+  { code: 'bg', name: 'Bulgarian', native: 'Български', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(здравей|благодаря|да|не)(?![\p{L}\p{N}])/giu },
+  { code: 'sr', name: 'Serbian', native: 'Српски', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(здраво|хвала|да|не)(?![\p{L}\p{N}])/giu },
+  { code: 'hr', name: 'Croatian', native: 'Hrvatski', script: 'latin', words: /(?<![\p{L}\p{N}])(zdravo|hvala|da|ne|kako)(?![\p{L}\p{N}])/giu },
+  { code: 'sl', name: 'Slovenian', native: 'Slovenščina', script: 'latin', words: /(?<![\p{L}\p{N}])(živjo|hvala|da|ne)(?![\p{L}\p{N}])/giu },
+  { code: 'ro', name: 'Romanian', native: 'Română', script: 'latin', words: /(?<![\p{L}\p{N}])(bună|mulțumesc|da|nu|cum)(?![\p{L}\p{N}])/giu },
+  { code: 'hu', name: 'Hungarian', native: 'Magyar', script: 'latin', words: /(?<![\p{L}\p{N}])(szia|köszönöm|igen|nem|hogy)(?![\p{L}\p{N}])/giu },
+  { code: 'fi', name: 'Finnish', native: 'Suomi', script: 'latin', words: /(?<![\p{L}\p{N}])(kiitos|kyll\u00e4|hyv\u00e4\u00e4|mit\u00e4|suomi)(?![\p{L}\p{N}])/giu },
+  { code: 'da', name: 'Danish', native: 'Dansk', script: 'latin', words: /(?<![\p{L}\p{N}])(god morgen|goddag|tak|danmark|hvordan g\u00e5r det)(?![\p{L}\p{N}])/giu },
+  { code: 'is', name: 'Icelandic', native: 'Íslenska', script: 'latin', words: /(?<![\p{L}\p{N}])(halló|takk|já|nei|hvað)(?![\p{L}\p{N}])/giu },
+  { code: 'ca', name: 'Catalan', native: 'Català', script: 'latin', words: /(?<![\p{L}\p{N}])(hola|gràcies|sí|no|què)(?![\p{L}\p{N}])/giu },
+  { code: 'gl', name: 'Galician', native: 'Galego', script: 'latin', words: /(?<![\p{L}\p{N}])(hola|gracias|si|non|que)(?![\p{L}\p{N}])/giu },
+  { code: 'eu', name: 'Basque', native: 'Euskara', script: 'latin', words: /(?<![\p{L}\p{N}])(kaixo|eskerrik asko|bai|ez)(?![\p{L}\p{N}])/giu },
+  { code: 'la', name: 'Latin', native: 'Latina', script: 'latin', words: /(?<![\p{L}\p{N}])(salve|gratias|quid|cur|sum)(?![\p{L}\p{N}])/giu },
+  { code: 'ms', name: 'Malay', native: 'Bahasa Melayu', script: 'latin', words: /(?<![\p{L}\p{N}])(hello|terima kasih|ya|tidak|apa)(?![\p{L}\p{N}])/giu },
+  { code: 'tl', name: 'Filipino', native: 'Filipino', script: 'latin', words: /(?<![\p{L}\p{N}])(kumusta|salamat|oo|hindi|ano)(?![\p{L}\p{N}])/giu },
+  { code: 'sw', name: 'Swahili', native: 'Kiswahili', script: 'latin', words: /(?<![\p{L}\p{N}])(jambo|asante|ndiyo|hapana|ni nini)(?![\p{L}\p{N}])/giu },
+  { code: 'af', name: 'Afrikaans', native: 'Afrikaans', script: 'latin', words: /(?<![\p{L}\p{N}])(hallo|dankie|ja|nee|wat)(?![\p{L}\p{N}])/giu },
+  { code: 'zu', name: 'Zulu', native: 'isiZulu', script: 'latin', words: /(?<![\p{L}\p{N}])(sawubona|ngiyabonga|yebo|cha)(?![\p{L}\p{N}])/giu },
+  { code: 'xh', name: 'Xhosa', native: 'isiXhosa', script: 'latin', words: /(?<![\p{L}\p{N}])(molo|enkosi|yes|hayi)(?![\p{L}\p{N}])/giu },
+  { code: 'ha', name: 'Hausa', native: 'Hausa', script: 'latin', words: /(?<![\p{L}\p{N}])(sannu|barka|eh|aa)(?![\p{L}\p{N}])/giu },
+  { code: 'yo', name: 'Yoruba', native: 'Yorùbá', script: 'latin', words: /(?<![\p{L}\p{N}])(bawo|eku|mi|o ti)(?![\p{L}\p{N}])/giu },
+  { code: 'ig', name: 'Igbo', native: 'Igbo', script: 'latin', words: /(?<![\p{L}\p{N}])(ndewo|daalu|ee|mdi)(?![\p{L}\p{N}])/giu },
+  { code: 'am', name: 'Amharic', native: 'አማርኛ', script: 'ethiopic' },
+  { code: 'ti', name: 'Tigrinya', native: 'ትግርኛ', script: 'ethiopic' },
+  { code: 'so', name: 'Somali', native: 'Soomaali', script: 'latin', words: /(?<![\p{L}\p{N}])(asc|mahadsanid|ha|yaa)(?![\p{L}\p{N}])/giu },
+  { code: 'rw', name: 'Kinyarwanda', native: 'Kinyarwanda', script: 'latin', words: /(?<![\p{L}\p{N}])(muraho|urakoze|yes|oiau)(?![\p{L}\p{N}])/giu },
+  { code: 'mg', name: 'Malagasy', native: 'Malagasy', script: 'latin', words: /(?<![\p{L}\p{N}])(salama|misy|misaotra|eny|tsy)(?![\p{L}\p{N}])/giu },
+  { code: 'ht', name: 'Haitian Creole', native: 'Kreyòl ayisyen', script: 'latin', words: /(?<![\p{L}\p{N}])(bonjou|mèsi|wi|non|ki jan)(?![\p{L}\p{N}])/giu },
+  { code: 'qu', name: 'Quechua', native: 'Runa simi', script: 'latin', words: /(?<![\p{L}\p{N}])(napaykuy|sulpayki|ari|manam)(?![\p{L}\p{N}])/giu },
+  { code: 'gn', name: 'Guarani', native: 'Avañe\u02dce', script: 'latin', words: /(?<![\p{L}\p{N}])(mba'eichapa|aguyje|héẽ|nahánte)(?![\p{L}\p{N}])/giu },
+  { code: 'ay', name: 'Aymara', native: 'Aymar aru', script: 'latin', words: /(?<![\p{L}\p{N}])(kamisaki|jiskatanaka|janiw)(?![\p{L}\p{N}])/giu },
+  { code: 'haw', name: 'Hawaiian', native: 'ʻŌlelo Hawaiʻi', script: 'latin', words: /(?<![\p{L}\p{N}])(alohā|mahalo|ʻae|ʻaʻole)(?![\p{L}\p{N}])/giu },
+  { code: 'mi', name: 'Maori', native: 'Te reo Māori', script: 'latin', words: /(?<![\p{L}\p{N}])(kia ora|Ngā mihi|ae|kao)(?![\p{L}\p{N}])/giu },
+  { code: 'sm', name: 'Samoan', native: 'Gagana Samoa', script: 'latin', words: /(?<![\p{L}\p{N}])(fa'amolemole|malo|ioe|leai)(?![\p{L}\p{N}])/giu },
+  { code: 'to', name: 'Tongan', native: 'Lea faka-Tonga', script: 'latin', words: /(?<![\p{L}\p{N}])(mālō|teia|ngata)(?![\p{L}\p{N}])/giu },
+  { code: 'fj', name: 'Fijian', native: 'Vosa Vakaviti', script: 'latin', words: /(?<![\p{L}\p{N}])(bula|vinaka|io|sega)(?![\p{L}\p{N}])/giu },
+  { code: 'et', name: 'Estonian', native: 'Eesti', script: 'latin', words: /(?<![\p{L}\p{N}])(tere|aitäh|jah|ei|mis)(?![\p{L}\p{N}])/giu },
+  { code: 'lv', name: 'Latvian', native: 'Latviešu', script: 'latin', words: /(?<![\p{L}\p{N}])(sveiki|paldies|jā|nē|kas)(?![\p{L}\p{N}])/giu },
+  { code: 'lt', name: 'Lithuanian', native: 'Lietuvių', script: 'latin', words: /(?<![\p{L}\p{N}])(labas|ačiū|taip|ne|kas)(?![\p{L}\p{N}])/giu },
+  { code: 'mt', name: 'Maltese', native: 'Malti', script: 'latin', words: /(?<![\p{L}\p{N}])(bonġu|grazzi|iva|le|x\b)(?![\p{L}\p{N}])/giu },
+  { code: 'ga', name: 'Irish', native: 'Gaeilge', script: 'latin', words: /(?<![\p{L}\p{N}])(dia dhuit|go raibh maith|sea|níl)(?![\p{L}\p{N}])/giu },
+  { code: 'cy', name: 'Welsh', native: 'Cymraeg', script: 'latin', words: /(?<![\p{L}\p{N}])(sut mae|diolch|ie|na)(?![\p{L}\p{N}])/giu },
+  { code: 'gd', name: 'Scottish Gaelic', native: 'Gàidhlig', script: 'latin', words: /(?<![\p{L}\p{N}])(halò|madainn mhath|tapadh|chan eil)(?![\p{L}\p{N}])/giu },
+  { code: 'br', name: 'Breton', native: 'Brezhoneg', script: 'latin', words: /(?<![\p{L}\p{N}])(demat|trugarez|ya|n'eus ket)(?![\p{L}\p{N}])/giu },
+  { code: 'sq', name: 'Albanian', native: 'Shqip', script: 'latin', words: /(?<![\p{L}\p{N}])(përshëndetje|faleminderit|po|jo|çfarë)(?![\p{L}\p{N}])/giu },
+  { code: 'mk', name: 'Macedonian', native: 'Македонски', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(здраво|фала|да|не|што)(?![\p{L}\p{N}])/giu },
+  { code: 'ka', name: 'Georgian', native: 'ქართული', script: 'georgian' },
+  { code: 'hy', name: 'Armenian', native: 'Հայերեն', script: 'armenian' },
+  { code: 'az', name: 'Azerbaijani', native: 'Azərbaycan', script: 'latin', words: /(?<![\p{L}\p{N}])(salam|təşəkkür|hə|yox|ne)(?![\p{L}\p{N}])/giu },
+  { code: 'kk', name: 'Kazakh', native: 'Қазақша', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(сәлем|рақмет|иә|жоқ|не)(?![\p{L}\p{N}])/giu },
+  { code: 'uz', name: 'Uzbek', native: 'Oʻzbek', script: 'latin', words: /(?<![\p{L}\p{N}])(salom|rahmat|ha|yo'q| nima)(?![\p{L}\p{N}])/giu },
+  { code: 'ky', name: 'Kyrgyz', native: 'Кыргызча', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(салам|раҳмат|ооба|жок)(?![\p{L}\p{N}])/giu },
+  { code: 'tg', name: 'Tajik', native: 'Тоҷикӣ', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(салом| Tashakkur|бале|не)(?![\p{L}\p{N}])/giu },
+  { code: 'tk', name: 'Turkmen', native: 'Türkmençe', script: 'latin', words: /(?<![\p{L}\p{N}])(salam|sag bol|howa|ýok|näme)(?![\p{L}\p{N}])/giu },
+  { code: 'mn', name: 'Mongolian', native: 'Монгол', script: 'cyrillic', words: /(?<![\p{L}\p{N}])(сайн uu|bayarlalaa|\u045e\u0441|\u043d\u044d\u043c)(?![\p{L}\p{N}])/giu },
+  { code: 'bo', name: 'Tibetan', native: 'Bod skad', script: 'tibetan' },
+  { code: 'my', name: 'Burmese', native: 'မြန်မာ', script: 'myanmar' },
+  { code: 'km', name: 'Khmer', native: 'ខ្មែរ', script: 'khmer' },
+  { code: 'lo', name: 'Lao', native: 'Phasa Lao', script: 'lao' },
+  { code: 'si', name: 'Sinhala', native: 'Sinhala', script: 'sinhala' },
+  { code: 'ne', name: 'Nepali', native: '\u0928\u0947\u092a\u093e\u0932\u0940', script: 'devanagari' },
+  { code: 'ps', name: 'Pashto', native: 'پښتو', script: 'arabic' },
+  { code: 'fa', name: 'Persian', native: 'فارسی', script: 'arabic', words: /(?<![\p{L}\p{N}])(سلام|ممنون|بله|نه|چی)(?![\p{L}\p{N}])/giu },
+  { code: 'ur', name: 'Urdu', native: 'اردو', script: 'arabic', words: /(?<![\p{L}\p{N}])(سلام|شکریہ|ہاں|نہیں|کیا)(?![\p{L}\p{N}])/giu },
+  { code: 'ku', name: 'Kurdish', native: 'Kurdî', script: 'arabic', words: /(?<![\p{L}\p{N}])(silav|spas|ery|na|çi)(?![\p{L}\p{N}])/giu },
+  { code: 'dv', name: 'Dhivehi', native: 'Dhivehi', script: 'thaana' },
+  { code: 'zh-yue', name: 'Cantonese', native: '粵語', script: 'han' },
+  { code: 'wuu', name: 'Wu Chinese', native: '吳語', script: 'han' },
+  { code: 'hak', name: 'Hakka', native: '客家話', script: 'han' },
+  { code: 'nan', name: 'Hokkien', native: '閩南語', script: 'han' },
+  { code: 'eo', name: 'Esperanto', native: 'Esperanto', script: 'latin', words: /(?<![\p{L}\p{N}])(saluton|dankon|jes|ne|kio)(?![\p{L}\p{N}])/giu },
+  { code: 'ia', name: 'Interlingua', native: 'Interlingua', script: 'latin', words: /(?<![\p{L}\p{N}])(salute|gratias|si|no|que)(?![\p{L}\p{N}])/giu },
+  { code: 'tlh', name: 'Klingon', native: 'tlhIngan Hol', script: 'latin', words: /(?<![\p{L}\p{N}])(qapla|nuqneH|HIja|ghobe)(?![\p{L}\p{N}])/giu },
+];
+
+const SCRIPT_RE = {
+  han: /[\u4e00-\u9fff\u3400-\u4dbf]/,
+  kana: /[\u3040-\u30ff]/,
+  hangul: /[\uac00-\ud7af]/,
+  cyrillic: /[\u0400-\u04ff]/,
+  arabic: /[\u0600-\u06ff\u0750-\u077f]/,
+  hebrew: /[\u0590-\u05ff]/,
+  devanagari: /[\u0900-\u097f]/,
+  gurmukhi: /[\u0a00-\u0a7f]/,
+  tamil: /[\u0b80-\u0bff]/,
+  telugu: /[\u0c00-\u0c7f]/,
+  thai: /[\u0e00-\u0e7f]/,
+  greek: /[\u0370-\u03ff\u1f00-\u1fff]/,
+  georgian: /[\u10a0-\u10ff]/,
+  armenian: /[\u0530-\u058f]/,
+  ethiopic: /[\u1200-\u137f]/,
+  tibetan: /[\u0f00-\u0fff]/,
+  myanmar: /[\u1000-\u109f]/,
+  khmer: /[\u1780-\u17ff]/,
+  lao: /[\u0e80-\u0eff]/,
+  sinhala: /[\u0d80-\u0dff]/,
+  thaana: /[\u0780-\u07bf]/,
+};
+
+function detectByRegistry(text) {
+  const s = String(text || '');
+  if (SCRIPT_RE.kana.test(s)) return 'ja';
+  if (SCRIPT_RE.hangul.test(s)) return 'ko';
+  if (SCRIPT_RE.han.test(s)) {
+    if (/粵語|閩南語|客家話|吳語/.test(s)) return 'zh';
+    return 'zh';
+  }
+  for (const code of ['ar', 'fa', 'ur', 'ps', 'ku']) {
+    if (SCRIPT_RE.arabic.test(s)) {
+      const hit = LANGUAGES.find(l => l.code === code);
+      if (hit && hit.words && hit.words.test(s)) return code;
+    }
+  }
+  if (SCRIPT_RE.arabic.test(s)) return 'ar';
+  if (SCRIPT_RE.hebrew.test(s)) return 'he';
+  if (SCRIPT_RE.devanagari.test(s)) { if (/\u0930-\u097f/.test(s) && /(नमस्ते|धन्यवाद|amentals)/.test(s)) return 'hi'; return 'hi'; }
+  if (SCRIPT_RE.gurmukhi.test(s)) return 'pa';
+  if (SCRIPT_RE.tamil.test(s)) return 'ta';
+  if (SCRIPT_RE.telugu.test(s)) return 'te';
+  if (SCRIPT_RE.thai.test(s)) return 'th';
+  if (SCRIPT_RE.greek.test(s)) return 'el';
+  if (SCRIPT_RE.georgian.test(s)) return 'ka';
+  if (SCRIPT_RE.armenian.test(s)) return 'hy';
+  if (SCRIPT_RE.ethiopic.test(s)) return 'am';
+  if (SCRIPT_RE.tibetan.test(s)) return 'bo';
+  if (SCRIPT_RE.myanmar.test(s)) return 'my';
+  if (SCRIPT_RE.khmer.test(s)) return 'km';
+  if (SCRIPT_RE.lao.test(s)) return 'lo';
+  if (SCRIPT_RE.sinhala.test(s)) return 'si';
+  if (SCRIPT_RE.thaana.test(s)) return 'dv';
+  if (SCRIPT_RE.cyrillic.test(s)) {
+    let best = null, bestScore = 0;
+    for (const code of ['ru', 'uk', 'bg', 'sr', 'mk', 'kk', 'ky', 'tg', 'mn']) {
+      const hit = LANGUAGES.find(l => l.code === code);
+      if (hit && hit.words) {
+        const score = (s.match(hit.words) || []).length;
+        if (score > bestScore) { best = code; bestScore = score; }
+      }
+    }
+    return best || 'ru';
+  }
+  if (/[a-zà-ÿāăąćĉďēĕėęěğġģĥĩīĭįıłńňōŏőœřśŝşšţťũūŭůűųŵŷźżž]/i.test(s)) {
+    if (/(the|and|is|are|you|what|how|with|this|that|for|not|hello|hi|good)/iu.test(s)) return 'en';
+    let best = null, bestScore = 0;
+    for (const l of LANGUAGES) {
+      if ((l.script !== 'latin' && l.code !== 'hi') || !l.words || l.code === 'en') continue;
+      const score = (s.match(l.words) || []).length;
+      if (score > bestScore) { best = l.code; bestScore = score; }
+    }
+    return best || 'en';
+  }
+  return 'xx';
+}
+
+function languageName(code) {
+  const hit = LANGUAGES.find(l => l.code === code);
+  return hit ? hit.name + ' (' + hit.native + ')' : code;
+}
+
+module.exports = { LANGUAGES, detectByRegistry, languageName, SCRIPT_RE };
