@@ -372,6 +372,8 @@ server.maxHeadersCount = 60;
 
 purgeAllGuestData();
 setInterval(purgeStaleGuests, 30 * 60 * 1000).unref();
+/* 主动清缓存：每10分钟清空静态文件缓存，mtime变化会自动重载，防止旧缓存堆积拖慢页面 */
+setInterval(() => { try { staticCache.clear(); } catch (e) {} }, 10 * 60 * 1000).unref();
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('[server] RorLa已启动: http://0.0.0.0:' + PORT);

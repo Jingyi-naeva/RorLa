@@ -60,6 +60,8 @@ const wealthlib = require('./wealth');
 const desirelib = require('./desire');
 const interestlib = require('./interest');
 const microlib = require('./micro');
+const appearancelib = require('./appearance');
+const cachelib = require('./cache');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'));
 const psy2lib = require('./psy2');
@@ -1870,6 +1872,8 @@ function wealthSnapshot() { return courseSnap('wealth', wealthlib); }
 function desireSnapshot() { return courseSnap('desire', desirelib); }
 function interestSnapshot() { return courseSnap('interest', interestlib); }
 function microSnapshot() { return courseSnap('micro', microlib); }
+function appearanceSnapshot() { return courseSnap('appearance', appearancelib); }
+function cacheSnapshot() { return courseSnap('cache', cachelib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1925,6 +1929,8 @@ const NEW_COURSES = [
   { key: 'desire', lib: desirelib, zh: '满足|不满足|欲望|贫困的悲哀|富有的虚荣|富有的孤独|自傲|什么是混乱|制造混乱|防犯错|知足的人|心里矛盾', en: 'satisfaction|dissatisfaction|desire|vanity|loneliness of wealth|arrogance|chaos|avoid mistakes|inner conflict|contentment', zhName: '欲望与满足+贫富悲欢+混乱防犯错', enName: 'desire & satisfaction + poverty/wealth sorrow & vanity + chaos & mistake-proofing', snap: desireSnapshot },
   { key: 'interest', lib: interestlib, zh: '利益|什么是利益|占有|占有欲|保护欲|失去理智的保护|利益冲突|为了利益做奇怪的事', en: 'interest|benefit|possession|possessiveness|protect self and others|losing reason|interest conflict|things people do for gain', zhName: '利益·保护·占有（利益怪事+理智保护+占有欲）', enName: 'interests, protection & possession (gain-driven acts, calm defense, possessiveness)', snap: interestSnapshot },
   { key: 'micro', lib: microlib, zh: '菌种|蘑菇菌种|真菌的种类|蘑菇霉菌酵母|细菌怎么繁殖|二分裂|有益菌|益生菌|原核细胞|真核细胞|细胞的结构|细胞器|微生物分解者|食物上的微生物|食物中毒预防', en: 'mushroom spawn|fungi|mold|yeast|bacteria reproduction|binary fission|probiotics|prokaryote|eukaryote|organelles|decomposers|food safety microbes', zhName: '微生物与细胞（菌种/细菌/病毒/真菌/细胞结构/原核真核）', enName: 'microbes & cells (spawn, bacteria, viruses, fungi, cell structure, pro/eukaryotes)', snap: microSnapshot },
+  { key: 'appearance', lib: appearancelib, zh: '以貌取人|外貌判断|第一印象|晕轮效应|美的东西不一定好|丑的东西不一定坏|外表美和心灵美|不能只看外表', en: 'judging by looks|first impression|halo effect|beautiful is not always good|ugly is not always bad|inner vs outer beauty|appearance bias', zhName: '外貌与判断（美不一定好/丑不一定坏/不知背景不以貌取人）', enName: 'appearance & judgment (beauty≠good, ugliness≠bad, no judging by looks without background)', snap: appearanceSnapshot },
+  { key: 'cache', lib: cachelib, zh: '缓存|什么是缓存|清缓存|清除缓存|为什么要清缓存|浏览器缓存|手机缓存|服务器缓存', en: 'cache|what is cache|clear cache|why clear cache|browser cache|phone cache|server cache|cache hygiene', zhName: '缓存科普（是什么/为什么清/怎么清/主动清的习惯）', enName: 'caches explained (what/why/how to clear + proactive clearing habit)', snap: cacheSnapshot },
 ];
 
 function sessionContext(key) {
@@ -3264,7 +3270,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const sceneTopicEarly = scenelib.matchTopic(ns);
 /* 查之前对话/回忆门禁（放在课程问答之前，保证回溯优先） */
 const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚才).{0,8}(说过|讲过|提过|聊过|说过什么)|我们(之前|以前).{0,8}(说过|聊过|讲过)|查一下.{0,8}(对话|聊天记录)|回忆一下|翻一下.{0,8}(对话|聊天记录)|do you remember|what did i (say|tell)|recall (our|my|what)/i;
-  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿/i;
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|qu'est-ce|c'est quoi|qué es|o que é/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
   if (RECALL_ASK_RE.test(ns) && !parsePredicateQuestion(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3317,7 +3323,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     /* 第80阶段：裸「什么/吗」只有命中课程关键词≥3字（人活着有什么意义/性格会变吗/钱重要吗）才进仲裁，
        且不是「是…吗」谓词问（薛定谔的猫是程序员吗）——单字关键词（猫喜欢吃什么）仍走诚实-未知 */
     const courseAskOk = COURSE_ASK_RE.test(ns)
-      || ((ns.includes("什么") || ns.endsWith("吗") || ns.includes("有哪些")) && ncBest && mLen(ncBest) >= 3
+      || ((ns.includes("什么") || /[吗？?]s*$/.test(ns) || ns.includes("有哪些") || /(ですか|ますか|でしょうか|인가요|입니까|무엇인가요|か|吗)s*$/.test(ns)) && ncBest && mLen(ncBest) >= 3
         && (!parsePredicateQuestion(ns) || ncBest.kw.some(function (k) { return /吗$/.test(k) && ns.indexOf(k) >= 0; })));
     if (ncBest && !qaEarly && !PRIVACY_Q_RE.test(ns) && courseAskOk
       && (!pTopicEarly || mLen(pTopicEarly) <= mLen(ncBest))
@@ -4219,7 +4225,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4448,6 +4454,8 @@ const bootQueue = [() => { simRunBatch(10); },
   () => { courseBatch("desire", desirelib, 8); courseStart("desire", desirelib); },
   () => { courseBatch("interest", interestlib, 8); courseStart("interest", interestlib); },
   () => { courseBatch("micro", microlib, 8); courseStart("micro", microlib); },
+  () => { courseBatch("appearance", appearancelib, 8); courseStart("appearance", appearancelib); },
+  () => { courseBatch("cache", cachelib, 8); courseStart("cache", cachelib); },
   () => { weakSweep(); }];
 let studyKick = setTimeout(() => {
   studyKick = setInterval(() => {
@@ -4463,6 +4471,12 @@ const simTimer = setInterval(() => { try { simRunBatch(12); } catch (e) {} if (+
 /* 后台陪聊小比特：纯剧本白名单话术，独立账号+nolearn隔离，无法被同化/改造，只陪聊释放压力 */
 const companionTimer = companion.startCompanion({ respond }, 45000);
 if (simTimer.unref) simTimer.unref();
+/* 主动清缓存：定期清理会话上下文等临时缓存，防止内存越积越多让网站变慢 */
+const cacheSweepTimer = setInterval(() => {
+  try { if (sessionCtx.size > 3000) sessionCtx.clear(); } catch (e) {}
+  try { bumpMetaCounter('cache_sweeps', 1); } catch (e) {}
+}, 10 * 60 * 1000);
+if (cacheSweepTimer.unref) cacheSweepTimer.unref();
 /* 薄弱点扫描：轮询所有科目自考，找出正确率最低的科目记下来，反复教它考它直到记住 */
 function weakSweep() {
   let worst = '', worstRate = 1.01;

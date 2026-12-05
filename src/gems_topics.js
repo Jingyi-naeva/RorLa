@@ -1,7 +1,7 @@
 'use strict';
 /* 宝石与水晶（幼儿园→专业）：种类、寓意、硬度、鉴别基础。寓意属文化，不当科学讲 */
 module.exports = function (P) {
-  P(0, '什么是宝石|宝石是什么|what is a gemstone|gemstone', '宝石是天然产出、美丽、稀少又耐久的矿物或岩石，人们用来做首饰和收藏，比如钻石、红宝石、翡翠。宝石的价值来自美丽、稀有、硬度和文化喜爱。', 'A gemstone is a naturally occurring mineral or rock that is beautiful, rare and durable, used for jewelry and collecting - diamond, ruby, jadeite for example. A gem is valued for beauty, rarity, hardness and cultural love.');
+  P(0, '什么是宝石|宝石是什么|宝石|what is a gemstone|gemstone|gem', '宝石是天然产出、美丽、稀少又耐久的矿物或岩石，人们用来做首饰和收藏，比如钻石、红宝石、翡翠。宝石的价值来自美丽、稀有、硬度和文化喜爱。', 'A gemstone is a naturally occurring mineral or rock that is beautiful, rare and durable, used for jewelry and collecting - diamond, ruby, jadeite for example. A gem is valued for beauty, rarity, hardness and cultural love.');
   P(0, '宝石和普通石头|石头和宝石的区别|水晶和宝石|宝石和水晶|gem vs ordinary rock', '普通石头到处都是，不够硬也不够美；宝石稀少、硬度高、颜色或光泽出众。硬度常用摩氏硬度衡量，做首饰的宝石一般在6以上才耐磨。', 'Ordinary rocks are everywhere, not hard or beautiful enough; gemstones are rare, hard, and striking in color or luster. Hardness is measured on the Mohs scale, and jewelry gems are usually above 6 to resist wear.');
   P(1, '钻石|钻石是什么|diamond', '钻石是碳元素组成的矿物，摩氏硬度10，是天然物质中最硬的。钻石品质看4C：克拉（重量）、切工、颜色、净度，其中切工最决定火彩和闪亮程度。', 'Diamond is a mineral of pure carbon, Mohs hardness 10 - the hardest natural material. Quality is judged by the 4Cs: carat (weight), cut, color, clarity; the cut matters most for brilliance and fire.');
   P(1, '红宝石和蓝宝石|红宝石|蓝宝石|ruby sapphire', '红宝石和蓝宝石都属于刚玉家族，硬度9。红色来自铬元素，蓝色来自钛和铁元素。红宝石以鸽血红为上品，蓝宝石以矢车菊蓝为上品。', 'Ruby and sapphire both belong to the corundum family, hardness 9. The red comes from chromium, the blue from titanium and iron. Pigeon-blood red and cornflower blue are the finest grades.');
