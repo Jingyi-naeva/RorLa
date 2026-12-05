@@ -67,6 +67,7 @@ const sciedgelib = require('./sciedge');
 const morallib = require('./moral');
 const orderlib = require('./order');
 const truthlib = require('./truth');
+const failfixlib = require('./failfix');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'));
 const psy2lib = require('./psy2');
@@ -1884,6 +1885,7 @@ function sciedgeSnapshot() { return courseSnap('sciedge', sciedgelib); }
 function moralSnapshot() { return courseSnap('moral', morallib); }
 function orderSnapshot() { return courseSnap('order', orderlib); }
 function truthSnapshot() { return courseSnap('truth', truthlib); }
+function failfixSnapshot() { return courseSnap('failfix', failfixlib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1946,6 +1948,7 @@ const NEW_COURSES = [
   { key: 'moral', lib: morallib, zh: '道德未必正义|道德和正义|规定为了秩序|旁观者未必清|所见未必为实|睁一只眼闭一只眼|谎言与真相|道破真相的人|勇者还是愚者', en: 'morality vs justice|rules for order|seeing is not believing|silence is not approval|truth-tellers|own judgment', zhName: '道德与真相（道德未必正义/所见未必实/谎言与真相互拉/道破真相者）', enName: 'morality & truth (morality≠justice, seeing≠truth, lies&truth pull, truth-tellers)', snap: moralSnapshot },
   { key: 'order', lib: orderlib, zh: '什么是平衡|什么是混乱|一线之别|秩序重启|规律重启|规矩重启|混乱和平衡|秩序重建|怎么应对新规则', en: 'balance|chaos|knife edge|rules restart|order rebuild|cope with new rules|does chaos end in order', zhName: '混乱与平衡·秩序重启（一线之别时规律规矩重启，任何情况下都可能）', enName: 'chaos & balance: when on a knife edge, rules restart (possible in any situation)', snap: orderSnapshot },
   { key: 'truth', lib: truthlib, zh: '蒙在鼓里|太清醒的人|事不关己|进退两难|假面|没有主见|被恨冲昏头脑|宁可相信不查事实|推卸责任|面对真相怎么做', en: 'staying in the dark|too clear-sighted|not my business|stuck|wearing a mask|no own opinion|blinded by hate|believe rumors|dodge blame|face the truth', zhName: '面对真相的众生相（8种人群+正确态度）', enName: 'how people face the truth (8 types + right attitude, no harm no blame-dodging)', snap: truthSnapshot },
+  { key: 'failfix', lib: failfixlib, zh: '失败了怎么办|怎么查看失败的原因|出错了怎么修改|怎么确认修好了|一直修不好怎么办|失败复盘|排错不能乱猜|怎么面对失败和错误', en: 'what to do after failure|find the cause|how to fix|verify the fix|stuck debugging|post-mortem|evidence first debugging', zhName: '失败排错与修正（查原因→修改→验证→复盘）', enName: 'failure debugging & fixing (find cause → fix → verify → review)', snap: failfixSnapshot },
 ];
 
 function sessionContext(key) {
@@ -4240,7 +4243,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4476,6 +4479,7 @@ const bootQueue = [() => { simRunBatch(10); },
   () => { courseBatch("moral", morallib, 8); courseStart("moral", morallib); },
   () => { courseBatch("order", orderlib, 8); courseStart("order", orderlib); },
   () => { courseBatch("truth", truthlib, 8); courseStart("truth", truthlib); },
+  () => { courseBatch("failfix", failfixlib, 8); courseStart("failfix", failfixlib); },
   () => { weakSweep(); }];
 let studyKick = setTimeout(() => {
   studyKick = setInterval(() => {
