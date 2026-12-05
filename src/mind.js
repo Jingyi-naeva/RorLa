@@ -3512,7 +3512,7 @@ function respondCore(rawText, sessionId, uid) {
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
       if (parts.length >= 2) {
         absorbWord(uid, cjkTok);
-        const partsStr = parts.map(pp => '「' + pp.word + '」是“' + pcleanDictSense(p.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '”').join('，');
+        const partsStr = parts.map(pp => '「' + pp.word + '」是“' + cleanDictSense(pp.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '”').join('，');
         reply = pack.combo.replace('{word}', cjkTok).replace('{parts}', partsStr);
       } else if (novel.length && cjkTok) {
         reply = pick(pack.guess).replace('{topic}', cjkTok);

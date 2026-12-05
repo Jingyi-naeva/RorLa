@@ -131,6 +131,8 @@ function evaluate(expr) {
 function calcQuery(ns) {
   let s = String(ns || '').trim();
   if (!s) return null;
+  // 预处理：去掉自然语言计算请求前缀，如"帮我算一下"、"计算"、"请问"等
+  s = s.replace(/^(帮我|帮个|请|麻烦你|麻烦|hey|rorla)?\s*(算一下|算算|算一算|算一下呢|算一下吗|算一下吧|计算一下|计算|算出|求出|求一下|求|算|帮我算|帮我计算|帮我算一下|帮我计算一下|请问|麻烦你算|来算一下)\s*/i, '');
   s = s.replace(/？/g, '?').replace(/！/g, '!').replace(/？/g, '?').replace(/！/g, '!');
   const hasFn = /的平方|的立方|的平方根|的立方根|的阶乘|开平方|开方|平方根|立方根|sqrt|√|阶乘|factorial|\b(log|ln|exp|sin|cos|tan)\b/i.test(s);
   if (!/[0-9]/.test(s) && !hasFn) return null;
