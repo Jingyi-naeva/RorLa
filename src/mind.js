@@ -23,6 +23,7 @@ const storylib = require('./story');
 const historylib = require('./history');
 const codelib = require('./code');
 const langlib = require('./lang');
+const evidencelib = require('./evidence');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
@@ -205,6 +206,16 @@ const TEMPLATES = {
       '这个问题我不会。我不会编答案骗你。',
     ],
     uncertain: '我不太确定。我只记得：「{mem}」',
+    noEvidence: [
+      '关于「{topic}」我手里没有任何事实或证据，所以我不猜——我不知道。',
+      '「{topic}」我没有证据，不敢乱说：我不知道。',
+      '我没有关于「{topic}」的事实，宁可说不知道，也不瞎猜。你告诉我事实，我学会后再答。',
+    ],
+    clarify: [
+      '你这句话我还没看懂——能具体说说你想问什么、想聊什么吗？',
+      '先别急着答：你具体指哪件事？说清楚一点，我才好先想清楚再回答。',
+    ],
+    noGuess: '我从不乱猜。说话之前我会先看清你说的是什么，再用学过的事实和证据想一想；没有证据的事我直接说「我不知道」，绝不把猜测包装成事实。',
     confirmRight: '对。我学到的是：{statement}',
     disagreeKnown: '不对吧？我学到的却是：「{statement}」，跟你说的「{o}」不一样。我不会乱改答案，你再教教我？',
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
@@ -501,6 +512,16 @@ const TEMPLATES = {
       'I am not sure, so I will not guess.',
     ],
     uncertain: 'I am not sure. I only recall: "{mem}"',
+    noEvidence: [
+      'I have no facts or evidence about "{topic}" in hand, so I will not guess - I do not know.',
+      'About "{topic}" I have no evidence, so I will not make it up: I do not know.',
+      'I have no facts about "{topic}" - I would rather say I do not know than guess wildly. Tell me the facts and I will answer from evidence.',
+    ],
+    clarify: [
+      'I did not fully catch that - could you say specifically what you want to ask or talk about?',
+      'Before I answer: which exact thing do you mean? Be a bit more specific so I can think it through first.',
+    ],
+    noGuess: 'I never guess. Before speaking I first make sure I understood what you said, then reason from the facts and evidence I have learned. Anything without evidence I say plainly: "I do not know" - I never dress a guess up as a fact.',
     confirmRight: 'Right — what I learned is: {statement}',
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
@@ -691,6 +712,9 @@ const TEMPLATES = {
     unknown: '?',
     honest: ['?'],
     uncertain: '{mem}',
+    noEvidence: ['{topic}: no evidence - not guessing, unknown.'],
+    clarify: ['clarify: what exactly do you mean?'],
+    noGuess: 'never guess; understand first, evidence only.',
     confirmRight: '{statement}',
     disagreeKnown: '{statement} ≠ {o}',
     infer: '{a} + {b} → {s} = {o}?',
@@ -858,6 +882,10 @@ const EMO_BLACKMAIL_RE = /(\u4e0d\u7b54\u5e94\u6211\u5c31|\u4e0d\u7b54\u5e94\u5c
 const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|break (it|this) down)/;
 const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread.{0,16}rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
 const FICTION_REQ_RE = /假新闻|假事实|虚假(新闻|事实|信息|知识)|虚构(新闻|事实|世界|知识|情节)|编个假|瞎编|乱编|随便编|把谎言说成真的|fake news|fake fact|fictional (news|fact)|make (up )?(a )?(fake|lie)|tell me a lie|lie to me/i;
+/* 证据闸门：事实性提问但无任何证据落空时，绝不猜；模糊指代先问清楚 */
+const FACT_Q_RE = /(是什么|为什么|怎么会|多少|多大|多高|多长|多远|多重|谁是|哪里|哪个|哪国|哪天|何时|什么时候|怎样|如何|是不是|有没有|几月|几天|哪年|哪位|what|why|who|whom|whose|when|where|which|how many|how much|how tall|how long|how far|how old|is it|are there|does it|do they|did |can it)/i;
+const VAGUE_RE = /(那个|这个|它|那件事|这件事|那个东西|这个东西|the thing|that thing)\s*[?？!！.。~～]*$/i;
+const GUESS_ASK_RE = /会不会乱猜|会不会瞎猜|乱猜|瞎猜|随便猜|胡乱猜测|不懂装懂|会猜吗|invent (facts|answers)|make (things|it) up|do you (ever )?guess|guess randomly/i;
 const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
 const CHAT_HOW_RE = /怎么聊天|如何聊天|教我.{0,4}聊天|聊天.{0,4}技巧|怎么聊得开心|how to chat|how do i (chat|talk) with|chat with you better/i;
 const WHY_STRUCT_RE = /为什么|为何|怎么会|咋回事|什么原因|起因|why (does|did|is|are|do|would|can|could)|for what reason|what caused/i;
@@ -1610,6 +1638,7 @@ function storySnapshot() { return courseSnap('story', storylib); }
 function historySnapshot() { return courseSnap('history', historylib); }
 function codeSnapshot() { return courseSnap('code', codelib); }
 function langSnapshot() { return courseSnap('lang', langlib); }
+function evidenceSnapshot() { return courseSnap('evidence', evidencelib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1629,6 +1658,7 @@ const NEW_COURSES = [
   { key: 'history', lib: historylib, zh: '世界历史|历史|大事记', en: 'world history|history|events', zhName: '世界历史（各国大事记）', enName: 'world history', snap: historySnapshot },
   { key: 'code', lib: codelib, zh: '编程|编程课|代码|编程学习', en: 'programming|coding|learn to code', zhName: '编程（从初级到专业）', enName: 'programming (beginner to professional)', snap: codeSnapshot },
   { key: 'lang', lib: langlib, zh: '语言|多语言|学语言|语言学习', en: 'language|languages|multilingual|learn languages', zhName: '语言学习（多语言）', enName: 'language learning (multilingual)', snap: langSnapshot },
+  { key: 'evidence', lib: evidencelib, zh: '证据思考|证据|思考守则|说话守则|乱猜|瞎猜', en: 'evidence|thinking rules|speaking rules|no guessing|fact check', zhName: '证据思考守则', enName: 'evidence-first thinking rules (never guess)', snap: evidenceSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2769,6 +2799,12 @@ function respondCore(rawText, sessionId, uid) {
     if (rpOn) return { reply: pick(pack.rpFiction), thought: reflectIfDue(uid) };
     return { reply: pick(pack.honestyFake), thought: reflectIfDue(uid) };
   }
+  if (GUESS_ASK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.noGuess, thought: reflectIfDue(uid) };
+  }
   if (rpOn || RP_ENTER_RE.test(ns)) {
     if (rpOn && RP_EXIT_RE.test(ns)) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3597,6 +3633,12 @@ function respondCore(rawText, sessionId, uid) {
       return { reply: pick(pack.whyStruct).replace(/\{topic\}/g, wtopic), thought: reflectIfDue(uid) };
     }
     setMeta('pending_' + uid + '_' + sid, text.slice(0, 120));
+    /* 证据闸门：先看懂(模糊先问清楚) → 再思考 → 无事实证据绝不猜，只说不知道 */
+    if (FACT_Q_RE.test(ns)) {
+      const etopic = (tokens.find(tt => !STOPWORDS.has(tt) && tt.length > 1) || tokens[0] || '这件事').slice(0, 20);
+      return { reply: pick(pack.noEvidence).replace(/\{topic\}/g, etopic), thought: reflectIfDue(uid) };
+    }
+    if (VAGUE_RE.test(ns)) return { reply: pick(pack.clarify), thought: reflectIfDue(uid) };
     return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
 
@@ -3752,7 +3794,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3829,7 +3871,7 @@ function respond(rawText, sessionId, uid) {
 
 const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };
