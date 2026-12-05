@@ -16,7 +16,7 @@ function makeCourse() {
       lv: lv,
       kw: ks,
       zh: String(zh),
-      en: String(en),
+      en: (en == null || en === 'undefined') ? String(zh) : String(en),
       lvZh: LV_ZH[lv],
       lvEn: LV_EN[lv],
       nameZh: ks[0],

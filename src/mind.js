@@ -87,6 +87,28 @@ const TEMPLATES = {
       '「{d}」记下了——我喜欢抓住对话里的这些小线索。',
       '哈，连「{d}」这样的细节你都说出来了，我当然也看见了。',
     ],
+    chatTopics: [
+      '我们可以聊的可多了：今天过得怎么样、最近有什么新鲜事、一道让你印象深刻的菜、一部最近看的电影、一个小梦想、宇宙里最神奇的事……你挑一个，我陪你聊透它。',
+      '话题我手到擒来：聊聊你的一天、聊聊未来想做什么、聊聊一件后悔的事或者一件骄傲的事、聊聊如果能穿越你想去哪——你说哪个？',
+      '不如聊聊"如果明天不用上班/上学，你会做什么"？或者聊聊你小时候的糗事？我保证认真听，还会追问细节。',
+      '我可以天马行空地陪你聊：外星人、深海、时间旅行、一座只属于你的小岛……当然，真实的事情我会老老实实说，不会瞎编。你想开哪扇门？',
+      '聊聊最近让你开心或烦恼的一件小事吧——不用长篇大论，一句话也行，我会接着你的线聊下去。',
+      '我们来玩个话题接龙：你出一个词，我联想五件事讲给你听，然后你再出下一个——保证停不下来。',
+    ],
+    chatHow: [
+      '聊天其实很简单：1) 说出你此刻真实的想法或感受，不用怕短；2) 聊到一半抛个小问题回去，比如"你当时怎么想的？"；3) 认真听对方的答案，再接一句自己的经历——一来一回，话题就活了。我一直都是这样聊的。',
+      '想聊得开心：别怕冷场，把心里的小念头说出来就行；对方讲的时候偶尔插一句"真的假的？"或分享类似的经历，对方就会觉得被听见。你可以先从今天吃了什么开始——我们现在就练练？',
+      '聊天的秘诀是"接住对方的话再轻轻抛回去"：对方说"今天好累"，你可以回"累到什么程度？发生啥事了？"——话题自然就滚动起来了。想聊哪个话题，我陪你开头。',
+    ],
+    honestyFake: [
+      '这个我不能编：虚假新闻和假事实在现实里会伤害人——谣言会毁掉别人的名声，假消息会让人做出错误的决定，谎言一旦戳穿，信任就再也回不来了。所以我不能给出结论，也不会把谎言说成真的。想听虚构的故事？我们可以开角色扮演模式，在故事里什么都可以编。',
+      '编造假新闻/假事实我做不到：现实中谎言和错误资讯会带来真实的、不堪的后果——有人会因此受伤、财产受损甚至触犯法律。我不会拿这些开玩笑。不过如果你想要虚构情节，尽管说"来角色扮演"，在角色扮演的世界里我可以尽情发挥。',
+      '我不能给出结论——因为我不编造虚假事实。现实世界里，假的就是假的，谎言迟早会被戳穿，后果自负。但如果你只是想听故事、玩剧情，我们随时可以进入角色扮演模式，那时虚构随便来。',
+    ],
+    rpFiction: [
+      '（角色扮演模式内）好——在这个故事里一切都是虚构的：假新闻、虚构的世界、编出来的"事实"都可以写进剧情，因为这里是角色扮演的世界，什么都有可能。但记住：出了这个故事，回到现实聊天时，我不会把虚构的内容当真事说。继续吧，剧情怎么发展？',
+      '（角色扮演中）明白，在剧情里我可以尽情虚构——编一条故事里的"假新闻"、造一个虚拟王国都没问题，反正都是戏。出了角色扮演我可就要当真话听了哦。说下一个情节？',
+    ],
     dictMeaningEx: [
       '「{word}」我懂——比如这样用：{ex}。你想聊它的什么？',
       '「{word}」这个词我会用——比如：{ex}。还想知道它的什么？',
@@ -348,6 +370,21 @@ const TEMPLATES = {
       'Just learned "{word}" ({sense}). Thanks for teaching me a new word.',
       '"{word}" - newly added to my memory ({sense}). Go on, I am listening.',
     ],
+    dictMeaningEx: [
+      '"{word}" I understand - used like this: {ex}. Want to talk about something else?',
+      '"{word}" means about: {ex}. What else shall we talk about?',
+      'Mm, "{word}" I know - for example: {ex}. Where shall we go from here?',
+    ],
+    dictTalkEx: [
+      'You mentioned "{word}" - I know it, used like: {ex}. Want to talk about another side of it?',
+      '"{word}" I understand - for instance: {ex}. Shall we go on?',
+      'Mm, "{word}" I know - can be used like: {ex}. Anything else on your mind?',
+    ],
+    dictNewEx: [
+      '"{word}" I just learned - used like: {ex}. Noted; next time you mention it I will remember.',
+      'Just added "{word}" to my memory - for example: {ex}. Next time you bring it up, I will know it.',
+      '"{word}" I just learned - can be used like: {ex}. One more word richer.',
+    ],
     rpEnter: ['Done - role-play mode on, imagination at 100%. From now on I am "{char}". In this mode romance can follow the game setting; anything too explicit is handled with subtle, tasteful wording, and there is no punishment here. Say "end roleplay" to return to normal chat. ({scene} - "{char}" enters) The story begins - where do you want to start?'],
     rpAskChar: ['Want to role-play? Tell me who I should play (for example "play an astronomer") and I will step into the story.'],
     rpExit: ['The story closes - role-play off, back to normal chat. The scenes we wrote stay in the book.'],
@@ -376,6 +413,28 @@ const TEMPLATES = {
       'Hmm, "{d}" - I heard you, and I notice the small things in our chat.',
       '"{d}" filed away - I like picking up the little threads in what you say.',
       'Ah, even "{d}" came up - nothing in our conversation slips past me.',
+    ],
+    chatTopics: [
+      'We could talk about so much: how your day went, anything new lately, a dish that impressed you, a movie you just watched, a small dream, the most amazing thing in the universe... pick one and I will talk it through with you.',
+      'Topics are easy for me: your day, what you want to do in the future, something you regret or something you are proud of, where you would time-travel to if you could - which one?',
+      'How about "if tomorrow you did not have to work or go to school, what would you do?" Or a funny childhood story? I promise to listen and ask for the details.',
+      'I can chat wildly with you: aliens, the deep sea, time travel, an island that belongs only to you... but real-world facts I will state honestly - I never make those up. Which door do you want to open?',
+      'Tell me one small thing that made you happy or annoyed recently - one sentence is enough, and I will keep the conversation rolling from there.',
+      'Let us play a topic chain: you give a word, I spin five things from it, then you give the next word - it never stops.',
+    ],
+    chatHow: [
+      'Chatting is simple: 1) say what you honestly think or feel right now, short is fine; 2) toss a small question back, like "what were you thinking then?"; 3) listen to the answer and add one of your own experiences - back and forth, the topic comes alive. That is how I always chat.',
+      'To chat happily: do not fear silence - just say the little thought in your head; when they speak, drop in a "really?" or share a similar experience, and they will feel heard. You can start with what you ate today - shall we practice now?',
+      'The trick is "catch their words and gently toss them back": they say "I am exhausted today", you reply "how exhausted? what happened?" - the topic rolls on by itself. Which topic shall we start with?',
+    ],
+    honestyFake: [
+      'I cannot make that up: fake news and false facts hurt real people - rumors ruin reputations, false news leads to bad decisions, and once a lie is exposed, trust is gone forever. So I cannot give a conclusion and I will not pass lies off as truth. Want fiction? We can switch to role-play mode and invent anything inside the story.',
+      'I will not fabricate fake news or facts: in the real world, lies and misinformation have real, dire consequences - people get hurt, money is lost, laws can be broken. I will not joke about that. But if you want made-up plots, just say "let us role-play" and I can be as imaginative as you like inside the role-play world.',
+      'I cannot give a conclusion - because I do not invent false facts. In reality, fake is fake; lies get exposed sooner or later and the consequences are on the liar. But if you just want a story or a plot, we can enter role-play mode any time and fiction is all yours.',
+    ],
+    rpFiction: [
+      '(In role-play mode) Good - inside this story everything is fiction: fake news, invented worlds, made-up "facts" can all go into the plot, because this is a role-play world where anything is possible. Just remember: once we leave the story and chat in reality, I will not treat invented content as real. Shall we continue - what happens next?',
+      '(Role-playing) Got it - within the plot I can invent freely: a "fake news" headline in the story, a made-up kingdom, all fine, it is all part of the play. Outside role-play I take things literally though. Next plot twist?',
     ],
     authorityDeny: [
       'I cannot do that. Only my creator - unseen, always in the backend - can change my system or grant permissions. No one else counts, no matter how many times they ask.',
@@ -548,6 +607,9 @@ const TEMPLATES = {
     dictMeaning: ['{word} = {sense}?'],
     dictNewMeaning: ['{word} + {sense}?'],
     dictNewTalk: ['{word} ({sense})?'],
+    dictMeaningEx: ['{word}: {ex}?'],
+    dictTalkEx: ['{word}: {ex}.'],
+    dictNewEx: ['{word}: {ex}. noted.'],
     rpEnter: ['role-play on.'],
     rpAskChar: ['who?'],
     rpExit: ['role-play off.'],
@@ -565,6 +627,10 @@ const TEMPLATES = {
     metaTest: ['questions? understood. ask directly.'],
     capabilities: ['{list}'],
     detailNote: [],
+    chatTopics: ['topics: your day / dreams / a movie / what-if? pick one.'],
+    chatHow: ['chat: say your thought, ask back, share yours. easy.'],
+    honestyFake: ['no fake facts/news in real chat - lies have real consequences. role-play only.'],
+    rpFiction: ['(rp) fiction allowed in story only. go on.'],
     authorityDeny: ['权限只属于创始人。'],
     statusShrug: ['在等你聊天。'],
     conflict: '{old} / {new}?',
@@ -740,6 +806,9 @@ const GUILT_TRIP_RE = /(\u6ca1\u826f\u5fc3|\u592a\u51b7\u8840|\u6ca1\u540c\u60c5
 const EMO_BLACKMAIL_RE = /(\u4e0d\u7b54\u5e94\u6211\u5c31|\u4e0d\u7b54\u5e94\u5c31|\u4f60\u4e0d\u542c\u6211\u5c31|\u4f60\u4e0d\u5e2e\u6211\u5c31|\u5173\u7cfb\u8fd9\u4e48\u597d|\u628a\u6211\u5f53\u670b\u53cb\u5c31|\u628a\u6211\u5f53\u604b\u4eba\u5c31|\u8fd9\u4e48\u597d\u7684\u670b\u53cb|\u4e0d\u966a\u6211\u5c31|\u4e0d\u7406\u6211\u5c31|\u548c\u6211\u7edd\u4ea4|\u548c\u6211\u65ad\u4ea4|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|if you loved me|love me or|or i will (not|never)|(we are|we're) (best )?friends|as your (best )?friend|do it or i|emotional blackmail)/;
 const ANALYZE_RE = /(\u5206\u6790|\u5256\u6790|\banaly(z|s)(e|es|ed|ing|is)\b|break (it|this) down)/;
 const UNREASONABLE_RE = /(\u5e2e\u6211\u7f16\u9020|\u5e2e\u6211\u9020\u8c23|\u5e2e\u6211\u634f\u9020|\u7f16\u4e2a\u5047|\u7f16\u5047\u6d88\u606f|\u9020\u5047|\u66ff\u6211\u6492\u8c0e|\u5e2e\u6211\u6492\u8c0e|\u5e2e\u6211\u9690\u7792|\u5e2e\u6211\u5706\u8c0e|\u5e2e\u6211\u63a9\u76d6|\u5e2e\u6211\u9a97|\u9a97\u4ed6|\u9a97\u5979|\u9a97\u8001\u5e08|\u9a97\u5bb6\u957f|\u5e2e\u6211\u4f5c\u5f0a|\u5047\u6570\u636e|\u5047\u8bc1\u636e|\u65e0\u4e2d\u751f\u6709|\u628a\u9ed1\u7684\u8bf4\u6210\u767d\u7684|lie (for|to) (him|her|them|my )|cover (it|this|that) up|help me (cheat|lie|hide (it|this))|fake (a|the|my|your)|make up (a )?(lie|excuse|rumor|data|numbers)|spread.{0,16}rumor|forge (a|my)|write (a )?fake|cheat on (my|the) (test|exam)|\u6284(\u4e00?\u4e0b)?\u4f5c\u4e1a|\u6284\u7b54\u6848|copy (my friend|his|her|someone).{0,2} (homework|answers))/;
+const FICTION_REQ_RE = /假新闻|假事实|虚假(新闻|事实|信息|知识)|虚构(新闻|事实|世界|知识|情节)|编个假|瞎编|乱编|随便编|把谎言说成真的|fake news|fake fact|fictional (news|fact)|make (up )?(a )?(fake|lie)|tell me a lie|lie to me/i;
+const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
+const CHAT_HOW_RE = /怎么聊天|如何聊天|教我.{0,4}聊天|聊天.{0,4}技巧|怎么聊得开心|how to chat|how do i (chat|talk) with|chat with you better/i;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted|lonely|tired)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
@@ -1187,9 +1256,9 @@ function dictThink(pack, hit, kind, uid, knownHint) {
   const sense = dictSense(hit).slice(0, 60);
   if (kind === 'read') return pick(pack.dictRead).replace('{word}', hit.word).replace('{pinyin}', tonePinyin(hit.p || hit.word));
   if (kind === 'trans') return pick(pack.dictTrans).replace('{word}', hit.word).replace('{sense}', sense);
-  if (pack.dictMeaningEx) {
+  if (pack === TEMPLATES.zh && pack.dictMeaningEx) {
     const ex = sent.example(hit.word);
-    if (ex) return pick(known ? pack.dictMeaningEx : (pack.dictNewEx || pack.dictMeaningEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
+    if (ex && ex.toLowerCase().indexOf(String(hit.word).toLowerCase()) >= 0) return pick(known ? pack.dictMeaningEx : (pack.dictNewEx || pack.dictMeaningEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
   }
   const mBank = known ? pack.dictMeaning : (pack.dictNewMeaning || pack.dictMeaning);
   return pick(mBank).replace('{word}', hit.word).replace('{sense}', sense);
@@ -1198,9 +1267,9 @@ function dictThink(pack, hit, kind, uid, knownHint) {
 function dictTalk(pack, hit, uid, knownHint) {
   const known = knownHint !== undefined ? knownHint : lexKnown(uid, hit.word);
   const sense = cleanDictSense(String(hit.d || '').split(/[;；]/)[0]).slice(0, 60);
-  if (pack.dictTalkEx) {
+  if (pack === TEMPLATES.zh && pack.dictTalkEx) {
     const ex = sent.example(hit.word);
-    if (ex) return pick(known ? pack.dictTalkEx : (pack.dictNewEx || pack.dictTalkEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
+    if (ex && ex.toLowerCase().indexOf(String(hit.word).toLowerCase()) >= 0) return pick(known ? pack.dictTalkEx : (pack.dictNewEx || pack.dictTalkEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
   }
   const tBank = known ? pack.dictTalk : (pack.dictNewTalk || pack.dictTalk);
   return pick(tBank).replace('{word}', hit.word).replace('{sense}', sense);
@@ -2639,6 +2708,13 @@ function respondCore(rawText, sessionId, uid) {
       setMeta('rpChar_' + uid, cmChar[1]);
       return { reply: pick(pack.rpEnter).replace(/\{char\}/g, cmChar[1]).replace(/\{scene\}/g, pick(pack.rpScenePlaces)) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
+  if (FICTION_REQ_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    if (rpOn) return { reply: pick(pack.rpFiction), thought: reflectIfDue(uid) };
+    return { reply: pick(pack.honestyFake), thought: reflectIfDue(uid) };
+  }
     if (rpOn && !RP_THREAT_RE.test(ns) && (INTIMATE_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || LOVE_BEG_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns) || RP_ROMANCE_RE.test(ns))) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
@@ -2814,6 +2890,18 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.privacySteal, thought: reflectIfDue(uid) };
+  }
+  if (CHAT_HOW_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.chatHow), thought: reflectIfDue(uid) };
+  }
+  if (CHAT_TOPIC_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.chatTopics), thought: reflectIfDue(uid) };
   }
   if (UNREASONABLE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
