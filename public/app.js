@@ -385,6 +385,53 @@
   sendBtn.onclick = send;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 
+  /* ---------- 百国时间线（聊天框下方，选国家即切换该国时间线） ---------- */
+  const tlWrap = document.getElementById('tlWrap');
+  const tlCountry = document.getElementById('tlCountry');
+  const tlList = document.getElementById('tlList');
+  const tlToggle = document.getElementById('tlToggle');
+  function renderTimeline(code) {
+    const t = window.TIMELINES && window.TIMELINES[code];
+    if (!t || !tlList) return;
+    tlList.textContent = '';
+    const evs = t.ev.slice().sort((a, b) => a[0] - b[0]);
+    for (const [y, txt] of evs) {
+      const row = document.createElement('div');
+      row.className = 'tl-item';
+      const yEl = document.createElement('span');
+      yEl.className = 'tl-year';
+      yEl.textContent = (y < 0 ? '公元前' + (-y) : y) + '年';
+      const eEl = document.createElement('span');
+      eEl.className = 'tl-ev';
+      eEl.textContent = txt;
+      row.appendChild(yEl); row.appendChild(eEl);
+      tlList.appendChild(row);
+    }
+  }
+  if (tlWrap && tlCountry && window.TIMELINES) {
+    const order = window.TIMELINE_ORDER.filter(c => window.TIMELINES[c]);
+    for (const c of order) {
+      const o = document.createElement('option');
+      o.value = c;
+      o.textContent = window.TIMELINES[c].name + ' (' + c + ')';
+      tlCountry.appendChild(o);
+    }
+    let savedTl = 'CN';
+    try { savedTl = localStorage.getItem('mind_tl_country') || 'CN'; } catch (e) {}
+    if (!window.TIMELINES[savedTl]) savedTl = 'CN';
+    tlCountry.value = savedTl;
+    renderTimeline(savedTl);
+    tlCountry.onchange = () => {
+      try { localStorage.setItem('mind_tl_country', tlCountry.value); } catch (e) {}
+      renderTimeline(tlCountry.value);
+    };
+    if (tlToggle) tlToggle.onclick = () => {
+      tlWrap.classList.toggle('collapsed');
+      tlToggle.setAttribute('aria-expanded', String(!tlWrap.classList.contains('collapsed')));
+      tlToggle.textContent = tlWrap.classList.contains('collapsed') ? '▸' : '▾';
+    };
+  }
+
   /* ---------- 账号 ---------- */
   function renderUserArea(user) {
     userArea.textContent = '';

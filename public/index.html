@@ -64,6 +64,14 @@
       <input id="input" type="text" data-i18n-ph="placeholder" placeholder="说点什么…（每条最多 3000 字）" autocomplete="off" maxlength="3000">
       <button id="send" aria-label="发送" data-i18n-aria="send">➤</button>
     </div>
+    <div class="tl-wrap" id="tlWrap">
+      <div class="tl-head">
+        <span data-i18n="timeline">🌍 国家时间线</span>
+        <select id="tlCountry" data-i18n-aria="pickCountry" aria-label="选择国家"></select>
+        <button id="tlToggle" class="tl-toggle" aria-expanded="true">▾</button>
+      </div>
+      <div class="tl-list" id="tlList"></div>
+    </div>
     <div class="ai-notice" id="aiNotice"></div>
   </footer>
 
@@ -83,6 +91,7 @@
   </div>
 
   <script src="/i18n.js"></script>
+  <script src="/timeline.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
