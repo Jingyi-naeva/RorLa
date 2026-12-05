@@ -1,8 +1,8 @@
 'use strict';
 /* 第72阶段：通用课程库基座（卡片 + 关键词索引 + matchTopic）
    与 psy.js 同构，供社会学/宗教学/场景描写课程共用。 */
-const LV_ZH = ['初级', '中级', '进阶', '大学', '研究生', '专家'];
-const LV_EN = ['beginner', 'intermediate', 'advanced', 'undergraduate', 'graduate', 'expert'];
+const LV_ZH = ['幼稚园', '小学', '初中', '高中', '大学本科', '硕士', '博士'];
+const LV_EN = ['kindergarten', 'primary school', 'junior high', 'senior high', 'undergraduate', 'master', 'PhD'];
 
 function makeCourse() {
   const CARDS = [];

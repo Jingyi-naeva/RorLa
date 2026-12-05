@@ -175,6 +175,7 @@ require('./math_topics')(T);
 require('./math_topics2')(T);
 require('./math_topics3')(T);
 require('./math_topics4')(T);
+require('./phd_math')(T);
 
 const KW_INDEX = [];
 function buildIndex() {
