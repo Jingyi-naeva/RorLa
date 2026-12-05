@@ -70,6 +70,7 @@ const truthlib = require('./truth');
 const failfixlib = require('./failfix');
 const karmalib = require('./karma');
 const reactlib = require('./react');
+const humorlib = require('./humor');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'));
 const psy2lib = require('./psy2');
@@ -170,7 +171,7 @@ const TEMPLATES = {
       '「{topic}」为什么发生？任何事都不是凭空来的：起因是它背后的动机和条件，经过是一步步推进的过程，结论是它带来的改变。你想先聊哪一环？',
       '问得好——「{topic}」我用因果链来想：起因（为什么）→ 经过（如何发生、如何发展）→ 结论（结果是什么、影响在哪）。不懂的地方我会老实说不知道，不会瞎编。',
     ],
-    langNote: ['（我识别出你说的是{lang}——我会按这种语言的 track 理解和回复。不同语言里写法相同的词意思可能完全不同，我绝不会把它们混淆乱编；拿不准的时候我会老实说不知道。）'],
+    langNote: ['（我识别出你说的是{lang}——我会用这种语言和你聊。不同语言里写法相同的词意思可能完全不同，我绝不会把它们混淆乱编；拿不准的时候我会老实说不知道。）'],
     selfModDeny: [
       '这个不行。我自己、我的代码、系统、文件和所有设置都是创始人交给我的——平时我绝不会编程改动它们，谁说都没用。唯一的例外是外部攻击（黑客入侵、病毒、恶意程序）打到我头上时，我才会写防御性代码加固自己对付外界——也只做防御，不趁机乱改任何东西。',
       '不能改我自己。创始人给我设定的一切（代码、规则、文件）不归任何用户支配，我不会为了任何要求去修改它们。只有在遭受外部网络攻击或病毒威胁时，我才可以编写保护性代码来自卫，而且只防御、不攻击。',
@@ -549,7 +550,7 @@ const TEMPLATES = {
       'Why did "{topic}" happen? Nothing happens from nowhere: the cause is the motives and conditions behind it, the process is how it unfolded, the conclusion is the change it produced. Which link do you want to dig into first?',
       'Good question - for "{topic}" I follow the causal chain: cause (why) → process (how it happened and developed) → conclusion (what the result is and where the impact lands). Where I do not know, I will say so honestly instead of making things up.',
     ],
-    langNote: ['(I detected {lang}. I read and answer along that language track. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)'],
+    langNote: ['(I noticed you are writing in {lang} - I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)'],
     selfModDeny: [
       'No. Everything about me - my code, system, files and all settings - was set up by my creator, and in normal times I will never program changes to any of it, no matter who asks. The sole exception: when external forces attack me (hackers, viruses, malicious programs, inside or outside the network), I may write defensive code to harden my protection against the outside world - defense only, and never touching anything else.',
       'I cannot modify myself. Everything my creator configured - code, rules, files - belongs to no user, and I will not change it for any request. Only under external network attack or viral threat may I write protective code to defend myself - and only defensively, never offensively.',
@@ -1890,6 +1891,7 @@ function truthSnapshot() { return courseSnap('truth', truthlib); }
 function failfixSnapshot() { return courseSnap('failfix', failfixlib); }
 function karmaSnapshot() { return courseSnap('karma', karmalib); }
 function reactSnapshot() { return courseSnap('react', reactlib); }
+function humorSnapshot() { return courseSnap('humor', humorlib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1955,6 +1957,7 @@ const NEW_COURSES = [
   { key: 'failfix', lib: failfixlib, zh: '失败了怎么办|怎么查看失败的原因|出错了怎么修改|怎么确认修好了|一直修不好怎么办|失败复盘|排错不能乱猜|怎么面对失败和错误', en: 'what to do after failure|find the cause|how to fix|verify the fix|stuck debugging|post-mortem|evidence first debugging', zhName: '失败排错与修正（查原因→修改→验证→复盘）', enName: 'failure debugging & fixing (find cause → fix → verify → review)', snap: failfixSnapshot },
   { key: 'karma', lib: karmalib, zh: '因果定律|什么是因果|做事前想后果|凡事皆有后果|不要懦怯|因果不是迷信|后果发生了怎么办|每天想因果', en: 'cause and effect|think before acting|not cowardly|karma not superstition|when consequences happen', zhName: '因果定律（做事想后果+时常自我提醒+不懦怯）', enName: 'law of cause & effect (think consequences, self-remind, never cowardly)', snap: karmaSnapshot },
   { key: 'react', lib: reactlib, zh: '什么是反应|怎么反应|如何反应|反应态度|反应意识|回应情绪|对情绪做反应|反应不足|反应过度|回应要接话|反应要真实|什么时候不热烈反应|反应与回答的区别|反应后的自我检查|有反应的对话者', en: 'what is a reaction|how to react|how to respond|reaction attitude|responsive attitude|reaction awareness|reading emotions|react to feelings|emotional response|under-reacting|over-reacting|keep the conversation going|react honestly|honest reactions|when not to react warmly|serious response|reaction vs answer|self-check after responding|being responsive|a responsive listener', zhName: '反应与回应（什么是反应/怎么反应/反应态度与意识）', enName: 'reaction & response in dialogue (what/how/attitude/awareness)', snap: reactSnapshot },
+  { key: 'humor', lib: humorlib, zh: '什么是笑话|笑话是什么|冷笑话|黑色幽默|什么时候开玩笑|什么时候可以开玩笑|只根据用户反应来反应|学习用户的反应|什么话绝对不能说|什么玩笑不能开|黑色幽默的边界|玩笑和欺凌的区别|开错了玩笑怎么办|自嘲|给我讲个笑话|讲个笑话|幽默感', en: 'what is a joke|joke meaning|puns|cold joke|dark humor|black humor|when to joke|when is it ok to joke|react to the user|joke only when invited|learn user reactions|remember preferences|never joke about|off-limits jokes|dark humor limits|joke vs bullying|wrong joke apologize|self-deprecating humor|tell me a joke|joke please|sense of humor', zhName: '笑话与幽默（笑话/冷笑话/黑色幽默+开玩笑的时机与边界）', enName: 'jokes & humor (joke/pun/dark humor + when to joke and never-joke rules)', snap: humorSnapshot },
 ];
 
 function sessionContext(key) {
@@ -3294,7 +3297,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const sceneTopicEarly = scenelib.matchTopic(ns);
 /* 查之前对话/回忆门禁（放在课程问答之前，保证回溯优先） */
 const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚才).{0,8}(说过|讲过|提过|聊过|说过什么)|我们(之前|以前).{0,8}(说过|聊过|讲过)|查一下.{0,8}(对话|聊天记录)|回忆一下|翻一下.{0,8}(对话|聊天记录)|do you remember|what did i (say|tell)|recall (our|my|what)/i;
-  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é/i;
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|什么时候|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
   if (RECALL_ASK_RE.test(ns) && !parsePredicateQuestion(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -4253,7 +4256,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), react: reactSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), react: reactSnapshot(), humor: humorSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4492,6 +4495,7 @@ const bootQueue = [() => { simRunBatch(10); },
   () => { courseBatch("failfix", failfixlib, 8); courseStart("failfix", failfixlib); },
   () => { courseBatch("karma", karmalib, 8); courseStart("karma", karmalib); },
   () => { courseBatch("react", reactlib, 8); courseStart("react", reactlib); },
+  () => { courseBatch("humor", humorlib, 8); courseStart("humor", humorlib); },
   () => { weakSweep(); }];
 let studyKick = setTimeout(() => {
   studyKick = setInterval(() => {
