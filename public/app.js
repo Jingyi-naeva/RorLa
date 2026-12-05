@@ -270,7 +270,7 @@
       .then(data => {
         typing.remove();
         if (data.reply) addBubble('mind', data.reply, data.ref);
-        if (data.thought) addBubble('thought', data.thought);
+        /* 内部思考(thought)属于后台，不向用户展示 */
         if (typeof data.took_ms === 'number') lastTook = data.took_ms;
         refreshStats();
         loadRooms();
@@ -288,8 +288,7 @@
       .then(s => {
         statsEl.textContent = '📖 ' + s.dict + ' · 🧠 ' + s.memories + ' · 🔤 ' + s.vocab +
           ' · ❓ ' + s.qa + ' · 📚 ' + s.facts + ' · 🔗 ' + s.associations +
-          (lastTook !== null ? ' · ⚡ ' + lastTook + 'ms' : '') +
-          ' · IQ ' + (s.iq != null ? s.iq : 160) + ' · EQ ' + (s.eq != null ? s.eq : 100);
+          (lastTook !== null ? ' · ⚡ ' + lastTook + 'ms' : '');
         const pw = document.getElementById('persistWarn');
         if (pw) pw.hidden = s.persist !== 'local';
       })
@@ -308,7 +307,7 @@
         for (const m of msgs) {
           if (m.role === 'user') addBubble('user', m.text, m);
           else if (m.role === 'mind') addBubble('mind', m.text, m);
-          else if (m.role === 'thought') addBubble('thought', m.text, m);
+          /* thought 为内部后台反思，不渲染给用户 */
         }
         if (!msgs.length) {
           addBubble('mind', T('hello'));

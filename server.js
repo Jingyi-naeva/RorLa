@@ -301,7 +301,9 @@ async function handleApi(req, res, urlPath, uid, ip, qs) {
   }
 
   if (urlPath === '/api/state' && req.method === 'GET') {
-    return json(res, 200, Object.assign(mind.stats(uid), { persist: store.persist }));
+    /* 只向用户暴露公开计数，内部后台字段（自学/自考/模拟训练/IQ-EQ/风控等）一律不出接口 */
+    const s = mind.stats(uid);
+    return json(res, 200, { dict: s.dict, memories: s.memories, vocab: s.vocab, qa: s.qa, facts: s.facts, associations: s.associations, persist: store.persist });
   }
 
   return json(res, 404, { error: 'not found' });

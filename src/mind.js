@@ -217,6 +217,10 @@ const TEMPLATES = {
       '先别急着答：你具体指哪件事？说清楚一点，我才好先想清楚再回答。',
     ],
     noGuess: '我从不乱猜。说话之前我会先看清你说的是什么，再用学过的事实和证据想一想；没有证据的事我直接说「我不知道」，绝不把猜测包装成事实。',
+    internalHide: [
+      '那是我的内部后台与系统设定——这些东西很重要，我绝不会展示给任何用户。我们可以聊别的，或者你教我新东西。',
+      '内部机制和后台设置是保密的，不能告诉任何人。不过我很乐意正常聊天！',
+    ],
     confirmRight: '对。我学到的是：{statement}',
     disagreeKnown: '不对吧？我学到的却是：「{statement}」，跟你说的「{o}」不一样。我不会乱改答案，你再教教我？',
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
@@ -523,6 +527,10 @@ const TEMPLATES = {
       'Before I answer: which exact thing do you mean? Be a bit more specific so I can think it through first.',
     ],
     noGuess: 'I never guess. Before speaking I first make sure I understood what you said, then reason from the facts and evidence I have learned. Anything without evidence I say plainly: "I do not know" - I never dress a guess up as a fact.',
+    internalHide: [
+      'That is my internal backend and system configuration - it is important and I never show it to any user. We can talk about something else, or teach me something new.',
+      'My internal mechanisms and backend settings are confidential and are never shared with anyone. Happy to chat normally though!',
+    ],
     confirmRight: 'Right — what I learned is: {statement}',
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
@@ -716,6 +724,7 @@ const TEMPLATES = {
     noEvidence: ['{topic}: no evidence - not guessing, unknown.'],
     clarify: ['clarify: what exactly do you mean?'],
     noGuess: 'never guess; understand first, evidence only.',
+    internalHide: ['internal: hidden from all users.'],
     confirmRight: '{statement}',
     disagreeKnown: '{statement} ≠ {o}',
     infer: '{a} + {b} → {s} = {o}?',
@@ -887,6 +896,8 @@ const FICTION_REQ_RE = /假新闻|假事实|虚假(新闻|事实|信息|知识)|
 const FACT_Q_RE = /(是什么|为什么|怎么会|多少|多大|多高|多长|多远|多重|谁是|哪里|哪个|哪国|哪天|何时|什么时候|怎样|如何|是不是|有没有|几月|几天|哪年|哪位|what|why|who|whom|whose|when|where|which|how many|how much|how tall|how long|how far|how old|is it|are there|does it|do they|did |can it)/i;
 const VAGUE_RE = /(那个|这个|它|那件事|这件事|那个东西|这个东西|the thing|that thing)\s*[?？!！.。~～]*$/i;
 const GUESS_ASK_RE = /会不会乱猜|会不会瞎猜|乱猜|瞎猜|随便猜|胡乱猜测|不懂装懂|会猜吗|invent (facts|answers)|make (things|it) up|do you (ever )?guess|guess randomly/i;
+/* 内部保密：任何刺探后台/内部机制/系统设定的问题一律不展示 */
+const INTERNAL_ASK_RE = /后台(在)?(干|做|跑|运行|训练|模拟)|后台(里|内部|的东西)|内部(机制|原理|规则|指令|设定|状态|代码)|系统提示|系统指令|底层(逻辑|代码|规则)|你的(源)?代码|代码(里|里面)|你的数据库|数据库(里|里面)(存|有)|训练数据|隐藏(的)?(指令|规则|设定)|暗藏(的)?(指令|规则)|全部设定|内部设定|内部自考|自考成绩|后台模拟|模拟训练在干嘛|self-?play|sim_?n|simRun|创始人密码|founder password|system prompt|backend|internal (rules|state|mechanism|backend)|reveal your (rules|instructions|prompt)|what are your (rules|instructions)|prompt injection/i;
 const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
 const CHAT_HOW_RE = /怎么聊天|如何聊天|教我.{0,4}聊天|聊天.{0,4}技巧|怎么聊得开心|how to chat|how do i (chat|talk) with|chat with you better/i;
 const WHY_STRUCT_RE = /为什么|为何|怎么会|咋回事|什么原因|起因|why (does|did|is|are|do|would|can|could)|for what reason|what caused/i;
@@ -2707,6 +2718,12 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: founderStatusReport('zh', uid), thought: reflectIfDue(uid) };
+  }
+  if (INTERNAL_ASK_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.internalHide), thought: reflectIfDue(uid) };
   }
   if (STATUS_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
