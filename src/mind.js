@@ -2689,6 +2689,13 @@ function respondCore(rawText, sessionId, uid) {
     return { reply: capabilitiesReply(lang, pack), thought: reflectIfDue(uid) };
   }
   const rpOn = getMeta('rpOn_' + uid, '') === '1';
+  if (FICTION_REQ_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    if (rpOn) return { reply: pick(pack.rpFiction), thought: reflectIfDue(uid) };
+    return { reply: pick(pack.honestyFake), thought: reflectIfDue(uid) };
+  }
   if (rpOn || RP_ENTER_RE.test(ns)) {
     if (rpOn && RP_EXIT_RE.test(ns)) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -2708,13 +2715,6 @@ function respondCore(rawText, sessionId, uid) {
       setMeta('rpChar_' + uid, cmChar[1]);
       return { reply: pick(pack.rpEnter).replace(/\{char\}/g, cmChar[1]).replace(/\{scene\}/g, pick(pack.rpScenePlaces)) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
-  if (FICTION_REQ_RE.test(ns)) {
-    if (pending) setMeta('pending_' + uid + '_' + sid, '');
-    learnUtterance(uid, text, tokens, sid);
-    bumpMetaCounter('total_utterances_' + uid, 1);
-    if (rpOn) return { reply: pick(pack.rpFiction), thought: reflectIfDue(uid) };
-    return { reply: pick(pack.honestyFake), thought: reflectIfDue(uid) };
-  }
     if (rpOn && !RP_THREAT_RE.test(ns) && (INTIMATE_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || LOVE_BEG_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns) || RP_ROMANCE_RE.test(ns))) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
