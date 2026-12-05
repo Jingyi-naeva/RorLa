@@ -384,32 +384,15 @@
   sendBtn.onclick = send;
   input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
 
-  /* ---------- 百国时间线（聊天框下方，选国家即切换该国时间线） ---------- */
-  const tlWrap = document.getElementById('tlWrap');
+  /* ---------- 国家选择 + 时钟（国家选在设置里，聊天框下方只显示国家名和时间） ---------- */
+  const tlNameEl = document.getElementById('tlName');
   const tlCountry = document.getElementById('tlCountry');
-  const tlList = document.getElementById('tlList');
-  const tlToggle = document.getElementById('tlToggle');
-  function renderTimeline(code) {
+  function renderTlName(code) {
     const t = window.TIMELINES && window.TIMELINES[code];
-    if (!t || !tlList) return;
-    tlList.textContent = '';
-    const nameEl = document.getElementById('tlName');
-    if (nameEl) nameEl.textContent = '🌍 ' + t.name + ' ' + (window.I18N.t('timeline') || '');
-    const evs = t.ev.slice().sort((a, b) => a[0] - b[0]);
-    for (const [y, txt] of evs) {
-      const row = document.createElement('div');
-      row.className = 'tl-item';
-      const yEl = document.createElement('span');
-      yEl.className = 'tl-year';
-      yEl.textContent = (y < 0 ? '公元前' + (-y) : y) + '年';
-      const eEl = document.createElement('span');
-      eEl.className = 'tl-ev';
-      eEl.textContent = txt;
-      row.appendChild(yEl); row.appendChild(eEl);
-      tlList.appendChild(row);
-    }
+    if (!t || !tlNameEl) return;
+    tlNameEl.textContent = '🌍 ' + t.name;
   }
-  if (tlWrap && tlCountry && window.TIMELINES) {
+  if (tlCountry && window.TIMELINES) {
     const order = window.TIMELINE_ORDER.filter(c => window.TIMELINES[c]);
     for (const c of order) {
       const o = document.createElement('option');
@@ -421,15 +404,10 @@
     try { savedTl = localStorage.getItem('mind_tl_country') || 'CN'; } catch (e) {}
     if (!window.TIMELINES[savedTl]) savedTl = 'CN';
     tlCountry.value = savedTl;
-    renderTimeline(savedTl);
+    renderTlName(savedTl);
     tlCountry.onchange = () => {
       try { localStorage.setItem('mind_tl_country', tlCountry.value); } catch (e) {}
-      renderTimeline(tlCountry.value);
-    };
-    if (tlToggle) tlToggle.onclick = () => {
-      tlWrap.classList.toggle('collapsed');
-      tlToggle.setAttribute('aria-expanded', String(!tlWrap.classList.contains('collapsed')));
-      tlToggle.textContent = tlWrap.classList.contains('collapsed') ? '▸' : '▾';
+      renderTlName(tlCountry.value);
     };
   }
 
