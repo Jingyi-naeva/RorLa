@@ -140,17 +140,28 @@ function serveStatic(req, res, urlPath) {
       if (staticCache.size > 64) staticCache.clear();
       staticCache.set(full, entry);
     }
+    /* no-cache + 304 协商缓存：保证部署后用户立刻拿到最新 JS/CSS，同时命中 304 免传输 */
+    const ims = req.headers['if-modified-since'];
+    const mtimeStr = new Date(entry.mtimeMs).toUTCString();
+    if (ims && new Date(ims).getTime() >= Math.floor(entry.mtimeMs / 1000) * 1000) {
+      res.writeHead(304, { 'Cache-Control': 'no-cache', 'ETag': '"' + entry.mtimeMs + '"' });
+      res.end();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': 'no-cache',
+      'ETag': '"' + entry.mtimeMs + '"',
+      'Last-Modified': mtimeStr,
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end(entry.data);
+    return;
   } catch (e) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
     return;
   }
-  res.writeHead(200, {
-    'Content-Type': MIME[ext] || 'application/octet-stream',
-    'Cache-Control': file === '/index.html' ? 'no-cache' : 'public, max-age=300',
-    'X-Content-Type-Options': 'nosniff'
-  });
-  res.end(entry.data);
 }
 
 async function handleApi(req, res, urlPath, uid, ip, qs) {
