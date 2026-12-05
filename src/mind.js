@@ -18,6 +18,7 @@ const econlib = require('./econ');
 const lifephillib = require('./lifephil');
 const kindergartenlib = require('./kindergarten');
 const phdlib = require('./phd');
+const worldlib = require('./world');
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -80,6 +81,11 @@ const TEMPLATES = {
       '顺便说一句，你提到的「{d}」这个细节我记住了。',
       '细节我也没有放过：{d}。',
       '我注意到你说到「{d}」——这个细节很重要。',
+      '「{d}」——你说的时候我听到了，细节逃不过我的眼睛。',
+      '你说的「{d}」我收好了，聊天里的每个小细节我都会留意。',
+      '嗯，「{d}」这个细节你一提，我立刻就注意到了。',
+      '「{d}」记下了——我喜欢抓住对话里的这些小线索。',
+      '哈，连「{d}」这样的细节你都说出来了，我当然也看见了。',
     ],
     dictMeaningEx: [
       '「{word}」我懂——比如这样用：{ex}。你想聊它的什么？',
@@ -365,6 +371,11 @@ const TEMPLATES = {
       'One detail I did not miss: "{d}".',
       'Detail noticed: "{d}" - I pay attention to these.',
       'I caught the detail "{d}" - details matter.',
+      'By the way, "{d}" - I noted that little detail you mentioned.',
+      '"{d}" - good catch on your part; I keep track of details like that.',
+      'Hmm, "{d}" - I heard you, and I notice the small things in our chat.',
+      '"{d}" filed away - I like picking up the little threads in what you say.',
+      'Ah, even "{d}" came up - nothing in our conversation slips past me.',
     ],
     authorityDeny: [
       'I cannot do that. Only my creator - unseen, always in the backend - can change my system or grant permissions. No one else counts, no matter how many times they ask.',
@@ -1473,6 +1484,7 @@ function econSnapshot() { return courseSnap('econ', econlib); }
 function lifephilSnapshot() { return courseSnap('lifephil', lifephillib); }
 function kindergartenSnapshot() { return courseSnap('kindergarten', kindergartenlib); }
 function phdSnapshot() { return courseSnap('phd', phdlib); }
+function worldSnapshot() { return courseSnap('world', worldlib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1487,6 +1499,7 @@ const NEW_COURSES = [
   { key: 'sense', lib: senselib, zh: '常识课|常识', en: 'common sense', zhName: '常识课', enName: 'common sense', snap: senseSnapshot },
   { key: 'econ', lib: econlib, zh: '经济学|经济|通货膨胀|通胀|失业|利息|GDP|供需|市场经济|股市|债券|汇率|关税', en: 'econom|inflation|unemployment|interest rate|gdp|stock market|bond|exchange rate', zhName: '经济学', enName: 'economics', snap: econSnapshot },
   { key: 'lifephil', lib: lifephillib, zh: '人生哲学|人生课|活得明白|人生', en: 'life philosophy', zhName: '人生哲学（人生课）', enName: 'life philosophy', snap: lifephilSnapshot },
+  { key: 'world', lib: worldlib, zh: '世界知识|万物|世界百科', en: 'world knowledge', zhName: '世界知识（万物百科）', enName: 'world knowledge', snap: worldSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2661,7 +2674,7 @@ function respondCore(rawText, sessionId, uid) {
   const socTopicEarly = soclib.matchTopic(ns);
   const relTopicEarly = rellib.matchTopic(ns);
   const sceneTopicEarly = scenelib.matchTopic(ns);
-  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种/i;
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿/i;
   const qaEarly = bestQaMatch(uid, cache, tokens);
   const socTopic = socTopicEarly || soclib.matchTopic(ns);
   if (socTopic && !qaEarly && COURSE_ASK_RE.test(ns)) {
@@ -3573,7 +3586,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -3590,15 +3603,17 @@ function proReminder(rawText, reply, uid) {
 const DETAIL_UNIT_RE = /\d+(?:\.\d+)?\s*(?:天|日|号|年|个月|月|周|小时|个钟头|分钟|秒|次|遍|岁|公里|km|kg|公斤|元|块|度|%|％)/i;
 const DETAIL_ENNUM_RE = /\b\d+(?:\.\d+)?\s*(?:days?|hours?|minutes?|seconds?|times?|years?|months?|kg|km|dollars?|%)/i;
 const DETAIL_TIME_RE = /今天|明天|后天|昨天|今晚|明早|周末|星期[一二三四五六日天]|周[一二三四五六日天]|today|tomorrow|yesterday|tonight/i;
-function detailPick(ns) {
+function detailPick(ns, exclude) {
   const q = ns.match(/[「"']([^」"']{2,16})[」"']/);
-  if (q) return q[1];
+  const cands = [];
+  if (q) cands.push(q[1]);
   const m = ns.match(DETAIL_UNIT_RE) || ns.match(DETAIL_ENNUM_RE);
-  if (m) return m[0].replace(/\s+/g, '');
+  if (m) cands.push(m[0].replace(/\s+/g, ''));
   const bare = ns.match(/\d+(?:\.\d+)?/);
-  if (bare) return bare[0];
+  if (bare) cands.push(bare[0]);
   const t = ns.match(DETAIL_TIME_RE);
-    if (t) return /^(today|tomorrow|yesterday|tonight|\u4eca\u5929|\u660e\u5929|\u540e\u5929|\u6628\u5929|\u4eca\u665a|\u660e\u65e9|\u5468\u672b)$/.test(t[0]) ? '' : t[0];
+  if (t && !/^(today|tomorrow|yesterday|tonight|\u4eca\u5929|\u660e\u5929|\u540e\u5929|\u6628\u5929|\u4eca\u665a|\u660e\u65e9|\u5468\u672b)$/.test(t[0])) cands.push(t[0]);
+  for (const c of cands) if (c && c !== exclude) return c;
   return '';
 }
 function withDetail(rawText, reply) {
@@ -3606,13 +3621,22 @@ function withDetail(rawText, reply) {
   if (lang !== 'zh' && lang !== 'en') return reply;
   const ns = normalize(rawText);
   if (CRISIS_RE.test(ns) || HARM_RE.test(ns)) return reply;
-  const d = detailPick(ns);
-  if (!d || !reply || reply.indexOf(d) >= 0 || reply.length > 2700) return reply;
+  if (!reply || reply.length > 2700) return reply;
+  const d1 = detailPick(ns);
+  const d2 = detailPick(ns, d1);
   /* 第79阶段：引号内容是举例或测试用例时不是用户提供的真实细节——不附「细节我记住了」 */
   if (META_TEST_RE.test(ns) || /比如|例如|假设|比方说|试想|举个例子|就像/.test(ns)) return reply;
   const bank = tplPack(lang).detailNote;
   if (!bank || !bank.length) return reply;
-  return reply + '\n' + bank[Math.floor(Math.random() * bank.length)].replace(/\{d\}/g, d);
+  let out = reply;
+  const details = [];
+  if (d1 && out.indexOf(d1) < 0) details.push(d1);
+  if (d2 && out.indexOf(d2) < 0) details.push(d2);
+  for (const d of details.slice(0, 2)) {
+    if (out.length > 2700) break;
+    out = out + '\n' + bank[Math.floor(Math.random() * bank.length)].replace(/\{d\}/g, d);
+  }
+  return out;
 }
 
 function respond(rawText, sessionId, uid) {
@@ -3632,7 +3656,7 @@ function respond(rawText, sessionId, uid) {
 
 const studyKick = setTimeout(() => { try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 
 module.exports = { respond, teach, feedback, verify, history, stats, tokenize, normalize, detectLang, isQuestion, selfPlayOnce, studyBatch, studySnapshot };
