@@ -28,14 +28,12 @@
   const settingsPanel = document.getElementById('settingsPanel');
   const fontSeg = document.getElementById('fontSeg');
   const langSel = document.getElementById('langSel');
-  const NOTICES = [
-    '⚠️ AI 只是工具，如有真实需求请另寻专业帮助 | AI is only a tool. If you have real needs, please seek proper help.',
-    '⚠️ AI 未必永远回答正确，如有疑问请咨询专业人士 | AI may not always be correct. For doubts, please consult a professional.'
-  ];
+  /* 红色警告：跟随所选语言显示单语版本，两条文案轮流切换 */
+  function noticeText(i) { return T(i === 0 ? 'notice1' : 'notice2'); }
   let noticeIdx = 0;
   if (noticeEl) {
-    noticeEl.textContent = NOTICES[0];
-    setInterval(() => { noticeIdx = (noticeIdx + 1) % NOTICES.length; noticeEl.textContent = NOTICES[noticeIdx]; }, 5000);
+    noticeEl.textContent = noticeText(0);
+    setInterval(() => { noticeIdx = (noticeIdx + 1) % 2; noticeEl.textContent = noticeText(noticeIdx); }, 5000);
   }
 
   window.I18N.apply(document);
@@ -94,7 +92,7 @@
       langSel.onchange = () => {
         window.I18N.setLang(langSel.value);
         document.documentElement.lang = window.I18N.lang;
-        if (noticeEl) noticeEl.textContent = NOTICES[noticeIdx];
+        if (noticeEl) noticeEl.textContent = noticeText(noticeIdx);
         renderRooms();
         refreshSelBar();
         refreshStats();
