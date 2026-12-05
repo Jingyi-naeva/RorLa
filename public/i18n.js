@@ -16,6 +16,7 @@
       userLabel: '用户', logout: '退出', changePass: '改密码', authTitleLogin: '登录', authTitleReg: '注册新账号',
       netErrShort: '网络错误，再试一次', statsLine: '词典 {dict} · 记忆 {mem} · 词汇 {vocab} · 问答 {qa} · 知识 {facts} · 联想 {assoc}',
       fbUp: '赞', fbDown: '踩', regen: '重写', copy: '复制', copied: '已复制',
+    settings: '设置', fontSize: '字体大小', fontSm: '小', fontMd: '中', fontLg: '大', language: '语言', logoutCf: '退出登录？聊天记录会完整保存在账号里，重新登录就能找回。',
       intro1: '这是一个完全空白的 AI：没有格言，没有记忆，不借用任何别人的 AI。',
       intro2: '它天生只有学习、记忆、联想、情绪、判断和思考的能力。',
       intro3: '内置 19 万条中文词典、16 万条英文词典和中英例句库，可以查词义、学造句。',
@@ -34,6 +35,7 @@
       userLabel: 'User', logout: 'Log out', changePass: 'Password', authTitleLogin: 'Log in', authTitleReg: 'Create account',
       netErrShort: 'Network error, try again', statsLine: 'dict {dict} · mem {mem} · vocab {vocab} · qa {qa} · facts {facts} · assoc {assoc}',
       fbUp: 'Like', fbDown: 'Dislike', regen: 'Rewrite', copy: 'Copy', copied: 'Copied',
+    settings: 'Settings', fontSize: 'Font size', fontSm: 'Small', fontMd: 'Medium', fontLg: 'Large', language: 'Language', logoutCf: 'Log out? Your chat history stays fully saved in your account - log back in to get it all back.',
       intro1: 'A completely blank AI: no motto, no memory, borrowing no one else\'s AI.',
       intro2: 'Born with only the abilities to learn, remember, associate, feel, judge and think.',
       intro3: 'Built-in 190k Chinese dictionary entries, 160k English entries and zh/en example banks — look up words, learn sentences.',
@@ -52,6 +54,7 @@
       userLabel: 'ユーザー', logout: 'ログアウト', changePass: 'パスワード変更', authTitleLogin: 'ログイン', authTitleReg: '新規アカウント',
       netErrShort: 'ネットワークエラー。もう一度', statsLine: '辞書 {dict} · 記憶 {mem} · 語彙 {vocab} · QA {qa} · 知識 {facts} · 連想 {assoc}',
       fbUp: 'いいね', fbDown: 'よくない', regen: '書き直す', copy: 'コピー', copied: 'コピーしました',
+    settings: '設定', fontSize: '文字サイズ', fontSm: '小', fontMd: '中', fontLg: '大', language: '言語', logoutCf: 'ログアウトしますか？チャット履歴はアカウントに丸ごと保存され、再ログインで全部復元されます。',
       intro1: 'まっさらな AI です。モットーも記憶もなく、誰かの AI を借りていません。',
       intro2: '生まれつき学習・記憶・連想・感情・判断・思考の力だけを持っています。',
       intro3: '19万語の中国語辞書、16万語の英語辞書、中英例文集を内蔵。単語や例文も調べられます。',
@@ -70,6 +73,7 @@
       userLabel: '사용자', logout: '로그아웃', changePass: '비밀번호 변경', authTitleLogin: '로그인', authTitleReg: '새 계정',
       netErrShort: '네트워크 오류. 다시 시도', statsLine: '사전 {dict} · 기억 {mem} · 어휘 {vocab} · QA {qa} · 지식 {facts} · 연상 {assoc}',
       fbUp: '좋아요', fbDown: '싫어요', regen: '다시 쓰기', copy: '복사', copied: '복사됨',
+    settings: '설정', fontSize: '글자 크기', fontSm: '작게', fontMd: '보통', fontLg: '크게', language: '언어', logoutCf: '로그아웃할까요? 채팅 기록은 계정에 그대로 저장되어 다시 로그인하면 모두 복구됩니다.',
       intro1: '완전히 백지인 AI입니다. motto도 기억도 없고, 남의 AI를 빌리지 않습니다.',
       intro2: '배우고, 기억하고, 연상하고, 느끼고, 판단하고, 생각하는 능력만 타고났습니다.',
       intro3: '19만 개 중문 사전, 16만 개 영문 사전, 중영 예문집 내장. 단어와 예문도 찾아볼 수 있습니다.',
@@ -88,6 +92,7 @@
       userLabel: 'Пользователь', logout: 'Выйти', changePass: 'Пароль', authTitleLogin: 'Вход', authTitleReg: 'Новый аккаунт',
       netErrShort: 'Ошибка сети, попробуйте ещё', statsLine: 'словарь {dict} · память {mem} · слова {vocab} · qa {qa} · факты {facts} · ассоц. {assoc}',
       fbUp: 'Нравится', fbDown: 'Не нравится', regen: 'Переписать', copy: 'Копировать', copied: 'Скопировано',
+    settings: 'Настройки', fontSize: 'Размер шрифта', fontSm: 'Маленький', fontMd: 'Средний', fontLg: 'Большой', language: 'Язык', logoutCf: 'Выйти? История чатов полностью сохранится в аккаунте — войдите снова, и всё на месте.',
       intro1: 'Совершенно пустой ИИ: без девиза, без памяти, не занимая чужой ИИ.',
       intro2: 'От рождения умеет только учиться, запоминать, ассоциировать, чувствовать, судить и думать.',
       intro3: 'Встроены 190 тыс. китайских и 160 тыс. английских словарных статей и примеры — можно смотреть слова и учить фразы.',
@@ -106,6 +111,7 @@
       userLabel: 'Benutzer', logout: 'Abmelden', changePass: 'Passwort', authTitleLogin: 'Anmelden', authTitleReg: 'Neues Konto',
       netErrShort: 'Netzwerkfehler, versuche es erneut', statsLine: 'Wörterbuch {dict} · Speicher {mem} · Wortschatz {vocab} · QA {qa} · Wissen {facts} · Assoz. {assoc}',
       fbUp: 'Gefällt mir', fbDown: 'Gefällt nicht', regen: 'Neu schreiben', copy: 'Kopieren', copied: 'Kopiert',
+    settings: 'Einstellungen', fontSize: 'Schriftgröße', fontSm: 'Klein', fontMd: 'Mittel', fontLg: 'Groß', language: 'Sprache', logoutCf: 'Abmelden? Der Chat-Verlauf bleibt vollständig im Konto gespeichert — nach erneutem Anmelden ist alles wieder da.',
       intro1: 'Eine völlig leere KI: kein Motto, kein Gedächtnis, keine fremde KI wird benutzt.',
       intro2: 'Geboren mit nur den Fähigkeiten zu lernen, sich zu erinnern, zu assoziieren, zu fühlen, zu urteilen und zu denken.',
       intro3: 'Eingebaut: 190k chinesische und 160k englische Wörterbucheinträge plus zh/en Beispielsätze — Wörter nachschlagen, Sätze lernen.',
@@ -124,6 +130,7 @@
       userLabel: 'Utilisateur', logout: 'Déconnexion', changePass: 'Mot de passe', authTitleLogin: 'Connexion', authTitleReg: 'Nouveau compte',
       netErrShort: 'Erreur réseau, réessayez', statsLine: 'dict {dict} · mém {mem} · vocab {vocab} · qa {qa} · faits {facts} · assoc {assoc}',
       fbUp: 'J\'aime', fbDown: 'J\'aime pas', regen: 'Réécrire', copy: 'Copier', copied: 'Copié',
+    settings: 'Paramètres', fontSize: 'Taille du texte', fontSm: 'Petit', fontMd: 'Moyen', fontLg: 'Grand', language: 'Langue', logoutCf: 'Se déconnecter ? Tout l\'historique reste enregistré dans le compte — reconnectez-vous pour tout retrouver.',
       intro1: 'Une IA totalement vierge : pas de devise, pas de mémoire, aucune IA d\'autrui empruntée.',
       intro2: 'Née avec seulement les capacités d\'apprendre, mémoriser, associer, ressentir, juger et réfléchir.',
       intro3: '190k entrées de dictionnaire chinois, 160k anglaises et exemples zh/en intégrés — consulter des mots, apprendre des phrases.',
@@ -142,6 +149,7 @@
       userLabel: 'Usuario', logout: 'Cerrar sesión', changePass: 'Contraseña', authTitleLogin: 'Iniciar sesión', authTitleReg: 'Crear cuenta',
       netErrShort: 'Error de red, inténtalo de nuevo', statsLine: 'dicc {dict} · mem {mem} · vocab {vocab} · qa {qa} · datos {facts} · asoc {assoc}',
       fbUp: 'Me gusta', fbDown: 'No me gusta', regen: 'Reescribir', copy: 'Copiar', copied: 'Copiado',
+    settings: 'Ajustes', fontSize: 'Tamaño de letra', fontSm: 'Pequeño', fontMd: 'Mediano', fontLg: 'Grande', language: 'Idioma', logoutCf: '¿Cerrar sesión? Todo el historial queda guardado en la cuenta: vuelve a iniciar sesión y estará todo ahí.',
       intro1: 'Una IA totalmente en blanco: sin lema, sin memoria, sin prestar la IA de nadie.',
       intro2: 'Nació solo con la capacidad de aprender, recordar, asociar, sentir, juzgar y pensar.',
       intro3: 'Integra 190k entradas de diccionario chino, 160k inglesas y ejemplos zh/en: consultar palabras y aprender frases.',
@@ -160,6 +168,7 @@
       userLabel: 'Utilizador', logout: 'Sair', changePass: 'Palavra-passe', authTitleLogin: 'Entrar', authTitleReg: 'Nova conta',
       netErrShort: 'Erro de rede, tenta de novo', statsLine: 'dic {dict} · mem {mem} · voc {vocab} · qa {qa} · factos {facts} · assoc {assoc}',
       fbUp: 'Gosto', fbDown: 'Não gosto', regen: 'Reescrever', copy: 'Copiar', copied: 'Copiado',
+    settings: 'Definições', fontSize: 'Tamanho da letra', fontSm: 'Pequeno', fontMd: 'Médio', fontLg: 'Grande', language: 'Idioma', logoutCf: 'Terminar sessão? Todo o histórico fica guardado na conta — volte a entrar e está tudo de volta.',
       intro1: 'Uma IA totalmente em branco: sem lema, sem memória, sem emprestar a IA de ninguém.',
       intro2: 'Nasceu só com a capacidade de aprender, memorizar, associar, sentir, julgar e pensar.',
       intro3: 'Integrados 190 mil entradas de dicionário chinês, 160 mil inglesas e exemplos zh/en — consultar palavras e aprender frases.',
@@ -167,10 +176,18 @@
     }
   };
   const ALIAS = { zh: 'zh', en: 'en', ja: 'ja', ko: 'ko', ru: 'ru', de: 'de', fr: 'fr', es: 'es', pt: 'pt' };
+  const saved = (localStorage.getItem('mind_ui_lang') || '').toLowerCase().slice(0, 2);
   const nav = (navigator.language || 'en').toLowerCase().slice(0, 2);
-  const lang = ALIAS[nav] || 'en';
+  let lang = ALIAS[saved] || ALIAS[nav] || 'en';
   window.I18N = {
-    lang,
+    get lang() { return lang; },
+    setLang(code) {
+      const c = ALIAS[String(code || '').toLowerCase().slice(0, 2)];
+      if (!c) return;
+      lang = c;
+      try { localStorage.setItem('mind_ui_lang', c); } catch (e) {}
+      window.I18N.apply(document);
+    },
     t(key, vars) {
       let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
       if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));

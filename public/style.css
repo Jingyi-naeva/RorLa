@@ -58,9 +58,63 @@ header {
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
 }
+.header-right { display: flex; align-items: center; gap: 8px; }
 .user-area { font-size: 13px; color: var(--dim); }
 .user-area span { cursor: pointer; margin-left: 12px; transition: color .15s; }
 .user-area span:hover { color: var(--accent2); }
+.icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform .12s, background .15s;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, 0.16); transform: rotate(30deg); }
+.settings-panel {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+.settings-panel[hidden] { display: none; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--dim); }
+.seg { display: flex; border: 1px solid var(--stroke); border-radius: 999px; overflow: hidden; }
+.seg button {
+  border: none;
+  background: transparent;
+  color: var(--dim);
+  padding: 5px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.seg button.on { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #06272e; font-weight: 700; }
+#langSel {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  max-width: 60%;
+  outline: none;
+}
+#langSel option { color: #10303f; }
+/* 字体大小：小 / 中(默认) / 大 */
+body[data-font="sm"] .msg { font-size: 13px; }
+body[data-font="sm"] #input { font-size: 13px; }
+body[data-font="sm"] .intro { font-size: 12px; }
+body[data-font="lg"] .msg { font-size: 17.5px; }
+body[data-font="lg"] #input { font-size: 17px; }
+body[data-font="lg"] .intro { font-size: 15px; }
+body[data-font="lg"] .msg .tools .chip { font-size: 13px; }
 .stats { margin-top: 4px; font-size: 12px; color: var(--dim); }
 
 .body-row { flex: 1; display: flex; min-height: 0; }

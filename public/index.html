@@ -10,7 +10,22 @@
   <header>
     <div class="header-row">
       <div class="title">RorLa</div>
-      <div class="user-area" id="userArea"></div>
+      <div class="header-right">
+        <div class="user-area" id="userArea"></div>
+        <button id="settingsBtn" class="icon-btn" data-i18n-aria="settings" aria-label="设置">⚙</button>
+      </div>
+    </div>
+    <div class="settings-panel" id="settingsPanel" hidden>
+      <div class="set-row">
+        <span data-i18n="fontSize">字体大小</span>
+        <div class="seg" id="fontSeg">
+          <button data-font="sm" data-i18n="fontSm">小</button><button data-font="md" data-i18n="fontMd">中</button><button data-font="lg" data-i18n="fontLg">大</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span data-i18n="language">语言</span>
+        <select id="langSel"></select>
+      </div>
     </div>
     <div class="stats" id="stats"></div>
     <div class="persist-warn" id="persistWarn" hidden>⚠️ 数据未启用云端持久化：服务器重启后账号和聊天记录会丢失。请在 Render 检查环境变量 TURSO_DATABASE_URL / TURSO_AUTH_TOKEN。</div>

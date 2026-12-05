@@ -24,6 +24,10 @@
   const selCount = document.getElementById('selCount');
   const selDelete = document.getElementById('selDelete');
   const selCancel = document.getElementById('selCancel');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsPanel = document.getElementById('settingsPanel');
+  const fontSeg = document.getElementById('fontSeg');
+  const langSel = document.getElementById('langSel');
   const NOTICES = [
     '⚠️ AI 只是工具，如有真实需求请另寻专业帮助 | AI is only a tool. If you have real needs, please seek proper help.',
     '⚠️ AI 未必永远回答正确，如有疑问请咨询专业人士 | AI may not always be correct. For doubts, please consult a professional.'
@@ -35,6 +39,35 @@
   }
 
   window.I18N.apply(document);
+
+  /* ---------- 设置：字体大小 + 界面语言 ---------- */
+  function applyFont(f) {
+    document.body.dataset.font = (f === 'sm' || f === 'lg') ? f : 'md';
+    try { localStorage.setItem('mind_font', document.body.dataset.font); } catch (e) {}
+    fontSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.font === document.body.dataset.font));
+  }
+  applyFont((localStorage.getItem('mind_font') || 'md'));
+  fontSeg.querySelectorAll('button').forEach(b => { b.onclick = () => applyFont(b.dataset.font); });
+  settingsBtn.onclick = () => { settingsPanel.hidden = !settingsPanel.hidden; };
+  api('/api/languages')
+    .then(r => r.json())
+    .then(data => {
+      const langs = data.languages || [];
+      langSel.textContent = '';
+      for (const l of langs) {
+        const o = document.createElement('option');
+        o.value = l.code;
+        o.textContent = l.native + ' (' + l.name + ')';
+        if (l.code.slice(0, 2) === window.I18N.lang) o.selected = true;
+        langSel.appendChild(o);
+      }
+      langSel.onchange = () => {
+        window.I18N.setLang(langSel.value);
+        renderRooms();
+        refreshSelBar();
+      };
+    })
+    .catch(() => {});
 
   let sessionId = localStorage.getItem('mind_session');
   if (!sessionId) {
@@ -328,6 +361,7 @@
       const out = document.createElement('span');
       out.textContent = T('logout');
       out.onclick = () => {
+        if (!confirm(T('logoutCf'))) return;
         api('/api/logout', { method: 'POST' });
         token = '';
         localStorage.removeItem('mind_token');
