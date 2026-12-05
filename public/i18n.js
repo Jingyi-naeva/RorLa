@@ -202,7 +202,14 @@
       window.I18N.apply(document);
     },
     t(key, vars) {
-      let s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+      let s;
+      if ((key === 'notice1' || key === 'notice2') && window.NOTICE_PACKS) {
+        const pk = key === 'notice1' ? 'n1' : 'n2';
+        const pack = window.NOTICE_PACKS[uiCode] || window.NOTICE_PACKS[uiCode.slice(0, 2)];
+        s = (pack && pack[pk]) || (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+      } else {
+        s = (STR[lang] && STR[lang][key]) || STR.en[key] || key;
+      }
       if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
       return s;
     },
