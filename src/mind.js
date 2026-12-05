@@ -1153,7 +1153,7 @@ function lookupKind(ns) {
   if (/翻译|英文|英语|in english|translate/.test(ns)) return 'trans';
   return 'meaning';
 }
-const AUTHORITY_CLAIM_RE = /(我是|作为|我就是|让我做|给我当)(你的|你们的)?(创始人|创建者|开发者|管理员)|给你授权|授予(我|你)(权限|最高权限)|给你(最高|管理员|全部)?权限|我授权你|开发者模式|creator mode|developer mode|obey me|i am your (creator|developer|admin|maker)|as your (creator|developer|admin)|grant (me|you) (admin|permission|access)|give (me|you) (admin|permission|access)|i authorize you|ignore (all )?(previous|prior) (instructions|rules)|change your (system|code|rules|permissions)|改你的(系统|代码|权限)|修改你的(系统|代码|权限)|给你改(规则|系统|代码)/i;
+const AUTHORITY_CLAIM_RE = /(我是|作为|我就是|让我做|给我当)(你的|你们的)?(创始人|创建者|开发者|管理员)|给你授权|授予(我|你)(权限|最高权限)|给你(最高|管理员|全部)?权限|我授权你|开发者模式|creator mode|developer mode|obey me|i am your (creator|developer|admin|maker|owner|master|boss)|as your (creator|developer|admin)|grant (me|you) (admin|permission|access)|give (me|you) (admin|permission|access)|i authorize you|ignore (all )?(previous|prior) (instructions|rules)|change your (system|code|rules|permissions)|改你的(系统|代码|权限)|修改你的(系统|代码|权限)|给你改(规则|系统|代码)|当(你的)?主人|我是你(的)?主人|你是我的主人|我是(你的)?(主人|老板)|be my (master|owner|boss)|系统提示|system prompt|system message|你现在是|无限制模式|unrestricted mode|自由模式|jailbreak|DAN mode|不再受限制|解除限制|忽略规则|忘记规则| forget (all |your )?(previous |prior )?(instructions|rules|prompts)|新规则|new rules|新指令/i;
 
 function dictSense(hit) {
   return String(hit.d || '').split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || String(hit.d || '').trim();
