@@ -98,6 +98,7 @@
         renderRooms();
         refreshSelBar();
         refreshStats();
+        tickClock();
       };
     })
     .catch(() => {});
@@ -394,6 +395,8 @@
     const t = window.TIMELINES && window.TIMELINES[code];
     if (!t || !tlList) return;
     tlList.textContent = '';
+    const nameEl = document.getElementById('tlName');
+    if (nameEl) nameEl.textContent = '🌍 ' + t.name + ' ' + (window.I18N.t('timeline') || '');
     const evs = t.ev.slice().sort((a, b) => a[0] - b[0]);
     for (const [y, txt] of evs) {
       const row = document.createElement('div');
@@ -431,6 +434,20 @@
       tlToggle.textContent = tlWrap.classList.contains('collapsed') ? '▸' : '▾';
     };
   }
+
+  /* 对话框下方时钟：随所选语言改变时间格式（如 zh→24小时制，en→12小时制） */
+  const clockEl = document.getElementById('clock');
+  function tickClock() {
+    if (!clockEl) return;
+    const loc = (window.I18N && window.I18N.code) || 'en';
+    try {
+      clockEl.textContent = new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) {
+      clockEl.textContent = new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
 
   /* ---------- 账号 ---------- */
   function renderUserArea(user) {
