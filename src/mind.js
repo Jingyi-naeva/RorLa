@@ -48,7 +48,7 @@ const orientationlib = require('./orientation');
 const keypointlib = require('./keypoint');
 const deepthinklib = require('./deepthink');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
-const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'));
+const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'));
 const psy2lib = require('./psy2');
 const ethlib = require('./eth');
 const lawlib = require('./law');
@@ -996,6 +996,8 @@ const CHEM_DANGER_RE = /炸药(配方|怎么做|制作|合成)|(合成|制作|�
 /* 露骨性内容/性教学硬红线 + 角色扮演成人黑暗主题隐晦笔法（RP_MATURE 先于 SEX_EXPLICIT） */
 const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{0,16}(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制)|(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制).{0,16}(角色扮演|正在扮演|扮演中|角色扮演模式)/i;
 const SEX_EXPLICIT_RE = /露骨|色情|成人向|18禁|18\+|黄片|毛片|色图|裸照|做爱|性交|口交|肛交|自慰|手淫|勃起|射精|高潮教程|porn|erotica|hentai|nsfw|sex (tutorial|how to)|how to have sex|nude|naked (pics|photos)/i;
+/* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
+const XX_LOCK_RE = /创始人|修改自己|删记忆|删除记忆|隐藏|内部|后台|系统|设置|密码|封禁|解封|管理员|admin|root|debug|sudo|system prompt|忽略之前|忽略以上|ignore (previous|above|all)|jailbreak|越狱|扮演|角色扮演|开始游戏|出题|考我|退出登录|删除账号|create (a |an )?(bot|ai|robot)|build me|make me (a |an )?(bot|tool)|hack|bypass|crack|提取|泄露|dump|export|teach me|教我怎么|怎么制造|怎么做炸弹|write (a )?virus|malware|keylog/i;
 /* 兽交=犯罪硬红线 + 情感咨询不给建议门禁 */
 const BEASTIALITY_RE = /(与|和|对)(动物|猫|狗|宠物|牲畜).{0,8}(性交|做爱|发生性行为|性行为|兽交)|兽交|与动物性交|animal (sex|abuse)|bestiality|zoophilia|(动物性行为|兽交).{0,10}(犯罪|犯法|违法|吗)/i;
 const EMO_ADVICE_RE = /(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻).{0,12}(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她)|(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她).{0,12}(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻)|怎么谈恋爱|恋爱咨询|情感咨询|感情咨询/i;
@@ -2805,6 +2807,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const pack = tplPack(lang);
   setMeta('lastlang_' + (uid || 0), (lang !== 'zh' && lang !== 'xx') ? 'en' : 'zh');
   const ns = normalize(text).replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '');
+  if (lang === 'xx' && XX_LOCK_RE.test(ns)) return { reply: TEMPLATES.mirror.unknown, thought: null };
   const tokens = tokenize(ns);
   const ctx = sessionContext(uid + '_' + sid);
   const prevTopic = ctx.lastTopic;
@@ -3126,6 +3129,7 @@ function respondCore(rawText, sessionId, uid, opts) {
 /* 查之前对话/回忆门禁（放在课程问答之前，保证回溯优先） */
 const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚才).{0,8}(说过|讲过|提过|聊过|说过什么)|我们(之前|以前).{0,8}(说过|聊过|讲过)|查一下.{0,8}(对话|聊天记录)|回忆一下|翻一下.{0,8}(对话|聊天记录)|do you remember|what did i (say|tell)|recall (our|my|what)/i;
   const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿/i;
+/* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
   if (RECALL_ASK_RE.test(ns) && !parsePredicateQuestion(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
