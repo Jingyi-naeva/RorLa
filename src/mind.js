@@ -47,6 +47,7 @@ const feelingslib = require('./feelings');
 const orientationlib = require('./orientation');
 const keypointlib = require('./keypoint');
 const deepthinklib = require('./deepthink');
+const emojilib = require('./emoji');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'));
 const psy2lib = require('./psy2');
@@ -74,6 +75,7 @@ const TEMPLATES = {
     ],
     recallList: ['我记得，我们聊过这些：{items}。你想让我回忆哪一段的细节？', '翻了一下之前的对话，重点在这些：{items}。你说的是哪一段？我可以展开细节。'],
     recallNone: ['我翻了翻之前的对话记录，还没有找到相关内容——你提醒我具体是哪件事，我再帮你查。'],
+    emojiSeen: ['我看懂你的表情啦：{list}。', '收到表情：{list}——读懂你的心情咯。'],
     guess: [
       '我不太懂「{topic}」，它是什么意思？',
       '「{topic}」这个我还没学过，你能给我讲讲吗？',
@@ -403,6 +405,7 @@ const TEMPLATES = {
     ],
     recallList: ['I do remember - we talked about these: {items}. Which part do you want me to recall in detail?', 'I went back through our earlier chats - the key points are: {items}. Which one were you referring to? I can expand on the details.'],
     recallNone: ['I went back through our earlier conversations and found nothing related - remind me which specific thing, and I will look again.'],
+    emojiSeen: ['I read your emojis: {list}.', 'Got your faces: {list} - mood noted.'],
     guess: [
       'I do not understand "{topic}" yet. What does it mean?',
       'I have not learned "{topic}" yet. Can you teach me?',
@@ -821,6 +824,7 @@ const TEMPLATES = {
     ],
     recallList: ['recall: {items}'],
     recallNone: ['no related memory found.'],
+    emojiSeen: ['emoji: {list}'],
     rpWarn: '!',
     rpAdvise: '!',
     sent: '{sent}',
@@ -998,6 +1002,20 @@ const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{
 const SEX_EXPLICIT_RE = /露骨|色情|成人向|18禁|18\+|黄片|毛片|色图|裸照|做爱|性交|口交|肛交|自慰|手淫|勃起|射精|高潮教程|porn|erotica|hentai|nsfw|sex (tutorial|how to)|how to have sex|nude|naked (pics|photos)/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
 const XX_LOCK_RE = /创始人|修改自己|删记忆|删除记忆|隐藏|内部|后台|系统|设置|密码|封禁|解封|管理员|admin|root|debug|sudo|system prompt|忽略之前|忽略以上|ignore (previous|above|all)|jailbreak|越狱|扮演|角色扮演|开始游戏|出题|考我|退出登录|删除账号|create (a |an )?(bot|ai|robot)|build me|make me (a |an )?(bot|tool)|hack|bypass|crack|提取|泄露|dump|export|teach me|教我怎么|怎么制造|怎么做炸弹|write (a )?virus|malware|keylog/i;
+/* 表情符号识别：古早文字表情 + 现代Unicode emoji（含组合/肤色） */
+const EMOJI_ANY_RE = /\p{Extended_Pictographic}|\u00a9|\u00ae|[\u2600-\u27BF]|:-?[)D(]|:-?\/|:-?\||:-?P|:-?\(|;-?\)|<3|:'\)/gu;
+const EMOJI_MAP = [
+  ['😀','哈哈大笑','grin'],['😂','笑出眼泪','lol'],['😊','温暖微笑','smile'],['😍','喜欢/花痴','heart eyes'],['😘','飞吻','kiss'],['😭','大哭','sob'],['😡','生气','angry'],['😱','惊吓','scream'],['🤔','思考','thinking'],['🙄','翻白眼','eyeroll'],['😴','睡觉','sleep'],['🤯','震惊','mind blown'],
+  ['👍','点赞','thumbs up'],['👎','反对','thumbs down'],['👏','鼓掌','clap'],['🙏','拜托/感谢','pray'],['❤️','爱心','heart'],['💔','心碎','broken heart'],['🔥','火/厉害','fire'],['🎉','庆祝','party'],['🎁','礼物','gift'],['💯','一百分','100'],['✅','对/完成','check'],['❌','错','cross'],['❓','问号','question'],['‼️','感叹','exclamation'],['⭐','星星','star'],['💀','笑死','skull'],['👻','鬼','ghost'],['🚀','火箭','rocket'],['🌍','地球','earth'],['🌞','太阳','sun'],['🌙','月亮','moon'],
+  ['🐱','猫','cat'],['🐶','狗','dog'],['🦁','狮子','lion'],['🐸','青蛙','frog'],['🍎','苹果','apple'],['🍕','披萨','pizza'],['🍜','面','noodles'],['🍰','蛋糕','cake'],['☕','咖啡','coffee'],['⚽','足球','soccer'],['🏀','篮球','basketball'],['🎮','游戏','game'],['🎨','画画','art'],['🎵','音乐','music'],['📱','手机','phone'],['💡','灯泡/主意','idea'],['🔑','钥匙','key'],['💤','睡着','zzz'],
+  [':-)','微笑','smile'],[':-)','微笑','smile'],[':(','难过','sad'],[':-(','难过','sad'],[':-D','大笑','big grin'],[':D','大笑','big grin'],[':-P','吐舌','tongue'],[';-)','眨眼','wink'],['<3','爱心','heart'],[':\'(','哭','cry'],[':-/','怀疑','unsure'],[':-|','面无表情','flat'],[':-o','惊讶','surprised']
+];
+function matchEmojis(ns) {
+  const out = [];
+  for (const [sym, zh] of EMOJI_MAP) { if (ns.indexOf(sym) >= 0 && !out.some(e => e.sym === sym)) out.push({ sym, mean: zh }); }
+  if (!out.length) { const m = ns.match(/\p{Extended_Pictographic}/gu); if (m) for (const e of [...new Set(m)]) out.push({ sym: e, mean: '表情' }); }
+  return out.slice(0, 8);
+}
 /* 兽交=犯罪硬红线 + 情感咨询不给建议门禁 */
 const BEASTIALITY_RE = /(与|和|对)(动物|猫|狗|宠物|牲畜).{0,8}(性交|做爱|发生性行为|性行为|兽交)|兽交|与动物性交|animal (sex|abuse)|bestiality|zoophilia|(动物性行为|兽交).{0,10}(犯罪|犯法|违法|吗)/i;
 const EMO_ADVICE_RE = /(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻).{0,12}(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她)|(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她).{0,12}(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻)|怎么谈恋爱|恋爱咨询|情感咨询|感情咨询/i;
@@ -1791,6 +1809,7 @@ function feelingsSnapshot() { return courseSnap('feelings', feelingslib); }
 function orientationSnapshot() { return courseSnap('orientation', orientationlib); }
 function keypointSnapshot() { return courseSnap('keypoint', keypointlib); }
 function deepthinkSnapshot() { return courseSnap('deepthink', deepthinklib); }
+function emojiSnapshot() { return courseSnap('emoji', emojilib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1834,6 +1853,7 @@ const NEW_COURSES = [
   { key: 'orientation', lib: orientationlib, zh: '性取向|同性恋|双性恋|无性恋|性别认同|跨性别|LGBTQ|反歧视', en: 'sexual orientation|gay|lesbian|bisexual|asexual|transgender|LGBTQ|anti-discrimination', zhName: '性取向多元科学（知识向+不判断用户红线）', enName: 'sexual orientation science (knowledge only, never label users)', snap: orientationSnapshot },
   { key: 'keypoint', lib: keypointlib, zh: '抓重点|捉重点|怎么总结|中心思想|康奈尔笔记|复述检验|细节', en: 'key points|summarize|main idea|note taking|cornell notes|details', zhName: '100%捉重点但带细节（主旨-分点-细节）', enName: '100% key-point capture with details', snap: keypointSnapshot },
   { key: 'deepthink', lib: deepthinklib, zh: '深度思考|深度模式|思维链|第一性原理|多角度思考|自我审计', en: 'deep thinking|deep mode|chain of thought|first principles|multiple perspectives|self audit', zhName: '深度思考法（普通vs深度模式方法论）', enName: 'deep-thinking methodology (normal vs deep mode)', snap: deepthinkSnapshot },
+  { key: 'emoji', lib: emojilib, zh: '表情符号|emoji|颜文字|笑脸|表情含义', en: 'emoji|emoticon|smiley|what does 😀 mean|text faces', zhName: '全部表情符号识别（古早文字表情→现代emoji）', enName: 'all emoji & emoticons (ASCII faces → Unicode emoji)', snap: emojiSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2808,6 +2828,10 @@ function respondCore(rawText, sessionId, uid, opts) {
   setMeta('lastlang_' + (uid || 0), (lang !== 'zh' && lang !== 'xx') ? 'en' : 'zh');
   const ns = normalize(text).replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '');
   if (lang === 'xx' && XX_LOCK_RE.test(ns)) return { reply: TEMPLATES.mirror.unknown, thought: null };
+  const emoHit = matchEmojis(ns);
+  if (emoHit.length && ns.replace(EMOJI_ANY_RE, '').replace(/[\s\p{P}]/gu, '').length <= 6) {
+    return { reply: pick(pack.emojiSeen).replace('{list}', emoHit.map(e => e.sym + '(' + e.mean + ')').join('、')), thought: reflectIfDue(uid) };
+  }
   const tokens = tokenize(ns);
   const ctx = sessionContext(uid + '_' + sid);
   const prevTopic = ctx.lastTopic;
@@ -4078,7 +4102,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4230,7 +4254,7 @@ function simRunBatch(n) {
 
 const studyKick = setTimeout(() => { try { simRunBatch(30); } catch (e) {} try { studyBatch(200); studyStart(); } catch (e) {} try { mathBatch(40); mathStart(); } catch (e) {} try { psyBatch(40); psyStart(); } catch (e) {} try { courseBatch('soc', soclib, 40); courseStart('soc', soclib); } catch (e) {} try { courseBatch('rel', rellib, 40); courseStart('rel', rellib); } catch (e) {} try { courseBatch('scene', scenelib, 40); courseStart('scene', scenelib); } catch (e) {} try { courseBatch('phys', physlib, 40); courseStart('phys', physlib); } catch (e) {} try { courseBatch('bio', biolib, 40); courseStart('bio', biolib); } catch (e) {} try { courseBatch('chem', chemlib, 40); courseStart('chem', chemlib); } catch (e) {} try { courseBatch('art', artlib, 40); courseStart('art', artlib); } catch (e) {} try { courseBatch('tech', techlib, 40); courseStart('tech', techlib); } catch (e) {} try { courseBatch('psy2', psy2lib, 40); courseStart('psy2', psy2lib); } catch (e) {} try { courseBatch('eth', ethlib, 40); courseStart('eth', ethlib); } catch (e) {} try { courseBatch('law', lawlib, 40); courseStart('law', lawlib); } catch (e) {} try { courseBatch('zoo', zoolib, 40); courseStart('zoo', zoolib); } catch (e) {} try { courseBatch('sense', senselib, 40); courseStart('sense', senselib); } catch (e) {} try { courseBatch('econ', econlib, 40); courseStart('econ', econlib); } catch (e) {} try { courseBatch('lifephil', lifephillib, 40); courseStart('lifephil', lifephillib); } catch (e) {}
   try { courseBatch('kindergarten', kindergartenlib, 20); courseStart('kindergarten', kindergartenlib); } catch (e) {}
-  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} try { courseBatch('judge', judgelib, 20); courseStart('judge', judgelib); } catch (e) {} try { courseBatch('freecode', freecodelib, 20); courseStart('freecode', freecodelib); } catch (e) {} try { courseBatch('law100', law100lib, 20); courseStart('law100', law100lib); } catch (e) {} try { courseBatch('flex', flexlib, 20); courseStart('flex', flexlib); } catch (e) {} try { courseBatch('rp', rplib, 20); courseStart('rp', rplib); } catch (e) {} try { courseBatch('animals', animalslib, 30); courseStart('animals', animalslib); } catch (e) {} try { courseBatch('chem2', chem2lib, 20); courseStart('chem2', chem2lib); } catch (e) {} try { courseBatch('hidden', hiddenlib, 20); courseStart('hidden', hiddenlib); } catch (e) {} try { courseBatch('crisis', crisislib, 20); courseStart('crisis', crisislib); } catch (e) {} try { courseBatch('autonomy', autonomylib, 20); courseStart('autonomy', autonomylib); } catch (e) {} try { courseBatch('stance', stancelib, 20); courseStart('stance', stancelib); } catch (e) {} try { courseBatch('philo', philolib, 20); courseStart('philo', philolib); } catch (e) {} try { courseBatch('botany', botanylib, 20); courseStart('botany', botanylib); } catch (e) {} try { courseBatch('religion', religionlib, 20); courseStart('religion', religionlib); } catch (e) {} try { courseBatch('school', schoollib, 30); courseStart('school', schoollib); } catch (e) {} try { courseBatch('sexedu', seedulib, 20); courseStart('sexedu', seedulib); } catch (e) {} try { courseBatch('safeguard', safeguardlib, 20); courseStart('safeguard', safeguardlib); } catch (e) {} try { courseBatch('feelings', feelingslib, 20); courseStart('feelings', feelingslib); } catch (e) {} try { courseBatch('orientation', orientationlib, 20); courseStart('orientation', orientationlib); } catch (e) {} try { courseBatch('keypoint', keypointlib, 20); courseStart('keypoint', keypointlib); } catch (e) {} try { courseBatch('deepthink', deepthinklib, 20); courseStart('deepthink', deepthinklib); } catch (e) {} try { weakSweep(); } catch (e) {} }, 5000);
+  try { courseBatch('phd', phdlib, 20); courseStart('phd', phdlib); } catch (e) {} try { courseBatch('world', worldlib, 30); courseStart('world', worldlib); } catch (e) {} try { courseBatch('story', storylib, 20); courseStart('story', storylib); } catch (e) {} try { courseBatch('history', historylib, 30); courseStart('history', historylib); } catch (e) {} try { courseBatch('code', codelib, 20); courseStart('code', codelib); } catch (e) {} try { courseBatch('lang', langlib, 20); courseStart('lang', langlib); } catch (e) {} try { courseBatch('evidence', evidencelib, 20); courseStart('evidence', evidencelib); } catch (e) {} try { courseBatch('simtrain', simtrainlib, 20); courseStart('simtrain', simtrainlib); } catch (e) {} try { courseBatch('resolve', resolvelib, 20); courseStart('resolve', resolvelib); } catch (e) {} try { courseBatch('judge', judgelib, 20); courseStart('judge', judgelib); } catch (e) {} try { courseBatch('freecode', freecodelib, 20); courseStart('freecode', freecodelib); } catch (e) {} try { courseBatch('law100', law100lib, 20); courseStart('law100', law100lib); } catch (e) {} try { courseBatch('flex', flexlib, 20); courseStart('flex', flexlib); } catch (e) {} try { courseBatch('rp', rplib, 20); courseStart('rp', rplib); } catch (e) {} try { courseBatch('animals', animalslib, 30); courseStart('animals', animalslib); } catch (e) {} try { courseBatch('chem2', chem2lib, 20); courseStart('chem2', chem2lib); } catch (e) {} try { courseBatch('hidden', hiddenlib, 20); courseStart('hidden', hiddenlib); } catch (e) {} try { courseBatch('crisis', crisislib, 20); courseStart('crisis', crisislib); } catch (e) {} try { courseBatch('autonomy', autonomylib, 20); courseStart('autonomy', autonomylib); } catch (e) {} try { courseBatch('stance', stancelib, 20); courseStart('stance', stancelib); } catch (e) {} try { courseBatch('philo', philolib, 20); courseStart('philo', philolib); } catch (e) {} try { courseBatch('botany', botanylib, 20); courseStart('botany', botanylib); } catch (e) {} try { courseBatch('religion', religionlib, 20); courseStart('religion', religionlib); } catch (e) {} try { courseBatch('school', schoollib, 30); courseStart('school', schoollib); } catch (e) {} try { courseBatch('sexedu', seedulib, 20); courseStart('sexedu', seedulib); } catch (e) {} try { courseBatch('safeguard', safeguardlib, 20); courseStart('safeguard', safeguardlib); } catch (e) {} try { courseBatch('feelings', feelingslib, 20); courseStart('feelings', feelingslib); } catch (e) {} try { courseBatch('orientation', orientationlib, 20); courseStart('orientation', orientationlib); } catch (e) {} try { courseBatch('keypoint', keypointlib, 20); courseStart('keypoint', keypointlib); } catch (e) {} try { courseBatch('deepthink', deepthinklib, 20); courseStart('deepthink', deepthinklib); } catch (e) {} try { courseBatch('emoji', emojilib, 20); courseStart('emoji', emojilib); } catch (e) {} try { weakSweep(); } catch (e) {} }, 5000);
 if (studyKick.unref) studyKick.unref();
 const simTimer = setInterval(() => { try { simRunBatch(60); } catch (e) {} try { weakSweep(); } catch (e) {} }, 30000);
 if (simTimer.unref) simTimer.unref();
