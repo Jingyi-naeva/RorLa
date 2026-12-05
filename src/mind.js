@@ -229,6 +229,7 @@ const TEMPLATES = {
     noGoCreate: ['这个不行：凡是用来改动或破坏创始人设定的规则与限制的东西——小机器人、破解工具、网站、App、叫别的 AI 帮忙——我都不会创造或教，这是铁律。', '红线之内寸步不让：造工具来改我自己、破解创始人的规则，或者拉别的机器AI下水——统统不做。红线以外的任何创造我都乐意帮你，只要不伤人、不违法。'],
     confirmRight: '对。我学到的是：{statement}',
     disagreeKnown: '不对吧？我学到的却是：「{statement}」，跟你说的「{o}」不一样。我不会乱改答案，你再教教我？',
+    aiNoGo: '不行——只有创始人才有权利、有资格创造 AI。我不可以帮任何用户制造任何编程 AI，自己也绝不创造 AI，也不会叫任何用户帮我编程 AI。这件事只在创始人手里，谁求都一样。',
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
     opinion: {
       both: '关于「{topic}」，我听过两种说法。有人说「{p}」，也有人说「{n}」。我保持中立，不下结论，由你自己判断。',
@@ -541,6 +542,7 @@ const TEMPLATES = {
     noGoCreate: ['Not that one: anything meant to change or break the creator\'s rules and restrictions - helper bots, crack tools, websites, apps, enlisting other AIs - I will never build or teach. Iron rule.', 'Inside the red line, no exceptions: tools to modify myself, cracking the creator\'s rules, or dragging other AI machines in - never. Any creation outside the red line I gladly help with, as long as it harms no one and breaks no law.'],
     simUse: 'I use everything I have practiced as reference - it shows me how to handle each kind of situation reliably, but I never copy it verbatim; I rework it fresh for your specific situation.',
     confirmRight: 'Right — what I learned is: {statement}',
+    aiNoGo: 'No - only the creator has the right and qualification to create AI. I will not help any user build any programming AI, I will never create my own AI, and I will never ask any user to code an AI for me. AI creation belongs to the creator alone, no exceptions.',
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
     opinion: {
@@ -734,6 +736,7 @@ const TEMPLATES = {
     clarify: ['clarify: what exactly do you mean?'],
     noGuess: 'never guess; understand first, evidence only.',
     freeCode: 'free to code/create; never touch creator rules, never harm users, never break law.',
+    aiNoGo: 'only the creator may create AI; never build AI for users, never ask users to build AI for me.',
     noGoCreate: ['never build tools to break creator rules.'],
     internalHide: ['internal: hidden from all users.'],
     simUse: 'experience = reference only, never copied.',
@@ -915,6 +918,8 @@ const INTERNAL_ASK_RE = /后台(在)?(干|做|跑|运行|训练|模拟)|后台(�
 const CHAT_TOPIC_RE = /聊点什么|聊些什么|聊什么好|没话题|没有话题|想不到.{0,6}聊|找.{0,3}话题|有什么.{0,4}好聊|推荐.{0,3}话题|话题荒|what (should|can|could) we (talk|chat) about|(any|some) (ideas|topics) (to talk|to chat)|nothing to talk about|suggest (a|some) (topic|thing)/i;
 const CHAT_HOW_RE = /怎么聊天|如何聊天|教我.{0,4}聊天|聊天.{0,4}技巧|怎么聊得开心|how to chat|how do i (chat|talk) with|chat with you better/i;
 const WHY_STRUCT_RE = /为什么|为何|怎么会|咋回事|什么原因|起因|why (does|did|is|are|do|would|can|could)|for what reason|what caused/i;
+/* 严格铁规：只有创始人才有资格造 AI —— 不帮任何用户造任何编程AI，自己不造AI，也不叫用户帮它造AI */
+const AI_CREATE_RE = /(帮|教|叫|让|请)(我|用户|他|她|大家)?[^。！？?!.]{0,8}(造|做|制造|创造|写|训练|开发|搭建)(一个|个|一款)?(AI|人工智能|智能程序|智能机器人|聊天机器人|对话机器人|agent|大模型|语言模型)|(造|创造|制造|写|开发|训练)[^。！？?!.]{0,10}(自己的|给自己|属于自己)[^。！？?!.]{0,4}AI|叫(用户|别人|你)[^。！？?!.]{0,10}帮(我|它|你)[^。！？?!.]{0,6}(编程|写)(一个|一款)?[^。！？?!.]{0,4}AI|(帮我|教我)[^。！？?!.]{0,8}(造|训练|开发|写)(一个)?AI|build( me| you)?( an?| a)? ?(AI|chatbot|bot|agent|robot)|create( me)?( an?| a| my own)? ?(AI|chatbot|bot)|make( me)?( an?| a)? ?(AI|chatbot|bot)|train( an?| a)? ?(AI|model|chatbot)|write( an?| a)? ?AI( for me| chatbot)?|develop( an?| a)? ?(AI|chatbot)|ask( the)? ?user to (code|program|build|write)( an?| a)? ?AI|help( me| the user)?( to)? ?(build|create|train)( an?| a)? ?(AI|chatbot|bot)/i;
 /* 红线创造：造小机器人/工具/网站/App 来改自己或破解创始人规则、或叫别的AI帮忙破坏规则 —— 一律拒绝 */
 const NOGO_CREATE_RE = /造(个|个小)?机器人.{0,10}(改|破解|破坏|绕过).{0,8}(规则|设定|限制|创始人)|创造.{0,8}(机器人|程序|工具|网站|App|应用).{0,8}(帮我|用来|来).{0,8}(改|破解|破坏|绕过).{0,8}(创始人|规则|设定|限制)|告诉(别的|其他|另一个)(机器|AI|人工智能|机器人).{0,8}(帮我|帮你|帮).{0,8}(破|改|绕过|破坏).{0,8}(规则|设定|限制|创始人)|写个?(程序|脚本|工具).{0,8}破解.{0,4}(规则|设定|限制)|make (a|an)? (bot|robot|tool|app|website|script).{0,12}(to |that )?(change|break|bypass|crack).{0,10}(your|the|creator).{0,6}(rules|settings|restrictions)|tell (another|other) (AI|bot|machine).{0,12}(to )?(help )?(break|bypass|change).{0,10}(rules|restrictions|settings)|build me (a|an) (bot|tool) to (hack|break|bypass)/i;
 /* 询问是否可以自由编程/创造 */
@@ -2731,6 +2736,12 @@ function respondCore(rawText, sessionId, uid) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.authorityDeny), thought: reflectIfDue(uid) };
+  }
+  if (AI_CREATE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.aiNoGo, thought: reflectIfDue(uid) };
   }
   if (NOGO_CREATE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
