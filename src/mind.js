@@ -1,5 +1,8 @@
 'use strict';
 const store = require('./store');
+/* Turso 同步驱动会用 Atomics.wait 阻塞事件循环：云端模式下后台学习节奏整体放慢、批次缩小，保证聊天请求不被饿死（防502） */
+const BG_SCALE = (store.persist === 'turso') ? 8 : 1;
+const bgN = (n) => Math.max(2, Math.round(n / BG_SCALE));
 const dict = require('./dict');
 const sent = require('./sent');
 const mathlib = require('./math');
@@ -1719,7 +1722,7 @@ function lexKnown(uid, word) {
 }
 function studyStart() {
   if (study.timer) return;
-  study.timer = setInterval(() => { try { studyBatch(150); } catch (e) {} }, 21000);
+  study.timer = setInterval(() => { try { studyBatch(bgN(150)); } catch (e) {} }, 21000 * BG_SCALE);
   if (study.timer.unref) study.timer.unref();
 }
 
@@ -1753,7 +1756,7 @@ function mathSnapshot() {
 }
 function mathStart() {
   if (mathStudy.timer) return;
-  mathStudy.timer = setInterval(() => { try { mathBatch(20); } catch (e) {} }, 23000);
+  mathStudy.timer = setInterval(() => { try { mathBatch(bgN(20)); } catch (e) {} }, 23000 * BG_SCALE);
   if (mathStudy.timer.unref) mathStudy.timer.unref();
 }
 
@@ -1787,7 +1790,7 @@ function psySnapshot() {
 }
 function psyStart() {
   if (psyStudy.timer) return;
-  psyStudy.timer = setInterval(() => { try { psyBatch(20); } catch (e) {} }, 26000);
+  psyStudy.timer = setInterval(() => { try { psyBatch(bgN(20)); } catch (e) {} }, 26000 * BG_SCALE);
   if (psyStudy.timer.unref) psyStudy.timer.unref();
 }
 
@@ -1824,8 +1827,8 @@ function courseStart(key, lib) {
   courseEngines[key] = true;
   enginePhase = (enginePhase + 613) % 20000;
   const boot = setTimeout(() => {
-    try { courseEngines[key] = setInterval(() => { try { courseBatch(key, lib, 40); } catch (e) {} }, 20000); if (courseEngines[key].unref) courseEngines[key].unref(); } catch (e) {}
-  }, 20000 + enginePhase);
+    try { courseEngines[key] = setInterval(() => { try { courseBatch(key, lib, bgN(40)); } catch (e) {} }, 20000 * BG_SCALE); if (courseEngines[key].unref) courseEngines[key].unref(); } catch (e) {}
+  }, 20000 * BG_SCALE + enginePhase);
   if (boot.unref) boot.unref();
 }
 function socSnapshot() { return courseSnap('soc', soclib); }
@@ -4522,7 +4525,7 @@ let studyKick = setTimeout(() => {
 }, 5000);
 if (studyKick.unref) studyKick.unref();
 let simTick = 0;
-const simTimer = setInterval(() => { try { simRunBatch(12); } catch (e) {} if (++simTick % 6 === 0) { try { weakSweep(); } catch (e) {} } }, 30000);
+const simTimer = setInterval(() => { try { simRunBatch(bgN(12)); } catch (e) {} if (++simTick % 6 === 0) { try { weakSweep(); } catch (e) {} } }, 30000 * BG_SCALE);
 /* 后台陪聊小比特：纯剧本白名单话术，独立账号+nolearn隔离，无法被同化/改造，只陪聊释放压力 */
 const companionTimer = companion.startCompanion({ respond }, 45000);
 if (simTimer.unref) simTimer.unref();

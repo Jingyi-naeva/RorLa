@@ -64,7 +64,7 @@ function resolveUid(req) {
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const MAX_INFLIGHT = 100;
+const MAX_INFLIGHT = (() => { try { return require('./src/store').persist === 'turso' ? 20 : 100; } catch (e) { return 100; } })();
 let inFlight = 0;
 const MIME = {
   '.html': 'text/html; charset=utf-8',

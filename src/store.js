@@ -119,7 +119,7 @@ function makeSyncHttpDriver(baseUrl, token) {
   `;
   const worker = new Worker(workerSrc, { eval: true, workerData: SAB });
 
-  function syncFetch(url, opts, timeoutMs = 60000) {
+  function syncFetch(url, opts, timeoutMs = 20000) {
     const jobId = ++counter;
     Atomics.store(flag, 0, 0);
     lenView[0] = 0;
