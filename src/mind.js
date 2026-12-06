@@ -1627,8 +1627,26 @@ function getMeta(k, dflt) {
 function setMeta(k, v) {
   if (metaCache.size > 20000) metaCache.clear();
   metaCache.set(k, String(v));
-  store.run('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v));
+  if (BG_SCALE > 1) {
+    /* 云端模式：meta 写入延迟攒批，避免每次 setMeta 都同步阻塞事件循环（防502） */
+    metaDirty.set(k, String(v));
+    if (!metaFlushTimer) {
+      metaFlushTimer = setInterval(() => {
+        if (!metaDirty.size) return;
+        const items = [...metaDirty.entries()];
+        metaDirty.clear();
+        try {
+          store.batch(items.map(([kk, vv]) => ({ sql: 'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', params: [kk, vv] })));
+        } catch (e) {}
+      }, 2000);
+      if (metaFlushTimer.unref) metaFlushTimer.unref();
+    }
+  } else {
+    store.run('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v));
+  }
 }
+const metaDirty = new Map();
+let metaFlushTimer = null;
 function bumpMetaCounter(k, by) {
   const n = Number(getMeta(k, '0')) + by;
   setMeta(k, String(n));
