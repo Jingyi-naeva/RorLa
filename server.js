@@ -58,6 +58,10 @@ function resolveUid(req) {
   return 0;
 }
 
+/* 防502：任何未捕获的异步异常只记录不退出，进程保持存活（单请求已有 try/catch 隔离） */
+process.on('uncaughtException', (e) => { console.error('[server] uncaughtException:', e && e.stack || e); });
+process.on('unhandledRejection', (e) => { console.error('[server] unhandledRejection:', e && (e.stack || e.message) || e); });
+
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const MAX_INFLIGHT = 100;
@@ -353,6 +357,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   let urlPath, qs = {};
+  if (String(req.url || '').split('?')[0] === '/healthz' && req.method === 'GET') { json(res, 200, { ok: true, uptime: Math.round(process.uptime()) }); return; }
   try {
     const u = new URL(req.url || '/', 'http://x');
     urlPath = decodeURIComponent(u.pathname);
