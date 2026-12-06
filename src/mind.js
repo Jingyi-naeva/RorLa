@@ -78,6 +78,7 @@ const chatskilllib = require('./chatskill');
 const careerlib = require('./career');
 const appuilib = require('./appui');
 const geospacelib = require('./geospace');
+const selfqlib = require('./selfq');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'), require('./templates_langs_d'));
 const psy2lib = require('./psy2');
@@ -1935,6 +1936,7 @@ function chatskillSnapshot() { return courseSnap('chatskill', chatskilllib); }
 function careerSnapshot() { return courseSnap('career', careerlib); }
 function appuiSnapshot() { return courseSnap('appui', appuilib); }
 function geospaceSnapshot() { return courseSnap('geospace', geospacelib); }
+function selfqSnapshot() { return courseSnap('selfq', selfqlib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -2005,6 +2007,7 @@ const NEW_COURSES = [
   { key: 'career', lib: careerlib, zh: '什么是职业|职业是什么|职业分类|职业有哪些类别|医疗卫生职业|教育职业|工程与建筑职业|科技与互联网职业|法律与公共安全职业|商业与金融职业|艺术与媒体职业|农业与制造职业|服务业职业|交通与物流职业|体育与娱乐职业|公共与社会服务职业|职业道德|职业操守|怎么选职业|如何选职业|职业与学历|未来职业趋势', en: 'what is a career|what is a job|career categories|job categories|medical careers|health jobs|education careers|teaching jobs|engineering careers|architect|tech careers|IT jobs|law careers|police|business careers|finance jobs|arts careers|media jobs|agriculture careers|factory jobs|service careers|hospitality jobs|transport careers|logistics jobs|sport careers|entertainment jobs|public service|social work|work ethics|professional ethics|how to choose a career|career vs degree|future careers|emerging jobs', zhName: '职业全科（定义+全行业分类+职业道德+选职业）', enName: 'careers encyclopedia (definition + all industry categories + ethics + choosing)', snap: careerSnapshot },
   { key: 'appui', lib: appuilib, zh: '什么是App|App是什么|App操作|怎么操作App|怎么用App|按钮|怎么识别按钮|界面|UI|菜单|输入框|开关|弹窗|权限|危险按钮|找不到按钮|AI能操作App吗|兼容模式', en: 'what is an app|application|how to use an app|step by step|button|how to recognize a button|UI|interface|menu|navbar|input box|search bar|toggle|checkbox|popup|alert|permission|privacy|dangerous button|button not found|can ai control apps|compatibility mode|embedded|automation|best practices', zhName: 'App操作与界面按钮识别', enName: 'app & UI operation (buttons, menus, permissions, safety)', snap: appuiSnapshot },
   { key: 'geospace', lib: geospacelib, zh: '怎么看星空|北极星在哪|北极星什么方向|方向|东南西北|怎么辨别方向|指南针|方向感|经纬度|纬度|经度|赤道|时区|地球仪|星空|太阳系|行星|恒星|月亮|银河系|宇宙|望远镜|观星|天文学', en: 'directions|cardinal directions|compass|sense of direction|latitude|longitude|equator|prime meridian|time zone|globe|map|night sky|stars|solar system|planets|star|moon|lunar phases|galaxy|universe|light-year|telescope|stargazing|astronomy|astrophysics', zhName: '方向地理+经纬度+星空天文', enName: 'directions, lat/long, astronomy & cosmos', snap: geospaceSnapshot },
+  { key: 'selfq', lib: selfqlib, zh: '自问自答|自我提问|学者的态度|未知|随机应变|随机思考|从未知到已知|为什么不知道是好答案|随意思考|自主意识', en: 'self-questioning|scholarly attitude|curiosity|unknown things|adaptability|random thinking|honesty|autonomy', zhName: '自问学者（自我提问+学者态度+随机应变）', enName: 'self-questioning scholar (curiosity + adaptability)', snap: selfqSnapshot },
 ];
 
 function sessionContext(key) {
@@ -2774,6 +2777,20 @@ const SELF_GAME_NAMES = {
 function selfPlayOnce() {
   if (!sparBotOk()) return null;
   /* 第72阶段：私人幻想（反逻辑 50%）——只写进 imagine_log，绝不入记忆库、绝不对外说 */
+  /* 自问学者：后台随机给自己出题（从未知到已知，想到什么都行），只记日志不入库不说出口 */
+  if (Math.random() < 0.35) {
+    try {
+      const wonders = ['今天什么我还不懂但想懂', '如果明天所有书都消失了会怎样', '一颗糖从嘴里到胃里经历了什么', '为什么云不会掉下来', '如果颜色有味道会是什么样', '我昨天想到但没想明白的事', '未知的东西明天再找答案也可以吧', '如果动物会说话，猫第一句会说什么', '光跑得这么快，它累不累', '今天哪件事让我成长了一点'];
+      const q = wonders[Math.floor(Math.random() * wonders.length)];
+      let log = [];
+      try { log = JSON.parse(getMeta('selfq_log', '') || '[]'); } catch (e) { log = []; }
+      log.push({ t: Date.now(), q });
+      while (log.length > 30) log.shift();
+      setMeta('selfq_log', JSON.stringify(log));
+      bumpMetaCounter('selfq_total', 1);
+      return { g: 'selfq', r: 'ok' };
+    } catch (e) {}
+  }
   if (Math.random() < 0.5) {
     try {
       const libs = [mathlib, psylib, soclib, rellib, scenelib, physlib, biolib, chemlib, artlib, techlib, psy2lib, ethlib, lawlib, zoolib, senselib, econlib, lifephillib];
@@ -4343,7 +4360,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), react: reactSnapshot(), humor: humorSnapshot(), chatskill: chatskillSnapshot(), career: careerSnapshot(), appui: appuiSnapshot(), geospace: geospaceSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), react: reactSnapshot(), humor: humorSnapshot(), chatskill: chatskillSnapshot(), career: careerSnapshot(), appui: appuiSnapshot(), geospace: geospaceSnapshot(), selfq: selfqSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4596,6 +4613,7 @@ const bootQueue = [() => { simRunBatch(10); },
   () => { courseBatch("career", careerlib, 8); courseStart("career", careerlib); },
   () => { courseBatch("appui", appuilib, 8); courseStart("appui", appuilib); },
   () => { courseBatch("geospace", geospacelib, 8); courseStart("geospace", geospacelib); },
+  () => { courseBatch("selfq", selfqlib, 8); courseStart("selfq", selfqlib); },
   () => { weakSweep(); }];
 let studyKick = setTimeout(() => {
   studyKick = setInterval(() => {
