@@ -1,4 +1,8 @@
 'use strict';
+/* 防502：任何未捕获的异步异常只记录不退出，进程保持存活（单请求已有 try/catch 隔离） */
+process.on('uncaughtException', (e) => { console.error('[server] uncaughtException:', e && e.stack || e); });
+process.on('unhandledRejection', (e) => { console.error('[server] unhandledRejection:', e && (e.stack || e.message) || e); });
+
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -57,10 +61,6 @@ function resolveUid(req) {
   if (/^[0-9a-f]{16,64}$/.test(gk)) return guestUid(gk);
   return 0;
 }
-
-/* 防502：任何未捕获的异步异常只记录不退出，进程保持存活（单请求已有 try/catch 隔离） */
-process.on('uncaughtException', (e) => { console.error('[server] uncaughtException:', e && e.stack || e); });
-process.on('unhandledRejection', (e) => { console.error('[server] unhandledRejection:', e && (e.stack || e.message) || e); });
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
