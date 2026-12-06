@@ -268,10 +268,31 @@ if (TURSO_URL && TURSO_TOKEN) {
   console.log('[store] 使用本地 SQLite（托管平台重启会丢数据；配置 TURSO_DATABASE_URL + TURSO_AUTH_TOKEN 获得持久化）');
 }
 
+/* 熔断器：Turso连续网络失败自动切回本地SQLite，保证服务始终能响应（防502） */
+let tursoNetFails = 0;
+const NET_ERR_RE = /超时|fetch failed|ECONN|ETIMEDOUT|socket|EPIPE|ECONNRESET|network|Turso HTTP [45]/i;
+function guarded(method, sql, params) {
+  try {
+    const r = driver[method](sql, ...params);
+    tursoNetFails = 0;
+    return r;
+  } catch (e) {
+    if (PERSIST === 'turso' && NET_ERR_RE.test(String(e && e.message || e))) {
+      tursoNetFails++;
+      console.error('[store] Turso 网络失败第' + tursoNetFails + '次:', String(e && e.message || e).slice(0, 80));
+      if (tursoNetFails >= 3) {
+        console.error('[store] Turso 连续失败，熔断切换到本地 SQLite');
+        driver = makeLocalDriver();
+        PERSIST = 'local';
+      }
+    }
+    throw e;
+  }
+}
 module.exports = {
   get persist() { return PERSIST; },
-  get: (sql, ...p) => driver.get(sql, ...p),
-  all: (sql, ...p) => driver.all(sql, ...p),
-  run: (sql, ...p) => driver.run(sql, ...p),
-  batch: (statements) => driver.batch(statements),
+  get: (sql, ...p) => guarded('get', sql, p),
+  all: (sql, ...p) => guarded('all', sql, p),
+  run: (sql, ...p) => guarded('run', sql, p),
+  batch: (statements) => { try { const r = driver.batch(statements); tursoNetFails = 0; return r; } catch (e) { if (PERSIST === 'turso' && NET_ERR_RE.test(String(e && e.message || e))) { tursoNetFails++; console.error('[store] Turso 网络失败第' + tursoNetFails + '次:', String(e && e.message || e).slice(0, 80)); if (tursoNetFails >= 3) { console.error('[store] Turso 连续失败，熔断切换到本地 SQLite'); driver = makeLocalDriver(); PERSIST = 'local'; } } throw e; } },
 };
