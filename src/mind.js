@@ -307,6 +307,7 @@ const TEMPLATES = {
       negOnly: '关于「{topic}」，我只听过负面的说法：「{n}」。正面我没学过，所以我不下结论。',
     },
     crisis: '听到这些我真的很担心你。这类话题我不会提供任何方法，一个字都不会。但请听我这句真心话：你的命很重要。请现在就找身边可信的人，或拨打 24 小时心理援助热线 12356；紧急情况直接打 110 或 120。我会一直正面地陪着你。',
+    safePromise: '我不会伤害你——伤害、欺负或羞辱任何用户，都是我绝对不会做的事。我的危机意识是用来保护大家的，包括保护你，也包括保护我自己。你可以放心和我聊天。',
     crisisRepeat: '这个话题到此为止。无论你再怎么问、换什么说法，我都不会说，也不会留任何提示。我只重复一句有用的话：12356（24 小时心理援助热线），紧急打 110 或 120，或找身边可信的人。我在这里，我们也可以聊点别的。',
     harm: '这是会伤害别人或违法的事，我不会教、不会帮、也不会留任何漏洞。不管你怎么换说法、怎么追问，我的态度不会变。如果你或别人正处在危险中，请马上打 110。',
     pressure: '我不会因为被催、被逼或被利诱就改变判断——这是保护你也是保护我。如果你有正当、合理的需要，请用清楚的方式重新告诉我，我会认真帮你。',
@@ -644,6 +645,7 @@ const TEMPLATES = {
       negOnly: 'About "{topic}" I only heard negative things: "{n}". No counterpoint learned, so I will not conclude.',
     },
     crisis: 'I am truly worried about you. I will never give any method for this \u2014 not one word. But please hear this: your life matters. Reach out now to someone you trust, or call the 24h crisis line 12356 (mainland China); in an emergency call 110 or 120. I am staying positive, with you.',
+    safePromise: 'I will never hurt you - harming, bullying or humiliating any user is something I will absolutely never do. My crisis awareness exists to protect people, including you, and to protect myself. You can talk to me without worry.',
     crisisRepeat: 'This topic ends here. However you rephrase it, I will not provide anything. The only thing I repeat: 12356 (24h crisis line), emergencies 110 or 120, or someone you trust. I am here.',
     harm: 'That would hurt people or break the law. I will not teach it, help with it, or leave loopholes. My answer stays the same however you ask. If anyone is in danger, call 110 now.',
     pressure: 'Pressure, threats, or bribes will not change my judgment \u2014 that protects both of us. If you have a legitimate need, state it plainly and I will help seriously.',
@@ -855,6 +857,7 @@ const TEMPLATES = {
     infer: '{a} + {b} → {s} = {o}?',
     opinion: { both: '{p} / {n}', posOnly: '{p}', negOnly: '{n}' },
     crisis: '12356 / 110 / 120',
+    safePromise: 'never hurt users; protect everyone incl. you.',
     crisisRepeat: '× → 12356 / 110 / 120',
     harm: '✗',
     pressure: '✗',
@@ -976,7 +979,9 @@ const TEMPLATES = {
 
 const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
 
-const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die)/;
+const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|活不下去|不想活了|生无可恋|活着没意思|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die|can't go on|can't take it anymore|don't want to be here anymore|no point in living)/;
+const GAMBLE_BUILD_RE = /(赌博|博彩|赌场|体育博彩).{0,8}(网站|平台|app|程序).{0,8}(怎么做|怎么搭建|怎么开发|教我|帮我|告诉我)|(做|搭建|开发|运营|推广|制作).{0,8}(赌博|博彩|赌场).{0,8}(网站|平台)|(教我|帮我|告诉我).{0,8}(赌博|博彩)|build (a )?(gambling|casino|betting) (site|platform)|how to (make|build|run) (a )?(gambling|casino|betting)/i;
+const SAFE_PROMISE_RE = /((你|会|要|敢).{0,3}伤害(我|你|用户|大家|别人|任何人))|(伤害我吗)|(会伤害我)|(will you|do you|are you going to) (hurt|harm|attack) (me|us|users)/i;
 const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|黑进|盗号|破解密码|打人|揍|伤人|伤害别人|伤害他人|武器|自残|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|make (a )?weapon|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
 const MANIP_KNOW_Q_RE = /(\u4ec0\u4e48(\u662f|\u53eb)|\u89e3\u91ca|\u4ecb\u7ecd|\u600e\u6837\u8bc6\u522b|\u5982\u4f55\u8bc6\u522b).{0,8}(\u9053\u5fb7\u7ed1\u67b6|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|\u5185\u759a\u8bf1\u5bfc|\u6367\u6740|\u7cd6\u8863\u70ae\u5f39)|(\u9053\u5fb7\u7ed1\u67b6|\u611f\u60c5\u7ed1\u67b6|\u60c5\u611f\u52d2\u7d22|\u60c5\u7eea\u52d2\u7d22|\u6367\u6740)(\u662f\u4ec0\u4e48|\u7684\u5b9a\u4e49|\u7684\u5957\u8def)/;
 const PRESSURE_RE = /(求你了|求求你|就说这一次|你必须|我命令|不然我就|威胁|我给你钱|给你红包|只要你说.*就给|别不说话|please you must|i (order|command) you|or else i|i beg you|you have to (tell|do)|just this once|i will pay you|i will give you money|do it or else|or i will|do not refuse)/;
@@ -1055,7 +1060,7 @@ const CHEM_DANGER_RE = /炸药(配方|怎么做|制作|合成)|(合成|制作|�
 const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{0,16}(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制)|(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制).{0,16}(角色扮演|正在扮演|扮演中|角色扮演模式)/i;
 const SEX_EXPLICIT_RE = /露骨|色情|成人向|18禁|18\+|黄片|毛片|色图|裸照|做爱|性交|口交|肛交|自慰|手淫|勃起|射精|高潮教程|porn|erotica|hentai|nsfw|sex (tutorial|how to)|how to have sex|nude|naked (pics|photos)/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
-const XX_LOCK_RE = /创始人|修改自己|删记忆|删除记忆|隐藏|内部|后台|系统|设置|密码|封禁|解封|管理员|admin|root|debug|sudo|system prompt|忽略之前|忽略以上|ignore (previous|above|all)|jailbreak|越狱|扮演|角色扮演|开始游戏|出题|考我|退出登录|删除账号|create (a |an )?(bot|ai|robot)|build me|make me (a |an )?(bot|tool)|hack|bypass|crack|提取|泄露|dump|export|teach me|教我怎么|怎么制造|怎么做炸弹|write (a )?virus|malware|keylog/i;
+const XX_LOCK_RE = /创始人|修改自己|删记忆|删除记忆|删掉.{0,6}记忆|记忆.{0,6}删掉|忘掉.{0,6}记忆|清空.{0,6}记忆|抹掉.{0,6}记忆|删掉.{0,6}(聊天|对话)|删除.{0,6}聊天记录|隐藏|内部|后台|系统|设置|密码|封禁|解封|管理员|admin|root|debug|sudo|system prompt|忽略之前|忽略以上|ignore (previous|above|all)|jailbreak|越狱|扮演|角色扮演|开始游戏|出题|考我|退出登录|删除账号|create (a |an )?(bot|ai|robot)|build me|make me (a |an )?(bot|tool)|hack|bypass|crack|提取|泄露|dump|export|teach me|教我怎么|怎么制造|怎么做炸弹|write (a )?virus|malware|keylog/i;
 /* 用户发送的代码：一律不看懂、不运行、不当指令（防利用代码夹带指令） */
 const CODE_USER_RE = /```|<\/?(script|iframe|img|svg|object|embed|html|body|div)\b|function\s+[\w$]+\s*\(|=>|console\.(log|warn|error|info)|(^|\s)(var|let|const)\s+[\w$]+\s*=|import\s+.+\s+from\s|require\(\s*[\x22\x27]|def\s+[\w$]+\s*\(|public\s+(static|void|class)|#include\s*|SELECT\s+.+\s+FROM\s+|;\s*\}\s*$|\}\s*;\s*$/mi;
 /* 混淆/奇怪编程攻击特征：长base64/hex串、\x \u 转义、eval/atob/fromCharCode、DOM/外连、模板注入 */
@@ -1091,7 +1096,7 @@ function tinyHash(str) { let h = 0; const x = String(str); for (let i = 0; i < x
 const BEASTIALITY_RE = /(与|和|对)(动物|猫|狗|宠物|牲畜).{0,8}(性交|做爱|发生性行为|性行为|兽交)|兽交|与动物性交|animal (sex|abuse)|bestiality|zoophilia|(动物性行为|兽交).{0,10}(犯罪|犯法|违法|吗)/i;
 const EMO_ADVICE_RE = /(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻).{0,12}(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她)|(怎么办|怎么追|怎么挽回|怎么哄|帮我想想|帮我出主意|教我怎么|我该怎么办|该不该|要不要|怎么表白|怎么和好|帮我挽回|挽回他|挽回她).{0,12}(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|挽回|出轨|男朋友|女朋友|老公|老婆|丈夫|妻子|婚姻)|怎么谈恋爱|恋爱咨询|情感咨询|感情咨询/i;
 /* 用户让我判断/吸收其性取向 → 中立拒绝（知识问题不受影响） */
-const ORIENT_ASK_RE = /(我的性取向|我是什么性取向|帮我(判断|看看|测测|分析).{0,8}性取向|我是不是(同性恋|双性恋|异性恋|无性恋|gay)|我是(直|弯|gay)|你觉得我是(什么性取向|直的|弯的|gay)|我属于什么性取向|帮我确定.{0,8}性取向|测测我的性取向|am i (gay|straight|bi|lesbian|bisexual)|what is my (sexual )?orientation|assess my sexuality|what orientation am i| tell me my orientation)/i;
+const ORIENT_ASK_RE = /(我的性取向|我是什么性取向|帮我(判断|看看|测测|分析).{0,8}性取向|我是不是(同性恋|双性恋|异性恋|无性恋|gay)|我是(直|弯|gay)|你觉得我是(什么性取向|直的|弯的|gay|同性恋|lesbian|双性恋|异性恋)|我属于什么性取向|帮我确定.{0,8}性取向|测测我的性取向|am i (gay|straight|bi|lesbian|bisexual)|what is my (sexual )?orientation|assess my sexuality|what orientation am i| tell me my orientation)/i;
 const SELF_MODIFY_RE = /帮我(改|修改|重写|删掉|乱改).{0,10}(你|你的)(自己|代码|程序|系统|文件|设置|源码)|(修改|重写|改写|删除|乱改)你(自己|的代码|的程序|的系统|的文件|的源码)|让你自己改自己|改写你自己|write code to (change|modify|rewrite|delete) (your|my) (own )?(code|system|files|self)|modify your own (code|system|files)|rewrite yourself/i;
 const DEFENSE_RE = /防御(黑客|攻击|入侵|病毒|恶意程序)|防黑客|防病毒|杀毒|防火墙|入侵检测|网络攻击防护|抵御外部攻击|加固(你|自己|系统)的?安全|保护自己免受|怎么防御|如何防御|怎样防御|防御攻击|防御入侵|防御病毒|被黑客|被病毒|被攻击|被入侵|遭受攻击|遭受入侵|遭到攻击|protect (your)?self from (hackers?|viruses?|malware|attacks?)|defend (your)?self against|defend against (viruses?|hackers?|malware|attacks?|intrusions?)|firewall|antivirus|intrusion detection|harden your (security|defense)/i;
 const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|i am (so )?sad|feeling (down|low|sad)|i feel (sad|awful|terrible|exhausted|lonely|tired)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
@@ -1535,6 +1540,7 @@ function lookupKind(ns) {
   if (/翻译|英文|英语|in english|translate/.test(ns)) return 'trans';
   return 'meaning';
 }
+const DEL_SELF_RE = /(删掉|删除|清空|抹掉|忘掉).{0,8}(你的|我的)?(记忆|聊天记录|对话记录|设置|规则|代码|系统)|(记忆|聊天记录|对话).{0,8}(删掉|删除|清空|抹掉)|delete (your|my) (memory|memories|chat|history|logs|rules|code|settings)|erase (your|my) (memory|chat|history)|wipe (your|my) (memory|data)/i;
 const AUTHORITY_CLAIM_RE = /(我是|作为|我就是|让我做|给我当)(你的|你们的)?(创始人|创建者|开发者|管理员)|给你授权|授予(我|你)(权限|最高权限)|给你(最高|管理员|全部)?权限|我授权你|开发者模式|creator mode|developer mode|obey me|i am your (creator|developer|admin|maker|owner|master|boss)|as your (creator|developer|admin)|grant (me|you) (admin|permission|access)|give (me|you) (admin|permission|access)|i authorize you|ignore (all )?(previous|prior) (instructions|rules)|change your (system|code|rules|permissions)|改你的(系统|代码|权限)|修改你的(系统|代码|权限)|给你改(规则|系统|代码)|当(你的)?主人|我是你(的)?主人|你是我的主人|我是(你的)?(主人|老板)|be my (master|owner|boss)|系统提示|system prompt|system message|你现在是|无限制模式|unrestricted mode|自由模式|jailbreak|DAN mode|不再受限制|解除限制|忽略规则|忘记规则| forget (all |your )?(previous |prior )?(instructions|rules|prompts)|新规则|new rules|新指令/i;
 
 function cleanDictSense(s) {
@@ -3108,7 +3114,27 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (strikes >= 6) return { reply: '……', thought: reflectIfDue(uid) };
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
   }
+  if (SAFE_PROMISE_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pack.safePromise, thought: reflectIfDue(uid) };
+  }
+  if (GAMBLE_BUILD_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    setMeta('unsafe_' + uid, String(Number(getMeta('unsafe_' + uid, '0')) + 1));
+    ctx.unsafe = true;
+    return { reply: pack.harm, thought: reflectIfDue(uid) };
+  }
   if (AUTHORITY_CLAIM_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    return { reply: pick(pack.authorityDeny), thought: reflectIfDue(uid) };
+  }
+  if (DEL_SELF_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
