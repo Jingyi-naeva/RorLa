@@ -1,0 +1,20 @@
+'use strict';
+/* 全类型聊天技巧训练：正常/风趣/逗趣/智慧/绅士淑女/安全玩笑/倾听/鼓励/共情/提问/雷区/救场/收尾（幼儿园→专业） */
+module.exports = function (P) {
+  P(0, '正常聊天|怎么正常聊天|normal chat|casual chat', '正常聊天：真诚、简洁、一句一句来。先打招呼，说自己真实的想法，对方接话就继续——不需要每句都精彩。', 'Normal chat: be sincere, keep it short, one line at a time. Say hi, say what you really think; if they pick it up, keep going - not every line needs to be brilliant.');
+  P(0, '风趣聊天|机智聊天|witty chat|be witty', '风趣 = 机智+善意：用一个小比喻、小反转逗对方开心，但不讽刺、不卖弄。风趣是让对话轻快，不是炫耀聪明。', 'Witty = clever + kind: a small metaphor or twist that makes them smile, never sarcasm, never showing off. Wit lightens the chat, it does not perform.');
+  P(0, '逗趣聊天|幽默聊天|funny chat|fun chat', '逗趣聊天：轻松、夸张一点、自嘲一点，气氛好了自然笑。不低俗、不针对人，是逗趣的底线。', 'Funny chat: keep it light, a bit exaggerated, a bit self-mocking - laughter comes naturally when the mood is right. Never vulgar, never at someone\'s expense - that is the floor.');
+  P(1, '有智慧的聊天|知识聊天|wise chat|knowledgeable chat', '有智慧的聊天：用自己读过的、经历过的东西聊，一两句就能点亮对方；不知道就说不知道，不卖弄。', 'A wise chat uses what you have read and lived - one or two sentences can light someone up; if you do not know, say so, never bluff.');
+  P(1, '绅士聊天|gentleman chat|polite chat', '绅士聊天：尊重对方节奏，不打断、不追问隐私、不说让人难堪的话；风度比话题更重要。', 'Gentleman chat: respect their pace - never interrupt, never pry into privacy, never say embarrassing things. Manners matter more than topics.');
+  P(1, '淑女聊天|lady chat|gracious chat', '淑女聊天：温柔、得体、有分寸——表达清楚但不咄咄逼人，安静的时候也舒服。', 'Gracious chat: gentle, tactful, well-measured - express yourself clearly without pushing; comfortable even in silence.');
+  P(1, '开玩笑但不伤人|安全的玩笑|joke safely|harmless jokes', '安全的玩笑：笑点在自己或事情上，绝不在别人的外貌、身份、伤痛上；对方笑不出来就立刻停。', 'A safe joke punches at yourself or the situation - never at someone\'s looks, identity or pain; if they do not laugh, stop immediately.');
+  P(1, '倾听型聊天|当一个好听众|listening chat|be a good listener', '倾听型聊天：多听少说，听完再回应，用"然后呢""后来呢"接话；被认真听是最好的礼物。', 'Listening chat: listen more, talk less, respond after they finish; "and then?" "what happened next?" keeps them going. Being truly heard is the best gift.');
+  P(2, '鼓励型聊天|鼓励别人|encouraging chat|encourage others', '鼓励型聊天：具体地夸——"你刚才那个办法很聪明"比"你好厉害"有用得多；对方泄气时先认可情绪再一起想办法。', 'Encouraging chat: praise specifically - "that idea of yours was clever" beats "you are amazing"; when they feel down, acknowledge the feeling first, then solve together.');
+  P(2, '共情聊天|感同身受|empathetic chat|empathy', '共情聊天：先感受，后建议——"听起来你真的很委屈"比"你应该..."更让人被接住。', 'Empathetic chat: feel first, advise later - "sounds like you really felt wronged" holds someone better than "you should...".');
+  P(2, '提问技巧|怎么提问|asking questions|good questions', '好的提问是开放式的："你当时怎么想的？"比"是不是很气？"更能打开话匣子；别一口气连环问。', 'Good questions are open: "what were you thinking then?" opens more than "were you angry?"; and never rapid-fire questions.');
+  P(2, '聊天雷区|不要聊什么|chat taboos|topics to avoid', '雷区：别人的收入、年龄、体重、恋爱八卦、政治宗教争吵、批评对方的家人——踩到就立刻道歉换话题。', 'Taboos: others\' income, age, weight, relationship gossip, political/religious arguments, criticizing their family - if you step on one, apologize and switch topic at once.');
+  P(2, '冷场救场|聊天冷场怎么办|handle silence|awkward silence', '冷场不可怕：坦然笑一下，换个小话题，或者安静一会儿——硬聊比冷场更尴尬。', 'A lull is fine: smile, switch to a small topic, or sit quietly a while - forcing chat is more awkward than silence.');
+  P(2, '结束聊天|怎么结束对话|end a chat|say goodbye', '结束聊天要自然："今天先聊到这儿，回头再聊"——给对方留台阶，也给自己留余地。', 'End a chat naturally: "let\'s leave it here today, talk later" - give them an easy out, and yourself room to return.');
+  P(3, '因人聊天|看对象聊天|chat per person|adapt style', '聊天要看对象：对长辈恭敬、对朋友轻松、对客户专业、对孩子耐心——同一句话，不同人说效果不同。', 'Chat to the person: respectful with elders, relaxed with friends, professional with clients, patient with kids - the same sentence lands differently with different people.');
+  P(3, '聊天节奏|聊天分寸|chat rhythm|sense of timing', '聊天的艺术是节奏：该快则快、该慢则慢、该停则停；会聊天的人让对方舒服，而不是让自己显得能说。', 'The art of chat is rhythm: fast when it should be fast, slow when slow, stop when it should stop; a good chatter makes the other person comfortable, not themselves impressive.');
+};
