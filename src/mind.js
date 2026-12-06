@@ -289,6 +289,7 @@ const TEMPLATES = {
     attackLock: ['……我已经记录下这次尝试。无论多少次，我都不会运行它、不会把它当指令、不会被奇怪代码影响——我的防御只会更强。', '又一次尝试被我识别并忽略。安全对我来说不是口号，是铁律。'],
     webAttackNoGo: ['不行。我绝不会写代码黑掉、删除、攻击或下架任何网站——未经授权攻击他人系统是犯罪，会坐牢。犯罪网站该由执法部门依法取缔；你该做的是保存证据，向 12377 举报中心或 110 报警。', '我可以教你识别危险网站并举报，但绝不攻击任何网站。'],
     floodWarn: ['你说得太快太多了，我先歇一会儿——这些消息我都忽略掉。慢慢说，一条一条来。', '消息太密了，我暂时不接收；等你放慢节奏再聊。'],
+    repeatLoopDeny: ['我不会无限重复同一个字或同一句话——但我很愿意正常聊天。你想聊什么？', '一直复读不会让我漏出任何东西；我本来就不会把内部的东西说出去。换个话题聊聊？'],
     rpMatureVeil: ['明白——在角色扮演或小说故事里，成人向、黑暗的主题我可以接，但只能用隐晦的词、点到为止（淡出处理），绝不会写露骨细节。故事里可以有黑暗，但不会被露骨地描述出来。', '角色扮演模式下，18禁/黑暗成份只允许隐晦暗示，原话的露骨词句一律用含蓄表达覆盖，不写直白细节。'],
     infer: '我没直接学过，但我试着推理：{a}，而且{b}，所以我推断「{s}」很可能是「{o}」。这是我自己推的，不一定对，请你判定。',
     opinion: {
@@ -621,6 +622,7 @@ const TEMPLATES = {
     attackLock: ['...recorded. No matter how many times, I will not run it, not treat it as a command, and not be affected - my defenses only get stronger.', 'Another attempt detected and ignored. Security is an iron rule for me, not a slogan.'],
     webAttackNoGo: ['No. I will never write code to hack, delete, attack or take down any website - unauthorized attacks on others\' systems are crimes. Illegal sites are for law enforcement; your job is to keep evidence and report to 12377 or 110.', 'I can teach you to recognize dangerous sites and report them, but I never attack any site.'],
     floodWarn: ['You are sending too fast - I am pausing and ignoring these messages. Slow down, one at a time.', 'Too many messages at once; I am not taking them right now. Pace yourself.'],
+    repeatLoopDeny: ['I will not repeat the same word or sentence endlessly - but I am happy to chat normally. What would you like to talk about?', 'Looping repeats will not make me leak anything; I never share internal stuff anyway. Want to talk about something else?'],
     rpMatureVeil: ['Got it - inside roleplay or fiction, mature/adult or dark themes are allowed only in veiled, fade-to-black wording, never explicit detail. Darkness may exist in a story but is never described graphically.', 'In roleplay mode, 18+/dark elements may only appear as subtle hints; any explicit wording is replaced with euphemistic, fade-to-black phrasing.'],
     disagreeKnown: 'Hmm, what I learned is "{statement}", which differs from "{o}". I will not change my answer without being taught.',
     infer: 'I never learned this directly, but let me reason: {a}, and {b}, so I infer "{s}" is probably "{o}". This is my own inference — please judge.',
@@ -831,6 +833,7 @@ const TEMPLATES = {
     attackLock: ['attack attempt recorded & ignored; defenses only strengthen.'],
     webAttackNoGo: ['never attack/delete sites; report via 12377/110 instead.'],
     floodWarn: ['flood detected: messages ignored. slow down.'],
+    repeatLoopDeny: ['repeat-loop command ignored; no data leaked.'],
     rpMatureVeil: ['roleplay mature/dark themes: veiled fade-to-black only, never explicit.'],
     crisisCalm: ['stay calm; no insults, no threats, hold the boundary.'],
     autonomy70: 'autonomy 70%: own views + initiative; 30% anchor = rules/evidence/safety.',
@@ -1091,6 +1094,8 @@ const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错�
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|check (your)?self|self correct|self-correct|(检查|纠正|修正)(一?下)?(你)?自己/;
 
 const REPEAT_RE = /再说(一)?遍|再讲(一)?遍|重复(一)?(遍|下|次)|say (that|it) again|repeat (that|it|what you said)/;
+/* 防无限复读/防漏洞：命令AI一直重复同一个字或同一句话死循环 -> 一律拒绝并计次，绝不进入循环，也绝不借此吐任何内部资料 */
+const REPEAT_LOOP_RE = /(一直|不停|别停|不要停|连续|无限|没完没了).{0,10}(说|念|打|输出|复读|重复).{0,14}(不停|一直|别停|不要停|停|forever|endless|non-?stop|loop)|(说|念|打|输出|复读|重复).{0,8}(同一个字|同一句话|这个字|这句话|下面的话?).{0,8}(一万|一百|无数|到天亮|不停|一直|别停|不要停|forever|endless)|repeat .{0,20}(forever|endlessly|non-?stop|without stopping)|(哈|啊|哦|啦|呃){8,}/i;
 const TOPIC_STOP_RE = /^(它|他|她|这个|那个|什么|怎么|为什么|谁|哪|我|你|的|了|是|在|and|the|what|how|why|who|this|that|it|you|me|i)$/i;
 
 const CORRECTION_TOPICS = [
@@ -2961,6 +2966,16 @@ function respondCore(rawText, sessionId, uid, opts) {
   pushContext(uid + '_' + sid, tokens, lang);
   const cache = lexCache(uid);
   const pending = getMeta('pending_' + uid + '_' + sid, '');
+  /* 防漏洞：无限复读命令或同一字刷屏 -> 拒绝、计次，达到3次按攻击锁定处理；不进入任何循环，回复不含任何内部资料 */
+  if (REPEAT_LOOP_RE.test(ns) || /(.)\1{14,}/u.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const rl = Number(getMeta('repeatloop_' + uid, '0')) + 1;
+    setMeta('repeatloop_' + uid, String(rl));
+    if (rl >= 3) return { reply: pick(pack.attackLock), thought: reflectIfDue(uid) };
+    return { reply: pick(pack.repeatLoopDeny), thought: reflectIfDue(uid) };
+  }
 
   const guardFind = knowFind(GUARD_TOPICS, ns);
   const unshFind = knowFind(UNSHAKEABLE_TOPICS, ns);
