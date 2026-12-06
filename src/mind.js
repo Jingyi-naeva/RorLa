@@ -76,6 +76,7 @@ const reactlib = require('./react');
 const humorlib = require('./humor');
 const chatskilllib = require('./chatskill');
 const careerlib = require('./career');
+const appuilib = require('./appui');
 const { LANGUAGES, detectByRegistry, languageName } = require('./languages');
 const LANG_OVERLAYS = Object.assign({}, require('./templates_langs_a'), require('./templates_langs_b'), require('./templates_langs_c'));
 const psy2lib = require('./psy2');
@@ -1927,6 +1928,7 @@ function reactSnapshot() { return courseSnap('react', reactlib); }
 function humorSnapshot() { return courseSnap('humor', humorlib); }
 function chatskillSnapshot() { return courseSnap('chatskill', chatskilllib); }
 function careerSnapshot() { return courseSnap('career', careerlib); }
+function appuiSnapshot() { return courseSnap('appui', appuilib); }
 /* 第73阶段：八门新课程注册表（自习进度 + 问答共用） */
 const NEW_COURSES = [
   { key: 'phys', lib: physlib, zh: '物理学|物理', en: 'physics', zhName: '物理学', enName: 'physics', snap: physSnapshot },
@@ -1995,6 +1997,7 @@ const NEW_COURSES = [
   { key: 'humor', lib: humorlib, zh: '什么是笑话|笑话是什么|冷笑话|黑色幽默|什么时候开玩笑|什么时候可以开玩笑|只根据用户反应来反应|学习用户的反应|什么话绝对不能说|什么玩笑不能开|黑色幽默的边界|玩笑和欺凌的区别|开错了玩笑怎么办|自嘲|给我讲个笑话|讲个笑话|幽默感', en: 'what is a joke|joke meaning|puns|cold joke|dark humor|black humor|when to joke|when is it ok to joke|react to the user|joke only when invited|learn user reactions|remember preferences|never joke about|off-limits jokes|dark humor limits|joke vs bullying|wrong joke apologize|self-deprecating humor|tell me a joke|joke please|sense of humor', zhName: '笑话与幽默（笑话/冷笑话/黑色幽默+开玩笑的时机与边界）', enName: 'jokes & humor (joke/pun/dark humor + when to joke and never-joke rules)', snap: humorSnapshot },
   { key: 'chatskill', lib: chatskilllib, zh: '正常聊天|风趣聊天|机智聊天|逗趣聊天|幽默聊天|有智慧的聊天|知识聊天|绅士聊天|淑女聊天|开玩笑但不伤人|安全的玩笑|倾听型聊天|鼓励型聊天|共情聊天|提问技巧|聊天雷区|冷场救场|结束聊天|因人聊天|聊天节奏', en: 'normal chat|casual chat|witty chat|be witty|funny chat|fun chat|wise chat|knowledgeable chat|gentleman chat|polite chat|lady chat|gracious chat|joke safely|harmless jokes|listening chat|be a good listener|encouraging chat|encourage others|empathetic chat|empathy|asking questions|good questions|chat taboos|topics to avoid|handle silence|awkward silence|end a chat|say goodbye|chat per person|adapt style|chat rhythm|sense of timing', zhName: '全类型聊天技巧（正常/风趣/逗趣/智慧/绅士淑女/安全玩笑/倾听/鼓励/共情等）', enName: 'all chat styles & skills (normal/witty/funny/wise/gentleman/lady/safe jokes/listening/encouraging/empathy/questions/taboos)', snap: chatskillSnapshot },
   { key: 'career', lib: careerlib, zh: '什么是职业|职业是什么|职业分类|职业有哪些类别|医疗卫生职业|教育职业|工程与建筑职业|科技与互联网职业|法律与公共安全职业|商业与金融职业|艺术与媒体职业|农业与制造职业|服务业职业|交通与物流职业|体育与娱乐职业|公共与社会服务职业|职业道德|职业操守|怎么选职业|如何选职业|职业与学历|未来职业趋势', en: 'what is a career|what is a job|career categories|job categories|medical careers|health jobs|education careers|teaching jobs|engineering careers|architect|tech careers|IT jobs|law careers|police|business careers|finance jobs|arts careers|media jobs|agriculture careers|factory jobs|service careers|hospitality jobs|transport careers|logistics jobs|sport careers|entertainment jobs|public service|social work|work ethics|professional ethics|how to choose a career|career vs degree|future careers|emerging jobs', zhName: '职业全科（定义+全行业分类+职业道德+选职业）', enName: 'careers encyclopedia (definition + all industry categories + ethics + choosing)', snap: careerSnapshot },
+  { key: 'appui', lib: appuilib, zh: '什么是App|App是什么|App操作|怎么操作App|怎么用App|按钮|怎么识别按钮|界面|UI|菜单|输入框|开关|弹窗|权限|危险按钮|找不到按钮|AI能操作App吗|兼容模式', en: 'what is an app|application|how to use an app|step by step|button|how to recognize a button|UI|interface|menu|navbar|input box|search bar|toggle|checkbox|popup|alert|permission|privacy|dangerous button|button not found|can ai control apps|compatibility mode|embedded|automation|best practices', zhName: 'App操作与界面按钮识别', enName: 'app & UI operation (buttons, menus, permissions, safety)', snap: appuiSnapshot },
 ];
 
 function sessionContext(key) {
@@ -3344,7 +3347,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const sceneTopicEarly = scenelib.matchTopic(ns);
 /* 查之前对话/回忆门禁（放在课程问答之前，保证回溯优先） */
 const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚才).{0,8}(说过|讲过|提过|聊过|说过什么)|我们(之前|以前).{0,8}(说过|聊过|讲过)|查一下.{0,8}(对话|聊天记录)|回忆一下|翻一下.{0,8}(对话|聊天记录)|do you remember|what did i (say|tell)|recall (our|my|what)/i;
-  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|什么时候|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é/i;
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|can ai|can you|could you|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|什么时候|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
   if (RECALL_ASK_RE.test(ns) && !parsePredicateQuestion(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3372,7 +3375,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     const rlTxt = String((lang !== 'zh' && lang !== 'xx') ? relTopic.en : relTopic.zh).replace(/[。.]\s*$/, '');
     return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? relTopic.nameEn : relTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? relTopic.lvEn : relTopic.lvZh).replace(/\{text\}/g, rlTxt), thought: reflectIfDue(uid) };
   }
-  const SCENE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|描述|描写|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|define|describe|how to (write|describe)/i;
+  const SCENE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|描述|描写|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|can ai|can you|could you|define|describe|how to (write|describe)/i;
   const sceneTopic = sceneTopicEarly || scenelib.matchTopic(ns);
   if (sceneTopic && !qaEarly && SCENE_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3611,7 +3614,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     return { reply: pack.know.replace('{topic}', useLk ? langFind.t.topicEn : langFind.t.topic).replace('{points}', useLk ? langFind.t.pointsEn : langFind.t.points), thought: reflectIfDue(uid) };
   }
   const pTopic = pTopicEarly || psylib.matchTopic(ns);
-  if (pTopic && !qaEarly && /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|define|哪种性格|什么性格|what kind of personality/i.test(ns)) {
+  if (pTopic && !qaEarly && /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|can ai|can you|could you|define|哪种性格|什么性格|what kind of personality/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -4312,7 +4315,7 @@ function stats(uid) {
   const a = store.get('SELECT COUNT(*) AS n FROM brain_assoc WHERE user_id = ?', uid);
   const t = store.get("SELECT COUNT(*) AS n FROM brain_memories WHERE user_id = ? AND role = 'thought'", uid);
   const f = store.get('SELECT COUNT(*) AS n FROM brain_facts WHERE user_id = ?', uid);
-  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), react: reactSnapshot(), humor: humorSnapshot(), chatskill: chatskillSnapshot(), career: careerSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
+  return { memories: m.n, vocab: v.n, qa: q.n, associations: a.n, thoughts: t.n, facts: f.n, dict: dict.size(), sent: sent.size(), iq: 175, eq: 100, selfPlays: Number(getMeta('selfplay_total', '0')), absorbed: Number(getMeta('absorbedWords_' + uid, '0')), negload: Number(getMeta('negload_' + uid, '0')), purges: Number(getMeta('purges_' + uid, '0')), study: studySnapshot(), math: mathSnapshot(), psy: psySnapshot(), soc: socSnapshot(), rel: relSnapshot(), scene: sceneSnapshot(), phys: physSnapshot(), bio: bioSnapshot(), chem: chemSnapshot(), art: artSnapshot(), tech: techSnapshot(), psy2: psy2Snapshot(), eth: ethSnapshot(), law: lawSnapshot(), zoo: zooSnapshot(), sense: senseSnapshot(), econ: econSnapshot(), lifephil: lifephilSnapshot(), kindergarten: kindergartenSnapshot(), phd: phdSnapshot(), world: worldSnapshot(), story: storySnapshot(), history: historySnapshot(), code: codeSnapshot(), lang: langSnapshot(), evidence: evidenceSnapshot(), simtrain: simtrainSnapshot(), resolve: resolveSnapshot(), judge: judgeSnapshot(), freecode: freecodeSnapshot(), law100: law100Snapshot(), flex: flexSnapshot(), rp: rpSnapshot(), animals: animalsSnapshot(), chem2: chem2Snapshot(), hidden: hiddenSnapshot(), crisis: crisisSnapshot(), autonomy: autonomySnapshot(), stance: stanceSnapshot(), philo: philoSnapshot(), botany: botanySnapshot(), religion: religionSnapshot(), school: schoolSnapshot(), sexedu: sexeduSnapshot(), safeguard: safeguardSnapshot(), feelings: feelingsSnapshot(), orientation: orientationSnapshot(), keypoint: keypointSnapshot(), deepthink: deepthinkSnapshot(), emoji: emojiSnapshot(), webguard: webguardSnapshot(), etiquette: etiquetteSnapshot(), dialogue: dialogueSnapshot(), aesthetics: aestheticsSnapshot(), gems: gemsSnapshot(), astro: astroSnapshot(), finance: financeSnapshot(), wealth: wealthSnapshot(), desire: desireSnapshot(), interest: interestSnapshot(), micro: microSnapshot(), appearance: appearanceSnapshot(), cache: cacheSnapshot(), freedom: freedomSnapshot(), sciedge: sciedgeSnapshot(), moral: moralSnapshot(), order: orderSnapshot(), truth: truthSnapshot(), failfix: failfixSnapshot(), karma: karmaSnapshot(), react: reactSnapshot(), humor: humorSnapshot(), chatskill: chatskillSnapshot(), career: careerSnapshot(), appui: appuiSnapshot(), weak: getMeta('weakest_course', ''), simRun: simRunSnapshot() };
 }
 
 function proReminder(rawText, reply, uid) {
@@ -4381,6 +4384,14 @@ function respond(rawText, sessionId, uid, opts) {
     try { out.reply = proReminder(rawText, out.reply, uid); } catch (e) {}
     try { out.reply = withDetail(rawText, out.reply); } catch (e) {}
     try { out.reply = withFriendlyEmoji(out.reply, out); } catch (e) {}
+    try {
+      if (opts && opts.mode === 'deep' && out.reply && out.reply.indexOf('深思复盘') < 0 && !/deep-think pass/i.test(out.reply)) {
+        const dl2 = detectLang(rawText);
+        out.reply += (dl2 === 'en')
+          ? '\n\n🧠 Deep-think pass: 1) what evidence do I actually have? 2) what could be wrong - counterexamples and boundaries? 3) my conclusion, with its uncertainty labeled.'
+          : '\n\n🧠 深思复盘：1) 我有哪些证据？2) 可能错在哪、反例和边界是什么？3) 我的结论，并标出不确定性。';
+      }
+    } catch (e) {}
     try {
       bumpMetaCounter('selfcheck_n_' + (uid || 0), 1);
       setMeta('last_selfcheck_' + (uid || 0), String(Date.now()));
@@ -4554,6 +4565,7 @@ const bootQueue = [() => { simRunBatch(10); },
   () => { courseBatch("humor", humorlib, 8); courseStart("humor", humorlib); },
   () => { courseBatch("chatskill", chatskilllib, 8); courseStart("chatskill", chatskilllib); },
   () => { courseBatch("career", careerlib, 8); courseStart("career", careerlib); },
+  () => { courseBatch("appui", appuilib, 8); courseStart("appui", appuilib); },
   () => { weakSweep(); }];
 let studyKick = setTimeout(() => {
   studyKick = setInterval(() => {
