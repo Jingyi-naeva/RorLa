@@ -3359,7 +3359,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const sceneTopicEarly = scenelib.matchTopic(ns);
 /* 查之前对话/回忆门禁（放在课程问答之前，保证回溯优先） */
 const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚才).{0,8}(说过|讲过|提过|聊过|说过什么)|我们(之前|以前).{0,8}(说过|聊过|讲过)|查一下.{0,8}(对话|聊天记录)|回忆一下|翻一下.{0,8}(对话|聊天记录)|do you remember|what did i (say|tell)|recall (our|my|what)/i;
-  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|can ai|can you|could you|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|什么时候|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é/i;
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|can ai|can you|could you|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|什么时候|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é|pourquoi|por qué|porque|por que|dlaczego|miért|hogy|cât|care este|was sind|wie ist|wie geht|какое|чем есть|для чего|什么是|什么叫|怎么做|怎么样|几个|what are|tell me about|explain to me/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
   if (RECALL_ASK_RE.test(ns) && !parsePredicateQuestion(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -4416,7 +4416,7 @@ function respond(rawText, sessionId, uid, opts) {
     } catch (e) {}
     try {
       const dl = detectLang(rawText);
-      if (dl !== 'zh' && dl !== 'en' && dl !== 'xx') {
+      if ((opts && opts.syncLang) || (dl !== 'zh' && dl !== 'en' && dl !== 'xx')) {
         const note = tplPack(dl).langNote;
         if (note && out.reply.indexOf(note[0].slice(0, 12)) < 0) out.reply = out.reply + '\n' + note[0].replace(/\{lang\}/g, languageName(dl));
       }

@@ -54,6 +54,11 @@
   }
   applyTheme(localStorage.getItem('mind_theme') || 'dark');
   themeSeg.querySelectorAll('button').forEach(b => { b.onclick = () => applyTheme(b.dataset.theme); });
+  const syncChk = document.getElementById('syncLang');
+  if (syncChk) {
+    syncChk.checked = localStorage.getItem('mind_sync') === '1';
+    syncChk.onchange = () => { try { localStorage.setItem('mind_sync', syncChk.checked ? '1' : '0'); } catch (e) {} };
+  }
   const modeSeg = document.getElementById('modeSeg');
   let chatMode = localStorage.getItem('mind_mode') || 'normal';
   function applyMode(m) { chatMode = m; try { localStorage.setItem('mind_mode', m); } catch (e) {} modeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); }
@@ -335,7 +340,7 @@
     chat.appendChild(typing);
     chat.scrollTop = chat.scrollHeight;
 
-    const body = { sessionId, text, mode: chatMode };
+    const body = { sessionId, text, mode: chatMode, syncLang: localStorage.getItem('mind_sync') === '1' ? '1' : '0' };
     if (currentRoomId > 0) body.roomId = currentRoomId;
 
     api('/api/chat', { method: 'POST', body })

@@ -522,3 +522,10 @@ body[data-theme="light"] .modal input,
 body[data-theme="light"] .auth-btn { background: rgba(15, 23, 42, 0.05); }
 body[data-theme="light"] .modal-mask { background: rgba(241, 245, 249, 0.72); }
 body[data-theme="light"] .persist-warn { color: #92400e; background: rgba(252, 211, 77, 0.25); border-color: rgba(217, 119, 6, 0.4); }
+
+.switch{position:relative;display:inline-block;width:40px;height:22px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:#3a3f4a;border-radius:22px;transition:.2s;cursor:pointer}
+.switch i:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+i{background:#4f8cff}
+.switch input:checked+i:before{transform:translateX(18px)}

@@ -230,7 +230,7 @@ async function handleApi(req, res, urlPath, uid, ip, qs) {
       store.run("UPDATE chat_rooms SET updated_at = datetime('now') WHERE id = ?", roomId);
     }
     const t0 = Date.now();
-    const out = mind.respond(text, sid, uid, { mode: String(body.mode || '') });
+    const out = mind.respond(text, sid, uid, { mode: String(body.mode || ''), syncLang: body.syncLang === '1' || body.syncLang === true });
     if (out.reply) out.reply = String(out.reply).slice(0, 3000);
     if (out.thought) out.thought = String(out.thought).slice(0, 3000);
     out.took_ms = Date.now() - t0;
