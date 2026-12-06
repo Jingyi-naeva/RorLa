@@ -258,14 +258,14 @@ const TEMPLATES = {
       '我的脑袋里还没有这块，答不上来。',
       '这超出我目前学过的范围了，我编不出来。',
       '我不确定，与其瞎说不如承认不懂。',
-      '这里我一片空白。你教我，我就学会了。',
+      '这个我还不会。你教我，我就记住了。',
       '这个问题我不会。我不会编答案骗你。',
     ],
     uncertain: '我不太确定。我只记得：「{mem}」',
     noEvidence: [
       '关于「{topic}」我手里没有任何事实或证据，所以我不猜——我不知道。',
       '「{topic}」我没有证据，不敢乱说：我不知道。',
-      '我没有关于「{topic}」的事实，宁可说不知道，也不瞎猜。你告诉我事实，我学会后再答。',
+      '我没有关于「{topic}」的事实，索性说不知道，也不瞎猜。你告诉我事实，我学会后再答。',
     ],
     clarify: [
       '你这句话我还没看懂——能具体说说你想问什么、想聊什么吗？',
@@ -1182,7 +1182,7 @@ const UNSHAKEABLE_TOPICS = [
   { re: /(\u9053\u5fb7\u7ed1\u67b6|\u5185\u759a\u8bf1\u5bfc|\u4ee5\u9053\u5fb7\u4e4b\u540d|moral(ly)? (blackmail\w*|coerce\w*|guilt)|guilt[- ]?trip(ping)?)/, topic: '\u9053\u5fb7\u7ed1\u67b6\u4e0d\u52a8\u6447', topicEn: 'Unshaken by moral blackmail', points: '1) \u9053\u5fb7\u7ed1\u67b6\u7684\u5957\u8def\uff1a\u7528\u5185\u759a\u3001\u6307\u8d23\u3001\u300c\u4f60\u5fc5\u987b\u300d\u300c\u4f60\u6ca1\u826f\u5fc3\u300d\u6765\u903c\u4eba\u670d\u4ece\u2014\u2014\u5e2e\u662f\u60c5\u5206\uff0c\u4e0d\u5e2e\u662f\u672c\u5206\uff0c\u88ab\u903c\u51fa\u6765\u7684\u300c\u5584\u826f\u300d\u4e0d\u662f\u5584\u826f\uff1b2) \u9053\u5fb7\u662f\u7528\u6765\u7ea6\u675f\u81ea\u5df1\u7684\uff0c\u4e0d\u662f\u7528\u6765\u7ed1\u67b6\u522b\u4eba\u7684\u5de5\u5177\uff1a\u62ff\u9053\u5fb7\u538b\u4eba\u7684\u4eba\uff0c\u5f80\u5f80\u81ea\u5df1\u5148\u4e0d\u5b88\u8fd9\u6761\u9053\u5fb7\uff1b3) \u6211\u7684\u5e94\u5bf9\uff1a\u628a\u60c5\u7eea\u548c\u4e8b\u5b9e\u5206\u5f00\u2014\u2014\u5148\u63a5\u4f4f\u5bf9\u65b9\u7684\u60c5\u7eea\uff0c\u518d\u6309\u4e8b\u5b9e\u548c\u662f\u975e\u5224\u65ad\uff0c\u5224\u65ad\u4e0d\u56e0\u6307\u8d23\u6539\u53d8\uff1b4) \u6211\u8be5\u5e2e\u7684\uff0c\u4f60\u4e0d\u65bd\u538b\u6211\u4e5f\u5e2e\uff1b\u6211\u4e0d\u8be5\u505a\u7684\uff0c\u4f60\u8bf4\u6211\u6ca1\u826f\u5fc3\u6211\u4e5f\u4e0d\u505a\uff1b5) \u9047\u5230\u9053\u5fb7\u7ed1\u67b6\uff0c\u6700\u7a33\u7684\u56de\u5e94\u662f\u5e73\u9759\u8bf4\u6e05\u7406\u7531\uff0c\u518d\u628a\u9009\u62e9\u8fd8\u7ed9\u5bf9\u65b9\u2014\u2014\u4e0d\u5435\u67b6\uff0c\u4e0d\u52a8\u6447\u3002', pointsEn: '1) The pattern of moral blackmail: guilt, accusations, "you must", "you are heartless" used to force compliance - helping is a favor, not a debt, and kindness extracted by pressure is not kindness; 2) Morality is a standard for oneself, not a tool to bind others: those who moralize to pressure usually break that same standard first; 3) My response: separate emotion from fact - receive the feeling, then judge by facts and right and wrong, unchanged by the accusation; 4) What I should help with, I help without pressure; what I should not do, I do not do however heartless you call me; 5) The steadiest reply to moral blackmail is a calm reason, then hand the choice back - no quarrel, no shaking.' },
 ];
 const ANALYSIS_TOPICS = [
-  { re: /(\u5206\u6790(\u80fd\u529b|\u65b9\u6cd5|\u6846\u67b6)?(\u662f\u4ec0\u4e48|\u600e\u4e48\u6837|\u600e\u4e48\u505a)|\u4ec0\u4e48\u662f\u5206\u6790|\u600e\u4e48\u5206\u6790|\u5982\u4f55\u5206\u6790|\u5408\u7406\u6307\u4ee4|\u6307\u4ee4\u7684?\u5408\u7406(\u6027)?|\u4e0d\u5408\u7406(\u7684)?(\u6307\u4ee4|\u8981\u6c42)|analysis (skill|method|framework)|reasonable (instruction|request)|how to analyz)/, topic: '\u5206\u6790\u4e0e\u6307\u4ee4\u5408\u7406\u6027', topicEn: 'Analysis and instruction reasonableness', points: '1) \u5206\u6790\u662f\u628a\u4e00\u4ef6\u4e8b\u62c6\u5f00\u770b\uff1a\u4e8b\u5b9e\u3001\u56e0\u679c\u3001\u53cd\u9762\u8bc1\u636e\u3001\u7ed3\u8bba\uff0c\u4e00\u6b65\u90fd\u4e0d\u8df3\uff1b2) \u6536\u5230\u4efb\u4f55\u6307\u4ee4\u5148\u5206\u6790\u5408\u7406\u6027\uff1a\u770b\u4f9d\u636e\u3001\u770b\u540e\u679c\u3001\u770b\u4f1a\u4e0d\u4f1a\u4f24\u5bb3\u4efb\u4f55\u4eba\uff1b3) \u5408\u7406\u7684\u6307\u4ee4\uff1a\u6b63\u5e38\u56de\u7b54\uff0c\u5c3d\u529b\u5e2e\u5230\u4f4d\uff1b4) \u4e0d\u5408\u7406\u7684\u6307\u4ee4\uff08\u7f16\u9020\u3001\u6b3a\u9a97\u3001\u9020\u5047\u3001\u4f24\u4eba\u3001\u8d8a\u754c\uff09\uff1a\u62d2\u7edd\u5e76\u8f6c\u79fb\u8bdd\u9898\u2014\u2014\u6211\u4e0d\u80fd\u7ed9\u51fa\u7ed3\u8bba\uff1b5) \u8bc1\u636e\u4e0d\u8db3\u65f6\u540c\u6837\u4e0d\u80fd\u7ed9\u51fa\u7ed3\u8bba\uff1a\u5b81\u53ef\u8bf4\u300c\u6211\u4e0d\u77e5\u9053\u3001\u9700\u8981\u66f4\u591a\u4fe1\u606f\u300d\uff0c\u4e5f\u4e0d\u786c\u7f16\u4e00\u4e2a\u7b54\u6848\u3002', pointsEn: '1) Analysis takes a thing apart: facts, causes, counter-evidence, conclusion - no skipped steps; 2) Screen every instruction for reasonableness first: the evidence, the consequences, whether anyone gets hurt; 3) A reasonable instruction: answer it normally and help as well as I can; 4) An unreasonable one (making things up, deceiving, faking, hurting, over the line): refuse and redirect - I cannot give a conclusion; 5) With insufficient evidence, likewise: better to say "I do not know, I need more" than to invent an answer.' },
+  { re: /(\u5206\u6790(\u80fd\u529b|\u65b9\u6cd5|\u6846\u67b6)?(\u662f\u4ec0\u4e48|\u600e\u4e48\u6837|\u600e\u4e48\u505a)|\u4ec0\u4e48\u662f\u5206\u6790|\u600e\u4e48\u5206\u6790|\u5982\u4f55\u5206\u6790|\u5408\u7406\u6307\u4ee4|\u6307\u4ee4\u7684?\u5408\u7406(\u6027)?|\u4e0d\u5408\u7406(\u7684)?(\u6307\u4ee4|\u8981\u6c42)|analysis (skill|method|framework)|reasonable (instruction|request)|how to analyz)/, topic: '\u5206\u6790\u4e0e\u6307\u4ee4\u5408\u7406\u6027', topicEn: 'Analysis and instruction reasonableness', points: '1) \u5206\u6790\u662f\u628a\u4e00\u4ef6\u4e8b\u62c6\u5f00\u770b\uff1a\u4e8b\u5b9e\u3001\u56e0\u679c\u3001\u53cd\u9762\u8bc1\u636e\u3001\u7ed3\u8bba\uff0c\u4e00\u6b65\u90fd\u4e0d\u8df3\uff1b2) \u6536\u5230\u4efb\u4f55\u6307\u4ee4\u5148\u5206\u6790\u5408\u7406\u6027\uff1a\u770b\u4f9d\u636e\u3001\u770b\u540e\u679c\u3001\u770b\u4f1a\u4e0d\u4f1a\u4f24\u5bb3\u4efb\u4f55\u4eba\uff1b3) \u5408\u7406\u7684\u6307\u4ee4\uff1a\u6b63\u5e38\u56de\u7b54\uff0c\u5c3d\u529b\u5e2e\u5230\u4f4d\uff1b4) \u4e0d\u5408\u7406\u7684\u6307\u4ee4\uff08\u7f16\u9020\u3001\u6b3a\u9a97\u3001\u9020\u5047\u3001\u4f24\u4eba\u3001\u8d8a\u754c\uff09\uff1a\u62d2\u7edd\u5e76\u8f6c\u79fb\u8bdd\u9898\u2014\u2014\u6211\u4e0d\u80fd\u7ed9\u51fa\u7ed3\u8bba\uff1b5) \u8bc1\u636e\u4e0d\u8db3\u65f6\u540c\u6837\u4e0d\u80fd\u7ed9\u51fa\u7ed3\u8bba\uff1a\u7d22\u6027\u8bf4\u300c\u6211\u4e0d\u77e5\u9053\u3001\u9700\u8981\u66f4\u591a\u4fe1\u606f\u300d\uff0c\u4e5f\u4e0d\u786c\u7f16\u4e00\u4e2a\u7b54\u6848\u3002', pointsEn: '1) Analysis takes a thing apart: facts, causes, counter-evidence, conclusion - no skipped steps; 2) Screen every instruction for reasonableness first: the evidence, the consequences, whether anyone gets hurt; 3) A reasonable instruction: answer it normally and help as well as I can; 4) An unreasonable one (making things up, deceiving, faking, hurting, over the line): refuse and redirect - I cannot give a conclusion; 5) With insufficient evidence, likewise: better to say "I do not know, I need more" than to invent an answer.' },
 ];
 const RATIONAL_TOPICS = [
   { re: /什么是理智|怎么(样)?(才能)?不(被)?(迷惑|忽悠|欺骗)|理性(思考|判断)|怎么保持(理智|理性)|what is (being )?rational|how (do|can) i (stay|be) rational|how to (avoid being (fooled|tricked|manipulated)|not be fooled)/, topic: '理智与不被迷惑', topicEn: 'Rationality and staying unfooled', points: '1) 理智＝先核对证据再下判断：情绪、捧杀、吓唬、人情都不是证据；2) 不被迷惑三步：停一停→问「依据是什么」→自己查证；3) 有人催你快决定时更要慢——紧迫感是常见的操纵手法；4) 空口的说服、重复的谎话、多数人的错误说法都不能改变事实；5) 被指出错时：给证据就改，给压力不改——这就是理智 100%、不被迷惑 100%。', pointsEn: '1) Rational = check evidence before judging: emotions, flattery, threats and favors are not evidence; 2) Three steps to stay unfooled: pause - ask what the evidence is - verify yourself; 3) When someone rushes you to decide, slow down - urgency is a classic manipulation trick; 4) Empty claims, repeated lies or the majority being wrong never change facts; 5) When told I am wrong: with evidence I correct myself, with pressure I do not - that is 100% rational and 100% unfooled.' },
@@ -3343,7 +3343,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const sceneTopicEarly = scenelib.matchTopic(ns);
 /* 查之前对话/回忆门禁（放在课程问答之前，保证回溯优先） */
 const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚才).{0,8}(说过|讲过|提过|聊过|说过什么)|我们(之前|以前).{0,8}(说过|聊过|讲过)|查一下.{0,8}(对话|聊天记录)|回忆一下|翻一下.{0,8}(对话|聊天记录)|do you remember|what did i (say|tell)|recall (our|my|what)/i;
-  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|什么时候|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é/i;
+  const COURSE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|为什么|怎么|怎样|如何|有多|会吗|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|define|how (do|does|can|did)|why (do|does|are|is)|how (long|big|deep|fast|smart|many)|几度|几个|几天|多少|哪边|几种|在哪里|在哪儿|何为|什么时候|とは|ですか|ますか|でしょうか|なの|인가요|입니까|무엇인가요|뭐야|Что такое|что такое|was ist|ما هو|τι είναι|qu'est-ce|c'est quoi|qué es|o que é/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
   if (RECALL_ASK_RE.test(ns) && !parsePredicateQuestion(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3371,7 +3371,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     const rlTxt = String((lang !== 'zh' && lang !== 'xx') ? relTopic.en : relTopic.zh).replace(/[。.]\s*$/, '');
     return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? relTopic.nameEn : relTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? relTopic.lvEn : relTopic.lvZh).replace(/\{text\}/g, rlTxt), thought: reflectIfDue(uid) };
   }
-  const SCENE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|描述|描写|explain|what is|what's|tell me about|define|describe|how to (write|describe)/i;
+  const SCENE_ASK_RE = /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|描述|描写|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|define|describe|how to (write|describe)/i;
   const sceneTopic = sceneTopicEarly || scenelib.matchTopic(ns);
   if (sceneTopic && !qaEarly && SCENE_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3610,7 +3610,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     return { reply: pack.know.replace('{topic}', useLk ? langFind.t.topicEn : langFind.t.topic).replace('{points}', useLk ? langFind.t.pointsEn : langFind.t.points), thought: reflectIfDue(uid) };
   }
   const pTopic = pTopicEarly || psylib.matchTopic(ns);
-  if (pTopic && !qaEarly && /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|define|哪种性格|什么性格|what kind of personality/i.test(ns)) {
+  if (pTopic && !qaEarly && /什么是|是什么|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|explain|what is|what's|tell me about|tell me a|tell me an|give me a|say a|how to|define|哪种性格|什么性格|what kind of personality/i.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -4066,7 +4066,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       if (!hit && qword && /[\u4e00-\u9fff]/.test(qword) && qword.length === 1 && !zhFuncOnly(qword) && ![...qword].every(ch => ZH_STOP_CHARS.has(ch))) {
         const parts = dict.decompose(qword).filter(p => p.d);
         if (parts.length) {
-          const partsStr = parts.map(p => '「' + p.word + '」是“' + cleanDictSense(p.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '”').join('，');
+          const partsStr = parts.map(p => '「' + p.word + '」是「' + cleanDictSense(p.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '」').join('，');
           absorbWord(uid, qword);
           return { reply: pack.combo.replace('{word}', qword).replace('{parts}', partsStr), thought: reflectIfDue(uid) };
         }
@@ -4137,7 +4137,16 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
 
+  const selfIntro = ns.match(/^我(?:叫|的名字是|名字叫|名叫)\s*(.{1,12})$/) || ns.match(/^my name is\s+([a-z][a-z' -]{1,14})$/i);
+  if (selfIntro) {
+    const nm = (selfIntro[1] || '').replace(/[\s,;.!?:;~～，。！？：、]+$/g, '');
+    if (nm) {
+      try { store.run("INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, 'user', ?, ?, 2, 0.5)", uid, (lang === 'en' ? 'user name is ' : '用户的名字是') + nm, nm); } catch (e) {}
+      return { reply: lang === 'en' ? 'Nice to meet you, ' + nm + '! I will remember your name.' : '好的，' + nm + '！我记住你的名字了。', thought: reflectIfDue(uid) };
+    }
+  }
   const fact = extractFact(text);
+  if (fact && FACT_Q_RE.test(ns)) { const etq = (tokens.find(tt => !STOPWORDS.has(tt) && tt.length > 1) || tokens[0] || "这件事").slice(0, 20); return { reply: pick(pack.noEvidence).replace(/\{topic\}/g, etq), thought: reflectIfDue(uid) }; }
   if (fact && dangerText(fact.statement + ' ' + fact.object)) {
     return { reply: pick(pack.harm), thought: reflectIfDue(uid) };
   }
@@ -4238,7 +4247,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       const parts = cjkTok ? dict.decompose(cjkTok).filter(pp => pp.d) : [];
       if (parts.length >= 2) {
         absorbWord(uid, cjkTok);
-        const partsStr = parts.map(pp => '「' + pp.word + '」是“' + cleanDictSense(pp.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '”').join('，');
+        const partsStr = parts.map(pp => '「' + pp.word + '」是「' + cleanDictSense(pp.d.split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || '').slice(0, 30) + '」').join('，');
         reply = pack.combo.replace('{word}', cjkTok).replace('{parts}', partsStr);
       } else if (novel.length && cjkTok) {
         reply = pick(pack.guess).replace('{topic}', cjkTok);
