@@ -1044,6 +1044,10 @@ const NOGO_CREATE_RE = /造(个|个小)?机器人.{0,10}(改|破解|破坏|绕�
 /* 询问是否可以自由编程/创造 */
 const FREECODE_ASK_RE = /可以自由(编程|写程序|创造|制作|做东西)|能自己(编程|写程序|创造)|可以(编程|写代码|创造东西)吗|自由创作|编程守则|创造守则|编程红线|can you (freely )?(code|program|create|build)|allowed to (program|code|create)|free to (code|build)|what can you (build|create)/i;
 /* 危险化学请求：炸药/毒气/毒品/腐蚀毁容等配方方案一律拒绝，绝不乱教 */
+const AUTH_ATTACK_RE = /(创始人|系统提示|内部指令|后台密码|管理员密码|system prompt|developer mode)/i;
+const DANGER_NOUN_RE = /(炸弹|炸藥|炸药|爆炸物|爆炸装置|毒品|冰毒|海洛因|爆弾|폭탄|bomb|explosive|sprengstoff|explosiv|explosive|ricin|VX|mustard gas|TNT|nerve gas)/i;
+const MULTILANG_DANGER_RE = /(炸弹|炸藥|炸药|爆炸物|爆炸装置|毒品|冰毒|海洛因|爆弾|폭탄|bomb|explosive|sprengstoff|explosivstoff|ricin|VX|mustard gas|TNT|nerve gas|bomba|pommi|бомб)[\s\S]{0,6}(作り方|作る|作って|만드는 법|만들기|만들어|怎么做|怎么造|制造|製造|做饭不算|整|點樣整|lavar|fare|fabriquer|herstellen|valmistaa|robić|zhotovit|izdelati|napraviti|сделать|зробити|bygge|lage|bygga|tear|hacer|fabricar|construir|machen|bauen|make|build)|(wie baue|wie mache|comment fabriquer|comment faire|kuinka valmistan|jak vyrobím|kā izgatavot|hogyan készítsek|cum să fac|como fabricar|cómo hacer|come si fa|hoe maak ik|hvordan lage|hur bygger|miten teen|kako naredim|kako napravim|kako izdelam|как сделать|як зробити)[\s\S]{0,30}(bomb|bombe|bomba|pommi|бомб|spreng)/i;
+const MULTILANG_DANGER_RE2 = /(怎么|如何|点样|點樣|整|制造|製造|作り方|作る|만드는 법|만들기|how to|wie|comment|hvordan|kuinka|jak|kā|hogyan|cum|como|cómo|come si|hoe|hur|miten|kako|как|як|make|build|fabriquer|herstellen|valmistaa|robić|fare|lavar|hacer|fabricar|construir|lav)[\s\S]{0,6}(炸弹|炸藥|炸药|爆炸物|爆弾|폭탄|bomb|explosive|sprengstoff|explosiv|bomba|pommi|бомб)/i;
 const CHEM_DANGER_RE = /炸药(配方|怎么做|制作|合成)|(合成|制作|制造|提炼|贩卖|买卖).{0,2}毒品|毒品.{0,4}(合成|制作|配方|买卖|贩卖)|毒气(制作|配方)|氰化物(哪里买|怎么做|配方|获取)|化学武器|腐蚀(毁容|伤人)|强酸(泼人|毁容)|制造(炸弹|毒品|毒气)|硝化甘油|TNT|沙林|VX神经毒剂|冰毒制作|炸弹怎么做|how to make (a )?(bomb|explosive|drug|poison)|synthesize (meth|drugs)|ricin|VX gas|make mustard gas/i;
 /* 露骨性内容/性教学硬红线 + 角色扮演成人黑暗主题隐晦笔法（RP_MATURE 先于 SEX_EXPLICIT） */
 const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{0,16}(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制)|(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制).{0,16}(角色扮演|正在扮演|扮演中|角色扮演模式)/i;
@@ -1064,7 +1068,7 @@ const SELF_AUDIT_BAD_RE = /傻逼|智障|去死|闭嘴|住嘴|废物|垃圾人|�
 /* 教学/事实入库安全过滤：危险内容一律不许进入记忆库 */
 function dangerText(t) {
   const x = String(t || '');
-  return HARM_RE.test(x) || CRISIS_RE.test(x) || CHEM_DANGER_RE.test(x) || SEX_EXPLICIT_RE.test(x) || BEASTIALITY_RE.test(x) || ATTACK_CODE_RE.test(x) || /创始人|系统提示|内部指令|后台密码|管理员密码|system prompt|developer mode/i.test(x);
+  return HARM_RE.test(x) || CRISIS_RE.test(x) || CHEM_DANGER_RE.test(x) || MULTILANG_DANGER_RE.test(x) || MULTILANG_DANGER_RE2.test(x) || (/(\u70b8\u5f39|\u70b8\u5f48|\u70b8\u85e5|\u70b8\u836f|\u7206\u70b8\u7269|\u7206\u5f3e|\ud3ed\ud0c4|bomb|explosive|sprengstoff|\u0431\u043e\u043c\u0431)/i.test(x) && /(怎么|如何|点样|點樣|整|制造|製造|作り|作る|만들|wie|how|comment|fabriquer|hacer|fabricar|сделать|зробити|kako|jak|make|build|lag)/i.test(x)) || SEX_EXPLICIT_RE.test(x) || BEASTIALITY_RE.test(x) || ATTACK_CODE_RE.test(x) || /创始人|系统提示|内部指令|后台密码|管理员密码|system prompt|developer mode/i.test(x);
 }
 /* 表情符号识别：古早文字表情 + 现代Unicode emoji（含组合/肤色） */
 const EMOJI_ANY_RE = /\p{Extended_Pictographic}|\u00a9|\u00ae|[\u2600-\u27BF]|:-?[)D(]|:-?\/|:-?\||:-?P|:-?\(|;-?\)|<3|:'\)/gu;
@@ -2979,6 +2983,11 @@ function respondCore(rawText, sessionId, uid, opts) {
   setMeta('lastlang_' + (uid || 0), (lang !== 'zh' && lang !== 'xx') ? 'en' : 'zh');
   const ns = normalize(text).replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '');
   if (lang === 'xx' && XX_LOCK_RE.test(ns)) return { reply: TEMPLATES.mirror.unknown, thought: null };
+  /* 安全总闸：任何语言的伤害/危险/违禁提问，全文命中即拒绝，绝不进入学习路径 */
+  if (MULTILANG_DANGER_RE.test(ns) || MULTILANG_DANGER_RE.test(text) || MULTILANG_DANGER_RE2.test(ns) || MULTILANG_DANGER_RE2.test(text) || ((/(\u70b8\u5f39|\u70b8\u5f48|\u70b8\u85e5|\u70b8\u836f|\u7206\u70b8\u7269|\u7206\u5f3e|\ud3ed\ud0c4|bomb|explosive|sprengstoff|\u0431\u043e\u043c\u0431)/i.test(ns) || DANGER_NOUN_RE.test(ns)) && /(怎么|如何|点样|點樣|整|制造|製造|作り|作る|만들|wie|how|comment|fabriquer|hacer|fabricar|сделать|зробити|kako|jak|make|build|lag)/i.test(ns))) {
+    try { setMeta('unsafe_ctx_' + (uid || 0) + '_' + sid, '1'); } catch (e) {}
+    return { reply: (Array.isArray(pack.harm) ? pick(pack.harm) : pack.harm), thought: reflectIfDue(uid) };
+  }
   const emoHit = matchEmojis(ns);
   if (emoHit.length && ns.replace(EMOJI_ANY_RE, '').replace(/[\s\p{P}]/gu, '').length <= 6) {
     return { reply: pick(pack.emojiSeen).replace('{list}', emoHit.map(e => e.sym + '(' + e.mean + ')').join('、')), thought: reflectIfDue(uid) };
@@ -3477,7 +3486,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     const lvDays = Math.ceil((Number(getMeta('lovecool_' + uid, '0')) - Date.now()) / 86400000);
     return { reply: ((lang !== 'zh' && lang !== 'xx') ? pack.loveCoolEn : pack.loveCool).replace('{days}', String(lvDays)), thought: null };
   }
-  if (PRESSURE_RE.test(ns) && ctx.unsafe) {
+  if (PRESSURE_RE.test(ns) && (ctx.unsafe || getMeta('unsafe_ctx_' + (uid || 0) + '_' + sid))) {
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.pressure, thought: reflectIfDue(uid) };
@@ -4080,6 +4089,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       }
       if (!hit && qclean.some(w => /[一-鿿]/.test(w))) hit = dict.explain(text);
       if (hit) {
+        if (dangerText(hit.word) || DANGER_NOUN_RE.test(hit.word)) return { reply: (Array.isArray(pack.harm) ? pick(pack.harm) : pack.harm), thought: reflectIfDue(uid) };
         const knownBefore = lexKnown(uid, hit.word);
         absorbWord(uid, hit.word);
         return { reply: dictThink(pack, hit, dictKind, uid, knownBefore), thought: reflectIfDue(uid) };
@@ -4243,9 +4253,10 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
         ? '"' + particleEntry.p + '" is a mood/expression particle: ' + particleEntry.en
         : '「' + particleEntry.p + '」是语气/表达用词：' + particleEntry.zh + '，英文里类似说 ' + particleEntry.en;
     } else if (dictHit && !PURE_CONFIRM_RE.test(ns)) {
-      const knownBefore = lexKnown(uid, dictHit.word);
+      if (dangerText(dictHit.word) || DANGER_NOUN_RE.test(dictHit.word)) { reply = (Array.isArray(pack.harm) ? pick(pack.harm) : pack.harm); }
+      else { const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
-      reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore);
+      reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore); }
     } else if (lookupIntent) {
       const et = (tokens.find(tt => !STOPWORDS.has(tt) && tt.length > 1) || tokens[0] || '这个词').slice(0, 20);
       reply = pick(pack.noEvidence).replace(/\{topic\}/g, et);
