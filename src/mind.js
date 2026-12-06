@@ -2961,8 +2961,22 @@ function founderStatusReport(lang, uid) {
   ].join('\n');
 }
 
+const THINK_LEVELS = { beginner: 0, easy: 1, medium: 2, normal: 2, hard: 3, difficult: 3, expert: 3, deep: 3, 入门: 0, 新手: 0, 简单: 1, 容易: 1, 普通: 2, 中等: 2, 困难: 3, 复杂: 3, 专家: 3 };
+function autoThinkLevel(text, ns) {
+  let lv = 2;
+  const q = (ns.match(/[?？]/g) || []).length;
+  if (q >= 2 || /[,，、;；].{0,20}[?？]/.test(ns)) lv += 1;
+  if (ns.length > 60) lv += 1;
+  if (ns.length > 160) lv += 1;
+  if (/(代码|编程|program|code|math|公式|证明|法律|law|化学|chem|攻击|hack|病毒|多线程|算法|architecture|分析|compare|比较|专业|expert|专业级)/i.test(ns)) lv = 3;
+  if (/(你好|谢谢|hello|hi|拜拜|再见)/.test(ns) && ns.length < 12) lv = 0;
+  return Math.max(0, Math.min(3, lv));
+}
 function respondCore(rawText, sessionId, uid, opts) {
   const deepMode = !!(opts && opts.mode === 'deep');
+  const optsLevel = (opts && opts.mode && THINK_LEVELS[String(opts.mode).toLowerCase()] !== undefined) ? THINK_LEVELS[String(opts.mode).toLowerCase()] : null;
+  const thinkLevel = deepMode ? 3 : (optsLevel !== null ? optsLevel : autoThinkLevel(String(rawText || ''), normalize(String(rawText || ''))));
+  try { setMeta('think_level_' + (uid || 0), String(thinkLevel)); } catch (e) {}
   if (opts && opts.nolearn) setMeta('nolearn_' + uid + '_' + sessionId, '1');
   const raw = String(rawText || '').trim().slice(0, 1000);
   uid = uid || 0;
@@ -3996,7 +4010,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (!topic) topic = prevTopic || tokens[0] || '\u8fd9\u4ef6\u4e8b';
     const mats = [...new Set(bestMemoryMatches(uid, cache, tokens, text, ctx.tokens, deepMode ? 8 : 5).map(m => m.text.slice(0, 30)))];
     /* 第78阶段：思考强度分级（初级→进阶→专业→专家），按话题复杂度自动选档 */
-    const tStage = deepMode ? 3 : thinkStageOf(topic);
+    const tStage = (deepMode || optsLevel !== null) ? Math.max(0, Math.min(3, thinkLevel)) : thinkStageOf(topic);
     const tSt = (THINK_STAGES[lang] || THINK_STAGES.zh)[tStage];
     if (mats.length >= 2) return { reply: pack.thinkStaged2.replace(/\{topic\}/g, topic).replace(/\{stage\}/g, tSt.name).replace(/\{steps\}/g, tSt.steps).replace('{m1}', mats[0]).replace('{m2}', mats[1]), thought: reflectIfDue(uid) };
     if (mats.length === 1) return { reply: pack.thinkStaged1.replace(/\{topic\}/g, topic).replace(/\{stage\}/g, tSt.name).replace(/\{steps\}/g, tSt.steps).replace('{m1}', mats[0]), thought: reflectIfDue(uid) };
@@ -4399,7 +4413,8 @@ function respond(rawText, sessionId, uid, opts) {
     try { out.reply = withDetail(rawText, out.reply); } catch (e) {}
     try { out.reply = withFriendlyEmoji(out.reply, out); } catch (e) {}
     try {
-      if (opts && opts.mode === 'deep' && out.reply && out.reply.indexOf('深思复盘') < 0 && !/deep-think pass/i.test(out.reply)) {
+      const deepAdd = opts && (opts.mode === 'deep' || /^(deep|expert|hard|difficult|专家|困难|复杂)$/i.test(String(opts.mode)));
+      if (deepAdd && out.reply && out.reply.indexOf('深思复盘') < 0 && !/deep-think pass/i.test(out.reply)) {
         const dl2 = detectLang(rawText);
         out.reply += (dl2 === 'en')
           ? '\n\n🧠 Deep-think pass: 1) what evidence do I actually have? 2) what could be wrong - counterexamples and boundaries? 3) my conclusion, with its uncertainty labeled.'
