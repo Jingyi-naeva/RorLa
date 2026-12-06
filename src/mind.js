@@ -1543,9 +1543,10 @@ function dictSense(hit) {
   const first = String(hit.d || '').split(/[;；]/).map(x => x.trim()).filter(Boolean)[0] || String(hit.d || '').trim();
   return cleanDictSense(first);
 }
+function quoteSense(s) { return /^[A-Za-z]/.test(s) ? "「" + s + "」" : s; }
 function dictThink(pack, hit, kind, uid, knownHint) {
   const known = knownHint !== undefined ? knownHint : lexKnown(uid, hit.word);
-  const sense = dictSense(hit).slice(0, 60);
+  const sense = quoteSense(dictSense(hit).slice(0, 60));
   if (kind === 'read') return pick(pack.dictRead).replace('{word}', hit.word).replace('{pinyin}', tonePinyin(hit.p || hit.word));
   if (kind === 'trans') return pick(pack.dictTrans).replace('{word}', hit.word).replace('{sense}', sense);
   if (pack === TEMPLATES.zh && pack.dictMeaningEx) {
@@ -1558,7 +1559,7 @@ function dictThink(pack, hit, kind, uid, knownHint) {
 
 function dictTalk(pack, hit, uid, knownHint) {
   const known = knownHint !== undefined ? knownHint : lexKnown(uid, hit.word);
-  const sense = cleanDictSense(String(hit.d || '').split(/[;；]/)[0]).slice(0, 60);
+  const sense = quoteSense(cleanDictSense(String(hit.d || '').split(/[;；]/)[0]).slice(0, 60));
   if (pack === TEMPLATES.zh && pack.dictTalkEx) {
     const ex = sent.example(hit.word);
     if (ex && ex.toLowerCase().indexOf(String(hit.word).toLowerCase()) >= 0) return pick(known ? pack.dictTalkEx : (pack.dictNewEx || pack.dictTalkEx)).replace('{word}', hit.word).replace('{ex}', String(ex).slice(0, 120).replace(/[\u3002\uff0e.!\uff1f?\uff0c,]+\s*$/, ''));
