@@ -205,7 +205,7 @@ function makeSyncHttpDriver(baseUrl, token) {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
           body: JSON.stringify({ requests: [{ type: 'execute', stmt: { sql: stmt + ';' } }, { type: 'close' }] }),
-        }, 8000);
+        }, 5000);
         if (status !== 200) throw new Error('Turso init HTTP ' + status + ': ' + String(text).slice(0, 200));
         const data = JSON.parse(text);
         const r0 = data.results && data.results[0];
@@ -216,7 +216,7 @@ function makeSyncHttpDriver(baseUrl, token) {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
           body: JSON.stringify({ requests: [{ type: 'execute', stmt: { sql: "ALTER TABLE users ADD COLUMN email TEXT DEFAULT '';" } }, { type: 'close' }] }),
-        }, 8000);
+        }, 5000);
         if (s2 !== 200) throw new Error('HTTP ' + s2);
         const d2 = JSON.parse(t2);
         const rr = d2.results && d2.results[0];
