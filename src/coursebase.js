@@ -60,9 +60,12 @@ function makeCourse() {
       let score = 0;
       for (const t of toks) {
         let hit = false;
+        const tZh = /[\u4e00-\u9fff]/.test(t);
         for (const k of c.kw) {
           const kk = k.toLowerCase();
-          if (kk.length >= 2 && (kk.indexOf(t) >= 0 || t.indexOf(kk) >= 0)) { hit = true; break; }
+          /* 修复:短英文词不做子串匹配(many 命中 germany 的乱配bug),中文或>=5字母英文token才允许子串,其余必须整词相等 */
+          const sub = kk === t || ((kk.indexOf(t) >= 0 || t.indexOf(kk) >= 0) && (tZh || t.length >= 5));
+          if (kk.length >= 2 && sub) { hit = true; break; }
         }
         /* 关键词未命中时再看卡片正文，但只对足够具体的词开放（中≥3字/英≥5字母） */
         const specific = /[\u4e00-\u9fff]/.test(t) ? t.length >= 3 : t.length >= 5;
