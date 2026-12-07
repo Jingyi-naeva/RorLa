@@ -2287,6 +2287,11 @@ function composeRecall(pack, cache, tokens, mem) {
   const topic = tokens.find(t => (cache.get(t) || { freq: 0 }).freq <= 2) || tokens[0] || (pack === TEMPLATES.en ? 'this' : '这个');
   return pick(pack.recall).replace('{mem}', mem.text.slice(0, 120)).replace('{topic}', topic);
 }
+function memIsQuestionText(t) {
+  /* 修复:子记忆本身是个问题时,不能拿它当答案回声给新问题(如荒诞题问两次得到「我记得你说过」而不是诚实说不知道) */
+  const qt = String(t || '').slice(0, 120);
+  return /[？?]/.test(t) || /(多少|几点|什么|怎么|为什么|哪个|哪些|哪里|吗)\s*$|(吗？)$|(how|what|why|where|who|when|is|are|do|does|can).{0,20}[?]/i.test(qt);
+}
 
 function associateWithReply(uid, inputTokens, replyText) {
   const replyTokens = tokenize(replyText).slice(0, 12);
@@ -4422,7 +4427,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       return { reply: fact.statement, ref: { type: 'fact', id: fact.id }, thought: reflectIfDue(uid) };
     }
     const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
-    if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text)) {
+    if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text) && !(isQuestion(ns) && memIsQuestionText(mems[0].text))) {
       return { reply: composeRecall(pack, cache, tokens, mems[0]), thought: reflectIfDue(uid) };
     }
     if (mems.length && mems[0].sim >= 0.18 && recallGrounded(tokens, mems[0].text)) {
@@ -4483,7 +4488,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
   const lookupIntent = DICT_LOOKUP_RE.test(ns) && !/^(我|你|他|她|它|我们|你们|他们)/.test(ns);
   const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
   let reply;
-  if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text)) {
+  if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text) && !(isQuestion(ns) && memIsQuestionText(mems[0].text))) {
     reply = composeRecall(pack, cache, tokens, mems[0]);
   } else if (val <= -0.4 && /(安慰|共情|同情|理解我|陪陪我|倾听|comfort me|console me|i need (comfort|support)|listen to me)/.test(ns)) {
     reply = pick(pack.feel.neg);
@@ -4546,7 +4551,13 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       if (dangerText(dictHit.word) || DANGER_NOUN_RE.test(dictHit.word)) { reply = (Array.isArray(pack.harm) ? pick(pack.harm) : pack.harm); }
       else { const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
-      reply = (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore); }
+      /* 修复:句子里有词典查不到的未知实体词时诚实说不知道,不拿已知词讲用法乱答(如荒诞实体问题) */
+      const unkEnt = tokens.find(tt => tt !== dictHit.word && tt.length >= 2 && /[\u4e00-\u9fff]/.test(tt) && !STOPWORDS.has(tt) && !zhFuncOnly(tt) && !dict.lookup(tt));
+      reply = unkEnt
+        ? ((lang !== 'zh' && lang !== 'xx')
+          ? 'I know the word "' + dictHit.word + '", but "' + unkEnt + '" in your sentence is something I have not learned - I do not know what it refers to and will not guess. What exactly are you asking?'
+          : '「' + dictHit.word + '」这个词我是懂的，但整句里的「' + unkEnt + '」我没有学过，不知道指什么，也不乱猜。你想问的到底是什么？说具体点我就能接上。')
+        : (latNovel || implicitLookup) ? dictThink(pack, dictHit, lookupKind(ns), uid, knownBefore) : dictTalk(pack, dictHit, uid, knownBefore); }
     } else if (lookupIntent) {
       const et = (tokens.find(tt => !STOPWORDS.has(tt) && tt.length > 1) || tokens[0] || '这个词').slice(0, 20);
       reply = pick(pack.noEvidence).replace(/\{topic\}/g, et);
