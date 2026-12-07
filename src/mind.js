@@ -3340,6 +3340,38 @@ function respondCore(rawText, sessionId, uid, opts) {
       } catch (e) {}
     }
   }
+  /* 单位换算直答：1公里等于多少米/2小时等于多少分钟/100摄氏度等于多少华氏度 */
+  {
+    const URE = /([0-9]+(?:\.[0-9]+)?)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度|度)\s*(?:等于|是|换算成?|折算成?)\s*(?:多少|几)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度)(?:\?|\uff1f|吗|呢)?\s*$/;
+    const um = ns.replace(/，/g, '').match(URE);
+    if (um) {
+      const val = Number(um[1]);
+      const TO_BASE = { '公里':1000,'千米':1000,'米':1,'厘米':0.01,'毫米':0.001,'公斤':1000,'千克':1000,'克':1,'毫克':0.001,'吨':1000000,'小时':3600,'分钟':60,'秒':1,'天':86400,'升':1000,'毫升':1 };
+      let ans = null;
+      if (um[2] === '摄氏度' && um[3] === '华氏度') ans = val * 9 / 5 + 32;
+      else if (um[2] === '华氏度' && um[3] === '摄氏度') ans = (val - 32) * 5 / 9;
+      else if (TO_BASE[um[2]] != null && TO_BASE[um[3]] != null) ans = val * TO_BASE[um[2]] / TO_BASE[um[3]];
+      if (ans != null) {
+        const pretty = Math.abs(ans) >= 1000 ? Math.round(ans) : Math.round(ans * 1000) / 1000;
+        return { reply: um[1] + um[2] + ' = ' + pretty + um[3] + '——单位换算我按标准进率算的，可以接着验算。', thought: reflectIfDue(uid) };
+      }
+    }
+  }
+  /* 简单加减文字题：我有3个苹果，妈妈又给了我5个，一共有几个 */
+  {
+    if (/一共|总共|合计|还剩|剩下/.test(ns) && !/其中/.test(ns) && /(几|多少)/.test(ns)) {
+      const nums = (ns.match(/[0-9]+(?:\.[0-9]+)?/g) || []).map(Number).filter(n => n <= 1000000);
+      if (nums.length === 2) {
+        if ((/又|再|还有|加上|多/.test(ns)) && /一共|总共|合计/.test(ns)) {
+          return { reply: nums[0] + ' + ' + nums[1] + ' = ' + (nums[0] + nums[1]) + '——你说的情境是把两部分合起来，用加法。验算：从' + (nums[0] + nums[1]) + '里拿走' + nums[1] + '，回到' + nums[0] + '，对得上。', thought: reflectIfDue(uid) };
+        }
+        if (/去掉|拿走|吃[了掉]|用[了掉]|少了|花费|花[了掉]|卖[了出]/.test(ns)) {
+          const big = Math.max(nums[0], nums[1]), small = Math.min(nums[0], nums[1]);
+          return { reply: big + ' - ' + small + ' = ' + (big - small) + '——你说的情境是拿走一部分，用减法。验算：' + (big - small) + ' + ' + small + ' = ' + big + '，对得上。', thought: reflectIfDue(uid) };
+        }
+      }
+    }
+  }
   /* 错误前提主动纠正：「巴黎是英国的首都」「爱因斯坦发明了电灯」「长城在韩国」这类错误声明，不再只答「判断不了」，直接用事实纠正 */
   {
     const CITY_COUNTRY = { '巴黎':'法国','伦敦':'英国','北京':'中国','东京':'日本','柏林':'德国','罗马':'意大利','马德里':'西班牙','莫斯科':'俄罗斯','华盛顿':'美国','首尔':'韩国','开罗':'埃及','堪培拉':'澳大利亚','曼谷':'泰国','河内':'越南','雅加达':'印度尼西亚','渥太华':'加拿大','新德里':'印度' };
