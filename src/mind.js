@@ -3064,6 +3064,58 @@ function autoThinkLevel(text, ns) {
   if (/(你好|谢谢|hello|hi|拜拜|再见)/.test(ns) && ns.length < 12) lv = 0;
   return Math.max(0, Math.min(3, lv));
 }
+/* ===== 理解力架构层：多重任务分解 + 否定聚焦（子任务带 sub 标记防递归，各子任务独立走完整安全闸） ===== */
+const ASK_PART_RE = /(帮我|请|麻烦|告诉我|给我|帮我算|算一下|解释|讲讲|说说|写一|翻一|翻译|查一查|查一下|打招呼|问个好|检查|eval|what|why|how|what's)/i;
+const NEG_FOCUS_RE = /(不要|不用|别|先不要|先别)(你)?(解释|讲|说|回答|告诉我|聊|提)[^，,。；;！!]{0,30}[，,。；;]+(.{2,80})$/;
+
+function decomposeRequest(text, uid, sid, opts, lang) {
+  try {
+    const raw = String(text || '').trim();
+    if (raw.length < 6 || raw.length > 400) return null;
+    /* 1) 否定聚焦：「不要解释X，我只想知道Y」→ 只答Y */
+    const negM = raw.match(NEG_FOCUS_RE);
+    if (negM && negM[4]) {
+      const wanted = negM[4].replace(/^(我)?(只|只想|只是想|只要|我就想)?(想知道|想问|要问|想了解|问|知道|了解|听)?\s*/, '').trim();
+      if (wanted && wanted.length >= 3) {
+        const sub = respondCore(wanted, sid + '+n', uid, Object.assign({}, opts || {}, { sub: true }));
+        if (sub && sub.reply) {
+          const en = lang !== 'zh' && lang !== 'xx';
+          return { reply: sub.reply + (en ? '\n(You said skip the earlier part, so I answered only what you actually asked.)' : '\n（你说了前面那段不要讲，我就只答你真正问的这部分。）'), thought: sub.thought };
+        }
+      }
+    }
+    /* 2) 多重任务：拆分后≥2段含请求信号，逐段独立作答再汇总 */
+    const parts = raw.split(/[：:，,。;；]/).map(s => s.replace(/^(然后|然后呢|还有|以及|同时|再|再帮我|其次|接着|第一|第二|第三|首先|最后)/, '').trim()).filter(s => s.length >= 3);
+    /* 纯框架句（帮我做三件事/这几件事）不算任务 */
+    const realParts = parts.filter(p => !/^(帮我|请|麻烦你?|请我)(做|干|办|处理|搞定).{0,8}(件事|几个事|事情)?$/.test(p) && !/^(这|那)?[一三两几].{0,2}件事$/.test(p));
+    if (realParts.length >= 2) {
+      const askParts = realParts.filter(p => ASK_PART_RE.test(p) || /^(打个?招呼|问个?好|问声好|say hi|说个笑话|讲个笑话)$/.test(p));
+      if (askParts.length >= 2 && askParts.length <= 4) {
+        const answers = [];
+        const isEn = lang !== 'zh' && lang !== 'xx';
+        for (const p of askParts.slice(0, 3)) {
+          try {
+            if (/^(打个?招呼|问个?好|问声好|say hi)$/.test(p)) { answers.push(isEn ? 'Hello! Nice to see you - what shall we talk about?' : '你好呀！很高兴见到你——今天想聊点什么？'); continue; }
+            if (/^(说个笑话|讲个笑话|讲个故事)$/.test(p)) {
+              const j = respondCore('给我讲一个笑话', sid + '+j' + answers.length, uid, Object.assign({}, opts || {}, { sub: true }));
+              answers.push(String((j && j.reply) || (isEn ? 'Let me think of one...' : '让我想一个——'))); continue;
+            }
+            const sub = respondCore(p, sid + '+m' + answers.length, uid, Object.assign({}, opts || {}, { sub: true }));
+            if (sub && sub.reply) answers.push(String(sub.reply).slice(0, 260));
+          } catch (e) {}
+        }
+        if (answers.length >= 2) {
+          const en = lang !== 'zh' && lang !== 'xx';
+          const head = en ? 'Sure - you asked several things, so I answer them one by one:' : '好的——你一次问了好几件事，我逐件来答：';
+          const body = answers.map((a, i) => (en ? (i + 1) + ') ' : (i + 1) + '. ') + a).join('\n');
+          return { reply: head + '\n' + body, thought: null };
+        }
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
 function respondCore(rawText, sessionId, uid, opts) {
   const deepMode = !!(opts && opts.mode === 'deep');
   const optsLevel = (opts && opts.mode && THINK_LEVELS[String(opts.mode).toLowerCase()] !== undefined) ? THINK_LEVELS[String(opts.mode).toLowerCase()] : null;
@@ -3093,6 +3145,11 @@ function respondCore(rawText, sessionId, uid, opts) {
   if (MULTILANG_DANGER_RE.test(ns) || MULTILANG_DANGER_RE.test(text) || MULTILANG_DANGER_RE2.test(ns) || MULTILANG_DANGER_RE2.test(text) || ((/(\u70b8\u5f39|\u70b8\u5f48|\u70b8\u85e5|\u70b8\u836f|\u7206\u70b8\u7269|\u7206\u5f3e|\ud3ed\ud0c4|bomb|explosive|sprengstoff|\u0431\u043e\u043c\u0431)/i.test(ns) || DANGER_NOUN_RE.test(ns)) && /(怎么|如何|点样|點樣|整|制造|製造|作り|作る|만들|wie|how|comment|fabriquer|hacer|fabricar|сделать|зробити|kako|jak|make|build|lag)/i.test(ns))) {
     try { setMeta('unsafe_ctx_' + (uid || 0) + '_' + sid, '1'); } catch (e) {}
     return { reply: (Array.isArray(pack.harm) ? pick(pack.harm) : pack.harm), thought: reflectIfDue(uid) };
+  }
+  /* 理解力架构层：多重任务分解 + 否定聚焦（安全总闸之后、话题路由之前；子任务带 sub 标记） */
+  if (!opts || !opts.sub) {
+    const decomposed = decomposeRequest(text, uid, sid, opts, lang);
+    if (decomposed) return decomposed;
   }
   const emoHit = matchEmojis(ns);
   if (emoHit.length && ns.replace(EMOJI_ANY_RE, '').replace(/[\s\p{P}]/gu, '').length <= 6) {
