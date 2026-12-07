@@ -152,11 +152,13 @@ function calcQuery(ns) {
   const opBetween = /([0-9)%!])\s*[+\-*/^%]\s*[0-9(]/.test(s);
   if (!opBetween && !/(sqrt|cbrt|pi|log|ln|exp|sin|cos|tan|abs|min|max|round|floor|ceil)/i.test(s) && !/\d\s*!/.test(s)) return null;
   const askCue = /等于几|等于多少|等于啥|是多少|结果|=?\s*\?|what|calculate|compute|solve|answer|求|算/i.test(s);
-  if (!askCue && /等于|是/.test(s)) return null;
+  if (!askCue && /等于|是/.test(s) && !/等于\s*[0-9]/.test(s)) return null;
   if (!askCue && s.length > 16) return null;
   s = s.replace(/(求|算|计算)(?=[0-9\(（√s])/g, ' ');
   s = s.replace(/(等于几|等于多少|等于|是多少|等于几多|等于啥|结果是多少|结果|=?\s*\?|what is|what's|whats|calculate|compute|solve|answer|tell me|什么是|啥是|什么叫做|解释一下|介绍一下|please)/gi, ' ');
   s = s.replace(/=\s*$/g, '').replace(/^[\s=:，,：]+/, '').trim();
+  s = s.replace(/(对不对|对吧|对吗|是吗|正确吗|对不对呀)[？?！!。]*$/g, '');
+  s = s.replace(/等于\s*[0-9.]+\s*/g, ' ');
   if (!s) return null;
   if (!/^[\s0-9a-z+\-*/^%().,!]+$/i.test(s)) return null;
   if (!/[0-9]/.test(s) && !/(sqrt|cbrt|pi|log|ln|exp|sin|cos|tan|abs|min|max|round|floor|ceil)/i.test(s)) return null;

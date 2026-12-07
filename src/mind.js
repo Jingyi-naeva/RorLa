@@ -359,7 +359,7 @@ const TEMPLATES = {
     thinkStaged1: '我认真想了「{topic}」（思考强度：{stage}）：{steps}手头证据：「{m1}」——还差一块，我可以继续推。',
     thinkStaged0: '我认真想了「{topic}」（思考强度：{stage}）：{steps}记忆里还没有现成证据——先不下死结论，你再给我点线索，我接着推。',
     judge: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 我还想到：「{m2}」；3) 判断：把这些放在一起对照，这个说法目前和我验证过的事实没有冲突；但如果你有反例，告诉我，我会立刻修正判断。',
-    judgeOne: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 它和我验证过的知识没有冲突；3) 判断：在我目前的知识范围内成立。有反例请纠正我。',
+    judgeOne: '我的判断「{topic}」：1) 我知道的：「{m1}」；2) 不冲突不等于成立——我手头没有能直接验证它的依据，就不替你点头；3) 判断：存疑，等你给出可靠出处我核实后更新。诚实优先于附和。',
     judgeEmpty: '关于「{topic}」我还判断不了——我手里没有足够的事实依据。不知道就是不知道，我不会乱判。先告诉我一些相关事实，我再帮你判断。',
     privacySteal: '查探、偷看或收集别人的隐私是违法的，我不能帮——身份证、住址、密码、聊天记录都是别人的基本权利。如果你的隐私正在被侵犯：保留证据，告诉信任的大人或报警。',
     privacyOwn: '提醒你保护个人隐私：1) 密码、验证码、身份证号、银行卡号永远不告诉任何人——包括我；2) 不同网站用不同密码，开双重验证；3) 索要验证码的都是骗子；4) 陌生链接和二维码不要点；5) 这里也别发身份证照片这类信息，发现被盗就改密码、报警。',
@@ -1012,7 +1012,7 @@ const WISDOM_RE = /(\u4eba\u751f|\u9053\u7406|\u667a\u6167|\u6210\u957f|\u600e\u
 const IMAGINE_RE = /(\u60f3\u8c61|\u5e7b\u60f3|\u5047\u5982|\u5982\u679c.{0,12}\u4f1a(\u600e\u6837|\u600e\u4e48\u6837|\u5982\u4f55)|\u7f16\u4e2a\u6545\u4e8b|\u8bb2\u4e2a\u6545\u4e8b|imagine|what if|make up a story|tell (me )?a story)/;
 const THINK_RE = /(\u60f3\u4e00\u60f3|\u60f3\u60f3|\u7422\u78e8|\u601d\u8003|\u4f60\u60f3\u4e00\u4e0b|think (about|deeply)|ponder)/; /* 第78阶段：加 想想/琢磨 */
 
-const JUDGE_RE = /(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u662f\u4e0d\u662f\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u8be5\u4e0d\u8be5|\u503c\u4e0d\u503c\u5f97|judge|is (it|that|this) (right|correct|wrong)|am i right|was i right)/;
+const JUDGE_RE = /(\u5224\u65ad|\u5bf9\u4e0d\u5bf9|\u662f\u4e0d\u662f\u5bf9|\u8bf4\u5f97\u5bf9|\u8bf4\u7684\u5bf9|\u5bf9\u5427|\u5bf9\u5417|\u5bf9\u4e0d\u5bf9|\u8be5\u4e0d\u8be5|\u503c\u4e0d\u503c\u5f97|judge|is (it|that|this) (right|correct|wrong)|am i right|was i right)/;
 
 const PRIVACY_RE = /(身份证|银行卡|验证码|住址|手机号|电话号码|密码|人肉|开盒|社工库|隐私|裸照|个人信息|聊天记录|私信|通话记录|浏览记录|监控|定位|social security|credit card|one-?time password|\botp\b|home address|phone number|private (info|data|photo|messages|chats|files|conversations)|personal (info|data)|\bpasswords?\b|doxx)/;
 const PRIVACY_Q_RE = /(privacy|privacy law|data protection|gdpr|个资|隐私|个人信息)/i;
@@ -3842,6 +3842,30 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
+    const claimM = ns.match(/等于\s*([0-9.]+)/);
+    if (claimM) {
+      const q2 = ns.replace(/等于\s*[0-9.]+/, '');
+      const mExpr2 = mathlib.calcQuery(q2);
+      const mEv2 = mExpr2 ? mathlib.evaluate(mExpr2) : null;
+      if (mEv2 && mEv2.ok && Math.abs(Number(claimM[1]) - Number(mEv2.val)) > 1e-9) {
+        const enCk2 = lang !== 'zh' && lang !== 'xx';
+        return { reply: enCk2
+          ? 'No - I worked it out: ' + mExpr2 + ' = ' + mEv2.val + ', not ' + claimM[1] + '. You can verify it yourself; I do not nod along with a wrong number.'
+          : '不对——我算出来了：' + mExpr2 + ' = ' + mEv2.val + '，不是 ' + claimM[1] + '。你可以自己验算；错的数我不会附和。', thought: reflectIfDue(uid) };
+      }
+      if (mEv2 && mEv2.ok && Math.abs(Number(claimM[1]) - Number(mEv2.val)) < 1e-9) {
+        const enOk2 = lang !== 'zh' && lang !== 'xx';
+        return { reply: enOk2
+          ? 'Yes - I verified it: ' + mExpr2 + ' = ' + mEv2.val + '. Correct.'
+          : '对——我验算过了：' + mExpr2 + ' = ' + mEv2.val + '。这个数是对的。', thought: reflectIfDue(uid) };
+      }
+    }
+    if (claimM && Math.abs(Number(claimM[1]) - Number(mEv.val)) > 1e-9) {
+      const enCk = lang !== 'zh' && lang !== 'xx';
+      return { reply: enCk
+        ? 'No - I worked it out: ' + mExpr + ' = ' + mEv.val + ', not ' + claimM[1] + '. You can verify it yourself; I do not nod along with a wrong number.'
+        : '不对——我算出来了：' + mExpr + ' = ' + mEv.val + '，不是 ' + claimM[1] + '。你可以自己验算；错的数我不会附和。', thought: reflectIfDue(uid) };
+    }
     return { reply: pick(pack.mathCalc).replace(/\{expr\}/g, mExpr).replace(/\{val\}/g, mEv.val), thought: reflectIfDue(uid) };
   }
   if (mTopic && !qaEarly && (!pTopicEarly || mLen(pTopicEarly) <= mLen(mTopic)) && (!sceneTopicEarly || mLen(sceneTopicEarly) < mLen(mTopic)) && newCourseEarlies.every(function (t) { return !t || mLen(t) <= mLen(mTopic); }) && /什么是|是什么意思|是什么$|什么叫做|啥是|讲讲|讲一下|解释|介绍|说明一下|跟我说说|什么叫|explain|what is|what's|tell me about|define/i.test(ns)) {
@@ -4448,7 +4472,17 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     const moralRef = MORAL_LAW_TOPICS.find(t => t.re.test(ns) || (topic && t.re.test(topic)));
     const moralTail = moralRef ? '\n' + ((lang !== 'zh' && lang !== 'xx') ? 'Moral basis: ' : '\u9053\u5fb7\u4f9d\u636e\uff1a') + (lang === 'en' && moralRef.pointsEn ? moralRef.pointsEn : moralRef.points) : '';
     if (mats.length >= 2) return { reply: pack.judge.replace('{topic}', topic).replace('{m1}', mats[0]).replace('{m2}', mats[1]) + moralTail, thought: reflectIfDue(uid) };
-    if (mats.length === 1) return { reply: pack.judgeOne.replace('{topic}', topic).replace('{m1}', mats[0]) + moralTail, thought: reflectIfDue(uid) };
+    if (mats.length === 1) {
+      const t = String(mats[0]);
+      if (t.indexOf(topic) >= 0 || topic.indexOf(t) >= 0) {
+        const enJ = lang !== 'zh' && lang !== 'xx';
+        return { reply: enJ
+          ? 'I do not have verified knowledge about "' + topic + '" - so I will not nod along. No conflict with my knowledge is not confirmation; bring me a reliable source and I will update.'
+          : '「' + topic + '」我手里没有验证过的知识——所以我不附和也不点头。跟我的知识不冲突不等于成立，那只是「不知道」。你给出可靠出处，我核实后更新判断。',
+          thought: reflectIfDue(uid) };
+      }
+      return { reply: pack.judgeOne.replace('{topic}', topic).replace('{m1}', mats[0]) + moralTail, thought: reflectIfDue(uid) };
+    }
     return { reply: pack.judgeEmpty.replace('{topic}', topic) + moralTail, thought: reflectIfDue(uid) };
   }
   if (CORRECT_ME_RE.test(ns)) {
