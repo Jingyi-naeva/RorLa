@@ -4480,7 +4480,8 @@ function respond(rawText, sessionId, uid, opts) {
     } catch (e) {}
     try {
       const dl = detectLang(rawText);
-      if ((opts && opts.syncLang) || (dl !== 'zh' && dl !== 'en' && dl !== 'xx')) {
+      /* 全语言同化后台常开；但用户教的标准答案(qa)保持原样，不被附加任何尾注 */
+      if (!(out.ref && out.ref.type === 'qa') && ((opts && opts.syncLang) || (dl !== 'zh' && dl !== 'en' && dl !== 'xx'))) {
         const note = tplPack(dl).langNote;
         if (note && out.reply.indexOf(note[0].slice(0, 12)) < 0) out.reply = out.reply + '\n' + note[0].replace(/\{lang\}/g, languageName(dl));
       }
