@@ -2424,6 +2424,34 @@ function balancedOpinion(uid, cache, tokens, pack, topic) {
   return null;
 }
 
+/* 理解力：用户自有事实召回——名字与「X是什么」型用户事实问句，直接查它记住的事实/记忆 */
+function userFactRecall(uid, ns) {
+  try {
+    const s = String(ns || '').replace(/[？?。！!\s]+$/g, '');
+    if (/^(我叫什么名字|我叫什么|我叫啥|我的名字是什么|我的名字叫什么|我叫什么来着)$/.test(s)) {
+      const rows = store.all("SELECT text FROM brain_memories WHERE user_id = ? AND (text LIKE '用户的名字是%' OR text LIKE 'user name is %') ORDER BY id DESC LIMIT 3", uid);
+      for (const r of rows) {
+        const m = String(r.text).match(/(?:的名字是|的名字叫|name is )\s*(.{1,14})$/);
+        if (m) return { name: true, value: m[1].trim() };
+      }
+      return null;
+    }
+    const m = s.match(/^(.{1,18}?)(是什么|是啥|是多少|是哪个|是谁|是几)$/);
+    if (!m) return null;
+    const subj = m[1].trim();
+    if (!subj || /^(你|您|什么|怎么|为什么|为啥|如何|谁)/.test(subj)) return null;
+    const rows = store.all("SELECT id, subject, statement FROM brain_facts WHERE user_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 300", uid);
+    for (const f of rows) {
+      if (String(f.subject).trim() === subj) {
+        const fm = String(f.statement).match(/^(.{1,24}?)\s*(?:是|就是| means | is )\s*(.{1,120})$/);
+        const obj = fm ? fm[2] : String(f.statement).slice(String(f.subject).length + 1).replace(/^[是就]\s*/, '');
+        if (obj) return { name: false, id: f.id, value: subj + '是' + obj, subj: subj, obj: obj };
+      }
+    }
+    return null;
+  } catch (e) { return null; }
+}
+
 function unknownReply(pack, ctx) {
   const pool = pack.honest;
   let idx = Math.floor(Math.random() * pool.length);
@@ -3513,6 +3541,40 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? sceneTopic.nameEn : sceneTopic.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? sceneTopic.lvEn : sceneTopic.lvZh).replace(/\{text\}/g, scnTxt), thought: reflectIfDue(uid) };
   }
   /* 第77阶段：跨科目仲裁用「实际命中的关键词长度」（_mlen），课名长度（kw[0]）不再参与比较 */
+  /* 理解力：用户自有事实召回——「我最喜欢的颜色是什么」「我叫什么名字」从它记住的事实/记忆里直接答 */
+  const ufRecall = userFactRecall(uid, ns);
+  if (ufRecall) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const en = lang !== 'zh' && lang !== 'xx';
+    const ufRef = ufRecall.id ? { type: 'fact', id: ufRecall.id } : undefined;
+    return { reply: en
+      ? (ufRecall.name ? 'Your name is ' + ufRecall.value + ' - you told me, and I kept it.' : 'I remember: ' + ufRecall.value + '. You taught me this, and I keep what you teach.')
+      : (ufRecall.name ? '你叫' + ufRecall.value + '。你告诉过我的，我一直记着。' : '这个我记得——' + ufRecall.value + '。你教过我的，我都一直记着。'), ref: ufRef, thought: reflectIfDue(uid) };
+  }
+  /* 理解力：复述请求——「用你自己的话解释X」优先从学过的课程卡里用自己的理解答 */
+  const rephraseM = ns.match(/^(?:用你?自己?的(?:话|方式|理解)[，,]?|用你?的(?:话|理解)[，,]?)?(?:解释|讲讲|说说|描述一下|谈谈)(?:一下)?(?:什么是|什么是)?([^，,。？?]{1,16})$/);
+  if (rephraseM && rephraseM[1] && rephraseM[1].length >= 2) {
+    const rpTopic = rephraseM[1].trim();
+    let rpHit = null;
+    for (const nc of NEW_COURSES) {
+      try {
+        const hit = nc.lib.matchTopic(rpTopic);
+        if (hit) { rpHit = hit; break; }
+      } catch (e) {}
+    }
+    const rpSweep = rpHit ? null : knowledgeSweep([rpTopic], lang);
+    if (rpHit || rpSweep) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      const isEn = lang !== 'zh' && lang !== 'xx';
+      const card = rpHit || { nameZh: '', nameEn: '', zh: rpSweep, en: rpSweep };
+      const body = isEn ? String(rpSweep || card.en).slice(0, 300) : String(rpSweep || card.zh).slice(0, 300);
+      return { reply: (isEn ? 'In my own words: ' : '用我自己的话说：') + body, thought: reflectIfDue(uid) };
+    }
+  }
   const mLen = t => (t && t._mlen) || (t ? t.kw[0].length : 0);
   const mathEarly = mathlib.matchTopic(ns);
   /* 第73阶段：八门新课程问答（与既有一问一答课程卡同构） */

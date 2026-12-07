@@ -112,11 +112,35 @@ function solveConditional(ns) {
   return null;
 }
 
+const WEEK_ZH = ['一', '二', '三', '四', '五', '六', '天'];
+const WEEK_EN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+function solveTime(ns) {
+  const q = ns.match(/(再)?过(一|两|二|三|四|五|六|七|八|九|\d+|10)天(?:之)?后?(?:是星期几|是礼拜几|星期几|礼拜几)/);
+  if (!q) return null;
+  const nMap = { '一': 1, '两': 2, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '10': 10 };
+  const nTxt = q[2];
+  const n = nMap[nTxt] || parseInt(nTxt, 10);
+  if (!n) return null;
+  const base = ns.match(/今天(?:是)?(?:星期|礼拜)(一|二|三|四|五|六|天)/);
+  if (!base) {
+    const zh = '要推星期几，我还缺一个前提——今天是星期几？告诉我今天的星期，我就能用「往后数' + n + '天」算出来（星期是7天一循环）。';
+    const en = 'To compute the weekday I need one more premise - what day is today? Given that, I count forward ' + n + ' days (weekdays cycle every 7).';
+    return { zh, en, answer: 'need-base' };
+  }
+  const today = WEEK_ZH.indexOf(base[1]);
+  const target = (today + n) % 7;
+  const zh = '时间推理：今天星期' + WEEK_ZH[today] + '，过' + nTxt + '天就是往后数' + n + '天。星期是7天一循环：星期' + WEEK_ZH[today] + '+7=星期' + WEEK_ZH[today] + '，所以只要看' + (n % 7) + '：星期' + WEEK_ZH[today] + '往后数' + (n % 7) + '天——答案是星期' + WEEK_ZH[target] + '。';
+  const en = 'Time reasoning: today is ' + WEEK_EN[today] + ', ' + n + ' days later. Weekdays cycle every 7, so count ' + (n % 7) + ' forward from ' + WEEK_EN[today] + ' - the answer is ' + WEEK_EN[target] + '.';
+  return { zh, en, answer: '星期' + WEEK_ZH[target] };
+}
+
 function solve(text) {
   const ns = String(text || '');
   try {
     const t = solveTransitive(ns); if (t) return t;
     const c = solveConditional(ns); if (c) return c;
+    const tm = solveTime(ns); if (tm) return tm;
     const s = solveSyllogism(ns); if (s) return s;
   } catch (e) {}
   return null;
