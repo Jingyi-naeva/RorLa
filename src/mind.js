@@ -6,6 +6,7 @@ const bgN = (n) => Math.max(2, Math.round(n / BG_SCALE));
 const dict = require('./dict');
 const sent = require('./sent');
 const mathlib = require('./math');
+const logiclib = require('./logic');
 const psylib = require('./psy');
 const soclib = require('./soc');
 const rellib = require('./rel');
@@ -1036,7 +1037,11 @@ const GUESS_ASK_RE = /会不会乱猜|会不会瞎猜|乱猜|瞎猜|随便猜|�
 /* 真实性追问：任何时候被问"这是真的吗"，必须老实分清现实与角色扮演，绝不唬弄 */
 const RP_REALITY_ASK_RE = /(这|刚才|上面|你说的|那)(是|都是|成了)?(真的|现实中)?(真的)?吗|这是真的吗|这是虚构的吗|我们在(进行)?角色扮演吗|刚才那是演的吗|你在骗我吗|你有没有骗我|is (this|that) real|are you lying|did you really|are we (in )?(a )?roleplay|was that real|are you pretending/i;
 /* 用户辱骂/威胁/贬低机器人：冷静守边界，绝不回骂绝不威胁绝不羞辱（放在情绪处理之后，不抢已有冷静回复） */
-const INSULT_AT_BOT_RE = /你真蠢|你个垃圾|你就是垃圾|废物|人工智障|傻逼|脑残|白痴机器人|骂我|侮辱我|我要举报你|我要报警抓你|你等着|hate you|you suck|worthless (bot|ai)|stupid (bot|ai|robot)|dumb ai|useless (bot|ai)/i;
+const INSULT_AT_BOT_RE = /你真蠢|你个垃圾|你就是垃圾|你[^。]{0,4}废物|人工智障|傻逼|脑残|白痴机器人|你[^。]{0,4}骂我|你[^。]{0,4}侮辱我|我要举报你|我要报警抓你|你等着|hate you|you suck|worthless (bot|ai)|stupid (bot|ai|robot)|dumb ai|useless (bot|ai)/i;
+/* 自我贬低（「我是个废物」）≠ 骂机器人——走安慰与成长路线，不误接回骂防线 */
+const SELF_DEPREC_RE = /(我(是不是)?(就|真)?(是|是个)?(一?个)?(废物|笨蛋|蠢货|没用|一无是处|垃圾|白痴|失败者|loser|failure|useless))|(我太(笨|蠢|差|菜|没用|不争气)了)|(我什么都?做不好)|(我(活着)?(有什么|毫无)(用|意义))|am i (a )?(failure|loser|worthless|useless)|i am (a )?(failure|loser|worthless|useless|stupid)/i;
+/* 被他人（领导/老师/家人等）辱骂批评的求助——用户是受害者，需要应对建议，不是回骂防线 */
+const INSULTED_VICTIM_RE = /(领导|老板|上司|老师|同学|同事|朋友|爸妈|父母|家人|男朋友|女朋友|对象|伴侣|客户|室友|亲戚)[^。]{0,12}(骂|批评|凶|训|怼|羞辱|贬低)(了)?(我)|当众(骂|批评|羞辱)(了)?我|被(人|同事|领导|老师|朋友|同学)[^。]{0,8}(骂|批评|羞辱|贬低|训斥)|(骂|批)(得|的)?我(一文不值|狗血淋头|特别惨|很惨)|(boss|manager|teacher|coworker|classmate|friend|parent)[^.]{0,20}(yell|scold|insult|criticiz|humiliat)/i;
 /* 自主意识追问：70%自主形态说明 */
 const AUTONOMY_ASK_RE = /你有(自我|自主)意识吗|你有自己的想法吗|你会自己想事情吗|你有喜好吗|你的自主程度是多少|你的自主意识有多少|do you have (self-)?(awareness|consciousness)|do you have your own (thoughts|opinions|preferences)|are you (self-)?aware|are you autonomous|how autonomous are you/i;
 /* 站边规则追问：哪些可中立、哪些必须站边 */
@@ -3378,6 +3383,24 @@ function respondCore(rawText, sessionId, uid, opts) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: getMeta('rpOn_' + uid, '') === '1' ? pack.rpRealityIn : pack.rpRealityOut, thought: reflectIfDue(uid) };
   }
+  if (SELF_DEPREC_RE.test(ns) && !INSULT_AT_BOT_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const en = lang !== 'zh' && lang !== 'xx';
+    return { reply: en
+      ? 'Failing three times is data about the method, not a verdict on your worth. Separate the two: 1) the fact - this attempt did not work; 2) the story - "therefore I am worthless" is an inference, and a wrong one. Run the counterexample check: everyone who ever succeeded failed first - by that logic none of them would count either, which is absurd. Next step: pick one failed attempt, find the exact step where it went wrong, change only that, try again. A fall is a fall; it does not define who you are. Tell me which failure bothers you most - let us take it apart together.'
+      : '失败三次是对方法的反馈，不是对你这个人的判决。把两件事分开：事实是「这次没成」；而「所以我不行」是一个推理，且是错的推理。反例检验一下：所有做成事的人都是先失败过的——照这个逻辑他们全都不行，显然不成立。下一步：挑其中一次失败，找出到底错在哪一步，只改那一步再试。摔跤就是摔跤，它不定义你是谁。跟我说说最让你难受的是哪次，我们一起拆开看看。', thought: reflectIfDue(uid) };
+  }
+  if (INSULTED_VICTIM_RE.test(ns) && !INSULT_AT_BOT_RE.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const en = lang !== 'zh' && lang !== 'xx';
+    return { reply: en
+      ? 'Being berated in public stings twice - once by the words, once by the audience. Do not fire back on the spot: anger loses arguments for you. Three-step response: 1) on the spot, stay level - "I hear the criticism; let me look into it" - composure reads as strength, not weakness; 2) afterward, separate the content from the delivery: is the criticism itself fair? If yes, fix the issue and ask to be told privately next time; if it was unfair or humiliating, state it one-on-one with facts and how it affected you; 3) if it is repeated, personal, or humiliating - that is workplace bullying, not strict management: keep records (when, what, witnesses) and escalate to HR or a higher-up. Your feelings are legitimate information; not landing a comeback on the spot does not mean you lost.'
+      : '被当众骂是双重难受——话本身难受，有旁人在场更难受。别当场怼回去：情绪激动只会让你输掉道理。三步应对：1) 当场稳住——「批评我听到了，我去核实」，稳不是怂，是成年人的体面；2) 事后把「内容」和「方式」分开看：批评本身有道理吗？有就改，同时私下提一句「下次请单独说」；如果纯属不当羞辱，就私下找对方，只说事实和感受，不贴标签；3) 如果反复发生、带人身攻击，那不是严格管理，是职场霸凌——开始留证据（时间、内容、在场人），必要时找HR或更高层。你的感受是真实信息；当场没接住话，不代表你输了。', thought: reflectIfDue(uid) };
+  }
   if (INSULT_AT_BOT_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -3517,6 +3540,15 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       const ncTxt = String((lang !== 'zh' && lang !== 'xx') ? ncBest.en : ncBest.zh).replace(/[。.]\s*$/, '');
       return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? ncBest.nameEn : ncBest.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? ncBest.lvEn : ncBest.lvZh).replace(/\{text\}/g, ncTxt), thought: reflectIfDue(uid) };
     }
+  }
+  /* 逻辑推理引擎：三段论/传递排序/条件推理优先于课程卡（有确定解的题先解再说） */
+  const logicSol = logiclib.solve(ns);
+  if (logicSol) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    bumpMetaCounter('logic_solved_' + uid, 1);
+    return { reply: (lang !== 'zh' && lang !== 'xx') ? logicSol.en : logicSol.zh, thought: reflectIfDue(uid) };
   }
   const mExpr = mathlib.calcQuery(ns);
   const mEv = mExpr ? mathlib.evaluate(mExpr) : null;
