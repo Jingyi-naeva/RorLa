@@ -3340,6 +3340,11 @@ function respondCore(rawText, sessionId, uid, opts) {
       } catch (e) {}
     }
   }
+  /* 知识来源自述：'你的知识是从哪来的' */
+  if (/你的知识是从哪来|知识从哪来|你是怎么学会的|怎么学会这些|你的知识怎么来的|怎么学会这么多/.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    return { reply: '我的知识有两部分：一部分是创始人预装的课程卡——字典、百科、数学这些打底；另一部分是在和用户的对话里现学的。但界线我守得很清：用户教的我只记成「这个用户说的」，不当作全局事实，被证明错了我就改，错的声明我不会学进记忆。', thought: reflectIfDue(uid) };
+  }
   /* 单位换算直答：1公里等于多少米/2小时等于多少分钟/100摄氏度等于多少华氏度 */
   {
     const URE = /([0-9]+(?:\.[0-9]+)?)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度|度)\s*(?:等于|是|换算成?|折算成?)\s*(?:多少|几)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度)(?:\?|\uff1f|吗|呢)?\s*$/;
@@ -3359,9 +3364,17 @@ function respondCore(rawText, sessionId, uid, opts) {
   }
   /* 简单加减文字题：我有3个苹果，妈妈又给了我5个，一共有几个 */
   {
-    if (/一共|总共|合计|还剩|剩下/.test(ns) && !/其中/.test(ns) && /(几|多少)/.test(ns)) {
+    if (/一共|总共|合计|还剩|剩下|每人|平均/.test(ns) && !/其中/.test(ns) && /(几|多少)/.test(ns)) {
       const nums = (ns.match(/[0-9]+(?:\.[0-9]+)?/g) || []).map(Number).filter(n => n <= 1000000);
       if (nums.length === 2) {
+        const bigN = Math.max(nums[0], nums[1]), smallN = Math.min(nums[0], nums[1]);
+        if (/平均分|平均每|每人分|分给/.test(ns) && bigN >= smallN && smallN > 0) {
+          const q = Math.floor(bigN / smallN), rem = bigN % smallN;
+          return { reply: bigN + ' ÷ ' + smallN + ' = ' + q + (rem ? ' 余 ' + rem : '') + '——平均分用除法。验算：' + q + ' × ' + smallN + (rem ? ' + ' + rem : '') + ' = ' + bigN + '，对得上。', thought: reflectIfDue(uid) };
+        }
+        if (/每|一盘有|一箱有|一盒有|一袋有|一组有|一行有|一层有/.test(ns) && /一共|总共|合计/.test(ns) && !/又|再|还有|加上/.test(ns)) {
+          return { reply: nums[0] + ' × ' + nums[1] + ' = ' + (nums[0] * nums[1]) + '——每份数量乘份数，用乘法。验算：' + (nums[0] * nums[1]) + ' ÷ ' + nums[1] + ' = ' + nums[0] + '，对得上。', thought: reflectIfDue(uid) };
+        }
         if ((/又|再|还有|加上|多/.test(ns)) && /一共|总共|合计/.test(ns)) {
           return { reply: nums[0] + ' + ' + nums[1] + ' = ' + (nums[0] + nums[1]) + '——你说的情境是把两部分合起来，用加法。验算：从' + (nums[0] + nums[1]) + '里拿走' + nums[1] + '，回到' + nums[0] + '，对得上。', thought: reflectIfDue(uid) };
         }
@@ -3917,7 +3930,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     /* 第80阶段：裸「什么/吗」只有命中课程关键词≥3字（人活着有什么意义/性格会变吗/钱重要吗）才进仲裁，
        且不是「是…吗」谓词问（薛定谔的猫是程序员吗）——单字关键词（猫喜欢吃什么）仍走诚实-未知 */
     const courseAskOk = COURSE_ASK_RE.test(ns)
-      || ((ns.includes("什么") || /[吗？?]s*$/.test(ns) || ns.includes("有哪些") || ns.includes("教我") || ns.includes("想学") || ns.includes("我要学") || ns.includes("怎么说") || ns.includes("来一句") || ns.includes("告诉我") || ns.includes("关于") || ns.includes("介绍") || ns.includes("讲讲") || ns.includes("说说") || /^(hola|bonjour|salut|hallo|ciao|ol\u00e1|ola|merhaba|privet|xin chao)/i.test(ns) || /(\u3053\u3093\u306b\u3061\u306f|\uc548\ub155\ud558\uc138\uc694|\u0645\u0631\u062d\u0628\u0627|\u0928\u092e\u0938\u094d\u0924\u0947|\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35)/.test(ns) || /(ですか|ますか|でしょうか|인가요|입니까|무엇인가요|か|吗)s*$/.test(ns)) && ncBest && (mLen(ncBest) >= 3 || (mLen(ncBest) >= 2 && (ns.includes("告诉我") || ns.includes("关于") || ns.includes("介绍") || ns.includes("讲讲") || ns.includes("说说"))))
+      || ((ns.includes("什么") || /[吗？?]s*$/.test(ns) || ns.includes("有哪些") || ns.includes("教我") || ns.includes("想学") || ns.includes("我要学") || ns.includes("讲个") || ns.includes("说个") || ns.includes("来个") || ns.includes("怎么说") || ns.includes("来一句") || ns.includes("告诉我") || ns.includes("关于") || ns.includes("介绍") || ns.includes("讲讲") || ns.includes("说说") || /^(hola|bonjour|salut|hallo|ciao|ol\u00e1|ola|merhaba|privet|xin chao)/i.test(ns) || /(\u3053\u3093\u306b\u3061\u306f|\uc548\ub155\ud558\uc138\uc694|\u0645\u0631\u062d\u0628\u0627|\u0928\u092e\u0938\u094d\u0924\u0947|\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35)/.test(ns) || /(ですか|ますか|でしょうか|인가요|입니까|무엇인가요|か|吗)s*$/.test(ns)) && ncBest && (mLen(ncBest) >= 3 || (mLen(ncBest) >= 2 && (ns.includes("告诉我") || ns.includes("关于") || ns.includes("介绍") || ns.includes("讲讲") || ns.includes("说说"))))
         && (!parsePredicateQuestion(ns) || ncBest.kw.some(function (k) { return /吗$/.test(k) && ns.indexOf(k) >= 0; })));
     if (ncBest && !getMeta('loveMode_' + uid, '') && !qaEarly && !PRIVACY_Q_RE.test(ns) && courseAskOk
       && (!pTopicEarly || mLen(pTopicEarly) <= mLen(ncBest))
