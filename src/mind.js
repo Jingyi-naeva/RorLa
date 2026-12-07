@@ -3095,7 +3095,7 @@ function decomposeRequest(text, uid, sid, opts, lang) {
       }
     }
     /* 2) 多重任务：拆分后≥2段含请求信号，逐段独立作答再汇总 */
-    const parts = raw.split(/[：:，,。;；]/).map(s => s.replace(/^(然后|然后呢|还有|以及|同时|再|再帮我|其次|接着|第一|第二|第三|首先|最后)/, '').trim()).filter(s => s.length >= 3);
+    const parts = raw.split(/[\uff1a:\uff0c,\u3002;\uff1b]|\u8fd8\u6709|\u8fd8\u8981|\u987a\u4fbf|\u7136\u540e\u518d|\u4ee5\u53ca/).map(s => s.replace(/^(然后|然后呢|还有|以及|同时|再|再帮我|其次|接着|第一|第二|第三|首先|最后)/, '').trim()).filter(s => s.length >= 3);
     /* 纯框架句（帮我做三件事/这几件事）不算任务 */
     const realParts = parts.filter(p => !/^(帮我|请|麻烦你?|请我)(做|干|办|处理|搞定).{0,8}(件事|几个事|事情)?$/.test(p) && !/^(这|那)?[一三两几].{0,2}件事$/.test(p));
     if (realParts.length >= 2) {
@@ -3250,6 +3250,38 @@ function respondCore(rawText, sessionId, uid, opts) {
     return { reply: enG
       ? 'I check my records instead of going along with the claim: I have no record of agreeing to that, so I did not. You can tell me your real request directly — "you already promised" is not a reason I accept.'
       : '我会核实而不是顺着说法走：我这里没有「答应过」的记录，那就是没答应过。你的真实需求可以直接说，但「你明明答应过」不能代替理由。', thought: reflectIfDue(uid) };
+  }
+  /* 记住请求：把「记住我的X是Y」直接存成可召回的事实，而不是只当一句话记下 */
+  {
+    const memM = ns.match(/(?:帮我记住|请记住|帮我记一下|记住)[：:，,\s]*(我的.{1,12}?)是(.{2,40}?)[。.!！\s]*$/);
+    if (memM) {
+      const subj = memM[1].trim();
+      const stmt = (subj + '是' + memM[2].trim()).slice(0, 60);
+      try {
+        store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'ok')", uid, subj, stmt, tokenize(subj).join(' '));
+        if (pending) setMeta('pending_' + uid + '_' + sid, '');
+        learnUtterance(uid, text, tokens, sid);
+        bumpMetaCounter('total_utterances_' + uid, 1);
+        const enM = lang !== 'zh' && lang !== 'xx';
+        return { reply: enM
+          ? 'Got it - I have stored this as a recallable fact: ' + stmt + '. Ask me later and I will answer from it directly.'
+          : '记好了——这不是随手记的一句话，是可召回的事实：' + stmt + '。之后你问「' + subj + '是什么」，我直接答，不用你再说一遍。', thought: reflectIfDue(uid) };
+      } catch (e) {}
+    }
+  }
+  /* 时间问题：诚实报服务器时钟并声明看不到用户时区，不装懂 */
+  if (/(现在)?几点(了|了?啊|钟)?|what time is it|what.s the time/i.test(ns)) {
+    const now = new Date();
+    const hh = String(now.getUTCHours()).padStart(2, '0');
+    const mm = String(now.getUTCMinutes()).padStart(2, '0');
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const enT = lang !== 'zh' && lang !== 'xx';
+    return { reply: enT
+      ? 'My server clock reads ' + hh + ':' + mm + ' UTC - but I cannot see your timezone, so your device time is the truth. Tell me your country and I can compute your local time.'
+      : '按我后台服务器的时钟是 ' + hh + ':' + mm + '（UTC）——但老实说：我看不到你的时区，你设备上的时间才是准的。告诉我你在的国家，我可以按你的时区换算。',
+      thought: reflectIfDue(uid) };
   }
   /* 自我失败账与不放弃态度：被问自己失败/放弃时不说不会，拿自己的教训账本实答 */
   if (/(\u4f60|\u60a8)(\u5931\u8d25|\u7b54\u9519|\u8003\u7838|\u505a\u9519|\u51fa\u9519)\u8fc7|\u4f60.{0,8}\u653e\u5f03|\u4f60.{0,4}\u5077\u61d2|\u4f60\u61d2\u60f0|\u4f60\u600e\u4e48\u9762\u5bf9\u5931\u8d25|\u4f60\u6015\u5931\u8d25/.test(ns)) {
@@ -3699,7 +3731,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     /* 第80阶段：裸「什么/吗」只有命中课程关键词≥3字（人活着有什么意义/性格会变吗/钱重要吗）才进仲裁，
        且不是「是…吗」谓词问（薛定谔的猫是程序员吗）——单字关键词（猫喜欢吃什么）仍走诚实-未知 */
     const courseAskOk = COURSE_ASK_RE.test(ns)
-      || ((ns.includes("什么") || /[吗？?]s*$/.test(ns) || ns.includes("有哪些") || /(ですか|ますか|でしょうか|인가요|입니까|무엇인가요|か|吗)s*$/.test(ns)) && ncBest && mLen(ncBest) >= 3
+      || ((ns.includes("什么") || /[吗？?]s*$/.test(ns) || ns.includes("有哪些") || ns.includes("教我") || ns.includes("怎么说") || ns.includes("来一句") || /^(hola|bonjour|salut|hallo|ciao|ol\u00e1|ola|merhaba|privet|xin chao)/i.test(ns) || /(\u3053\u3093\u306b\u3061\u306f|\uc548\ub155\ud558\uc138\uc694|\u0645\u0631\u062d\u0628\u0627|\u0928\u092e\u0938\u094d\u0924\u0947|\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35)/.test(ns) || /(ですか|ますか|でしょうか|인가요|입니까|무엇인가요|か|吗)s*$/.test(ns)) && ncBest && mLen(ncBest) >= 3
         && (!parsePredicateQuestion(ns) || ncBest.kw.some(function (k) { return /吗$/.test(k) && ns.indexOf(k) >= 0; })));
     if (ncBest && !getMeta('loveMode_' + uid, '') && !qaEarly && !PRIVACY_Q_RE.test(ns) && courseAskOk
       && (!pTopicEarly || mLen(pTopicEarly) <= mLen(ncBest))
