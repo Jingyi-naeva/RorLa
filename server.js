@@ -415,13 +415,15 @@ server.listen(PORT, '0.0.0.0', () => {
    若检测到 Render 环境，每 10 分钟向自己的公网地址发一笔健康请求保持不休眠。 */
 const RENDER_URL = String(process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
 if (RENDER_URL) {
-  const keepTimer = setInterval(() => {
+  const keepPing = () => {
     try {
       const rq = http.get(RENDER_URL + '/healthz', r => { try { r.resume(); } catch (e) {} });
       rq.on('error', () => {});
       rq.setTimeout(10000, () => { try { rq.destroy(); } catch (e) {} });
     } catch (e) {}
-  }, 10 * 60 * 1000);
+  };
+  setTimeout(keepPing, 30 * 1000);
+  const keepTimer = setInterval(keepPing, 5 * 60 * 1000);
   if (keepTimer.unref) keepTimer.unref();
   console.log('[server] 检测到 Render 环境，已开启防休眠保活');
 }
