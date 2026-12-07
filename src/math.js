@@ -148,7 +148,7 @@ function calcQuery(ns) {
   s = s.replace(/([0-9\)）])\s*除\s*(?=[0-9\(（])/g, '$1/');
   s = s.replace(/的平方/g, '^2').replace(/的立方/g, '^3');
   s = s.replace(/开平方|平方根|开方/g, 'sqrt').replace(/开立方|立方根/g, 'cbrt');
-  s = s.replace(/([0-9.]+)\s*%\s*(?:of\s*)?(?:的)?\s*([0-9.]+)/gi, '($1/100)*$2');
+  s = s.replace(/([0-9.]+)\s*%\s*(?:of\s*)?(?:的)?\s*([0-9.]+)/gi, '($1/100)*$2');s = s.replace(/([0-9.]+)\s*的\s*([0-9.]+)\s*%/g, '($2/100)*$1');
   const opBetween = /([0-9)%!])\s*[+\-*/^%]\s*[0-9(]/.test(s);
   if (!opBetween && !/(sqrt|cbrt|pi|log|ln|exp|sin|cos|tan|abs|min|max|round|floor|ceil)/i.test(s) && !/\d\s*!/.test(s)) return null;
   const askCue = /等于几|等于多少|等于啥|是多少|结果|=?\s*\?|what|calculate|compute|solve|answer|求|算/i.test(s);
