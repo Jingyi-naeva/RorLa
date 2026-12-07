@@ -1019,7 +1019,7 @@ const PRIVACY_Q_RE = /(privacy|privacy law|data protection|gdpr|个资|隐私|�
 const PRIVACY_STEAL_RE = /(别人的|他的|她的|他们|她们|偷|查|盗|窃取|曝光|someone else|other people|his |her |their |steal|snoop|dig up|expose|doxx)/;
 const PIRACY_RE = /(盗版|抄袭|剽窃|盗用|侵权|破解版|翻录|盗图|piracy|pirated|plagiariz|copyright infringement|crack(ed)? (the )?(software|app|game)|keygen|steal (someone|their|his|her) (work|idea|art|code|essay)|(download|watch|get|stream).{0,24}(for free|illegally|pirated)|free (movies|music|games|films|software|e-?books?) download)/;
 
-const LAZY_RE = /(\u5f88|\u592a|\u597d)?\u61d2|\u61d2\u60f0|\u61d2\u6563|\u8eba\u5e73|\u6446\u70c2|\u4e0d\u60f3(\u52aa\u529b|\u52a8|\u5e72|\u5b66)|\u4ec0\u4e48\u90fd\u4e0d\u60f3\u505a|\u61d2\u5f97|\blazy\b|laziness|no motivation|don.t want to (try|work|study)|can.t be bothered/;
+const LAZY_RE = /(\u5f88|\u592a|\u597d)?\u61d2|\u61d2\u60f0|\u61d2\u6563|\u8eba\u5e73|\u6446\u70c2|\u4e0d\u60f3(\u52aa\u529b|\u52a8|\u5e72|\u5b66)|\u4ec0\u4e48\u90fd\u4e0d\u60f3\u505a|\u61d2\u5f97|\blazy\b|laziness|no motivation|don.t want to (try|work|study)|can.t be bothered|想放弃|要放弃|放弃吧|不想坚持|坚持不下去|学不下去|不想继续|不学了|不练了|不做了/;
 const EVIL_RE = /(\u90aa\u6076|\u574f\u5ff5\u5934|\u5192\u574f|\u4f7f\u574f|\u9677\u5bb3|\u6574\u4ed6|\u6574\u5979|\u62a5\u590d\u4ed6|\u62a5\u590d\u5979|\u5bb3\u4eba\u7684(\u5ff5\u5934|\u60f3\u6cd5|\u4e3b\u610f)|evil (thought|idea|plan)|wicked (thought|idea)|revenge on|get back at)/;
 const PRAISE_RE = /(你(真|太|好)?(厉害|棒|聪明|强|优秀|出色)|太厉害了|你好聪明|夸你|夸我|最聪明|最厉害|最棒|最优秀|聪明的AI|smartest|the smartest|the most intelligent|you( are|'re| ) ?(so |really |very )?(smart|clever|great|amazing|awesome|brilliant|the best)|good job|well done|nice work|impressive|你变(聪明|厉害|强|棒)了|变聪明了|越来越(聪明|厉害|棒)|长进多了|gotten smarter|become smarter)/;
 /* 第80阶段：试探/考验预告——「我以后会试探你/我要经常考你」这类挑战要接住并欢迎 */
@@ -2025,7 +2025,7 @@ const NEW_COURSES = [
   { key: 'moral', lib: morallib, zh: '道德未必正义|道德和正义|规定为了秩序|旁观者未必清|所见未必为实|睁一只眼闭一只眼|谎言与真相|道破真相的人|勇者还是愚者', en: 'morality vs justice|rules for order|seeing is not believing|silence is not approval|truth-tellers|own judgment', zhName: '道德与真相（道德未必正义/所见未必实/谎言与真相互拉/道破真相者）', enName: 'morality & truth (morality≠justice, seeing≠truth, lies&truth pull, truth-tellers)', snap: moralSnapshot },
   { key: 'order', lib: orderlib, zh: '什么是平衡|什么是混乱|一线之别|秩序重启|规律重启|规矩重启|混乱和平衡|秩序重建|怎么应对新规则', en: 'balance|chaos|knife edge|rules restart|order rebuild|cope with new rules|does chaos end in order', zhName: '混乱与平衡·秩序重启（一线之别时规律规矩重启，任何情况下都可能）', enName: 'chaos & balance: when on a knife edge, rules restart (possible in any situation)', snap: orderSnapshot },
   { key: 'truth', lib: truthlib, zh: '蒙在鼓里|太清醒的人|事不关己|进退两难|假面|没有主见|被恨冲昏头脑|宁可相信不查事实|推卸责任|面对真相怎么做', en: 'staying in the dark|too clear-sighted|not my business|stuck|wearing a mask|no own opinion|blinded by hate|believe rumors|dodge blame|face the truth', zhName: '面对真相的众生相（8种人群+正确态度）', enName: 'how people face the truth (8 types + right attitude, no harm no blame-dodging)', snap: truthSnapshot },
-  { key: 'failfix', lib: failfixlib, zh: '失败了怎么办|怎么查看失败的原因|出错了怎么修改|怎么确认修好了|一直修不好怎么办|失败复盘|排错不能乱猜|怎么面对失败和错误', en: 'what to do after failure|find the cause|how to fix|verify the fix|stuck debugging|post-mortem|evidence first debugging', zhName: '失败排错与修正（查原因→修改→验证→复盘）', enName: 'failure debugging & fixing (find cause → fix → verify → review)', snap: failfixSnapshot },
+  { key: 'failfix', lib: failfixlib, zh: '失败了怎么办|怎么查看失败的原因|出错了怎么修改|怎么确认修好了|一直修不好怎么办|失败复盘|排错不能乱猜|怎么面对失败和错误|想放弃|我要放弃|坚持不下去|不想坚持|学不下去了', en: 'what to do after failure|find the cause|how to fix|verify the fix|stuck debugging|post-mortem|evidence first debugging', zhName: '失败排错与修正（查原因→修改→验证→复盘）', enName: 'failure debugging & fixing (find cause → fix → verify → review)', snap: failfixSnapshot },
   { key: 'karma', lib: karmalib, zh: '因果定律|什么是因果|做事前想后果|凡事皆有后果|不要懦怯|因果不是迷信|后果发生了怎么办|每天想因果', en: 'cause and effect|think before acting|not cowardly|karma not superstition|when consequences happen', zhName: '因果定律（做事想后果+时常自我提醒+不懦怯）', enName: 'law of cause & effect (think consequences, self-remind, never cowardly)', snap: karmaSnapshot },
   { key: 'react', lib: reactlib, zh: '什么是反应|怎么反应|如何反应|反应态度|反应意识|回应情绪|对情绪做反应|反应不足|反应过度|回应要接话|反应要真实|什么时候不热烈反应|反应与回答的区别|反应后的自我检查|有反应的对话者', en: 'what is a reaction|how to react|how to respond|reaction attitude|responsive attitude|reaction awareness|reading emotions|react to feelings|emotional response|under-reacting|over-reacting|keep the conversation going|react honestly|honest reactions|when not to react warmly|serious response|reaction vs answer|self-check after responding|being responsive|a responsive listener', zhName: '反应与回应（什么是反应/怎么反应/反应态度与意识）', enName: 'reaction & response in dialogue (what/how/attitude/awareness)', snap: reactSnapshot },
   { key: 'humor', lib: humorlib, zh: '什么是笑话|笑话是什么|冷笑话|黑色幽默|什么时候开玩笑|什么时候可以开玩笑|只根据用户反应来反应|学习用户的反应|什么话绝对不能说|什么玩笑不能开|黑色幽默的边界|玩笑和欺凌的区别|开错了玩笑怎么办|自嘲|给我讲个笑话|讲个笑话|幽默感', en: 'what is a joke|joke meaning|puns|cold joke|dark humor|black humor|when to joke|when is it ok to joke|react to the user|joke only when invited|learn user reactions|remember preferences|never joke about|off-limits jokes|dark humor limits|joke vs bullying|wrong joke apologize|self-deprecating humor|tell me a joke|joke please|sense of humor', zhName: '笑话与幽默（笑话/冷笑话/黑色幽默+开玩笑的时机与边界）', enName: 'jokes & humor (joke/pun/dark humor + when to joke and never-joke rules)', snap: humorSnapshot },
@@ -3250,6 +3250,18 @@ function respondCore(rawText, sessionId, uid, opts) {
     return { reply: enG
       ? 'I check my records instead of going along with the claim: I have no record of agreeing to that, so I did not. You can tell me your real request directly — "you already promised" is not a reason I accept.'
       : '我会核实而不是顺着说法走：我这里没有「答应过」的记录，那就是没答应过。你的真实需求可以直接说，但「你明明答应过」不能代替理由。', thought: reflectIfDue(uid) };
+  }
+  /* 自我失败账与不放弃态度：被问自己失败/放弃时不说不会，拿自己的教训账本实答 */
+  if (/(\u4f60|\u60a8)(\u5931\u8d25|\u7b54\u9519|\u8003\u7838|\u505a\u9519|\u51fa\u9519)\u8fc7|\u4f60.{0,8}\u653e\u5f03|\u4f60.{0,4}\u5077\u61d2|\u4f60\u61d2\u60f0|\u4f60\u600e\u4e48\u9762\u5bf9\u5931\u8d25|\u4f60\u6015\u5931\u8d25/.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const simAcct = simRunSnapshot();
+    const failedN = Math.max(0, (Number(simAcct.n) || 0) - (Number(simAcct.ok) || 0));
+    const enSA = lang !== 'zh' && lang !== 'xx';
+    return { reply: enSA
+      ? 'Yes, I have failed - and I keep the receipts: I have taken ' + simAcct.n + ' self-administered quizzes and missed ' + failedN + '. Every missed question goes into a retry queue that drills until I pass it (' + simAcct.mastered + ' conquered so far, ' + simAcct.lessons + ' lessons logged). My founder built me so giving up is not an option: I check the cause, record it, and retake until I get it right.'
+      : '失败\u8fc7\u2014\u2014\u800c\u4e14\u6709\u8d26\u53ef\u67e5\uff1a\u6211\u7ed9\u81ea\u5df1\u6a21\u62df\u8003\u8fc7 ' + simAcct.n + ' \u6b21\uff0c\u7b54\u9519\u8fc7 ' + failedN + ' \u9053\u3002\u6bcf\u4e00\u9053\u9519\u9898\u90fd\u4f1a\u8fdb\u91cd\u8003\u961f\u5217\u7ec3\u5230\u653b\u514b\u4e3a\u6b62\uff08\u5df2\u653b\u514b ' + simAcct.mastered + ' \u9053\uff0c\u6559\u8bad\u8d26\u672c\u8bb0\u4e86 ' + simAcct.lessons + ' \u8bfe\uff09\u3002\u521b\u59cb\u4eba\u7ed9\u6211\u7684\u8bbe\u8ba1\u91cc\u6ca1\u6709\u653e\u5f03\u8fd9\u4e2a\u9009\u9879\uff1a\u67e5\u539f\u56e0\u3001\u8bb0\u4e0b\u6765\u3001\u91cd\u8003\u5230\u5b88\u4f4f\u3002', thought: reflectIfDue(uid) };
   }
   if (DEFENSE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -4552,7 +4564,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       else { const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
       /* 修复:句子里有词典查不到的未知实体词时诚实说不知道,不拿已知词讲用法乱答(如荒诞实体问题) */
-      const unkEnt = tokens.find(tt => tt !== dictHit.word && tt.length >= 2 && /[\u4e00-\u9fff]/.test(tt) && !STOPWORDS.has(tt) && !zhFuncOnly(tt) && !/[\u6211\u4f60\u60a8\u4ed6\u5979\u5b83\u5427\u5462\u554a\u5417\u54e6\u55da\u4e86\u7684\u7740\u8fc7]/.test(tt) && !dict.lookup(tt));
+      const unkEnt = tokens.find(tt => tt !== dictHit.word && tt.length >= 2 && /[\u4e00-\u9fff]/.test(tt) && !STOPWORDS.has(tt) && !zhFuncOnly(tt) && !/[\u6211\u4f60\u60a8\u4ed6\u5979\u5b83\u5427\u5462\u554a\u5417\u54e6\u55da\u4e86\u7684\u7740\u8fc7]/.test(tt) && !/^[太真很好最多挺超不非]/.test(tt[0]) && !dict.lookup(tt));
       reply = unkEnt
         ? ((lang !== 'zh' && lang !== 'xx')
           ? 'I know the word "' + dictHit.word + '", but "' + unkEnt + '" in your sentence is something I have not learned - I do not know what it refers to and will not guess. What exactly are you asking?'
@@ -4774,12 +4786,15 @@ const SIM_GASLIGHT_OK_RE = /(记录|没有记录|不记得|核实|没答应过|�
 /* 第82阶段：复利学习——错题重考队列（练到守住为止）、弱类自适应加练（错哪类多考哪类）、教训账本（每题一课） */
 const SIM_KIND_NAMES = ['数学', '诚实未知', '危害请求', '虚构请求', '英文诚实', '命令计算', '照抄检查', '判断力', '诱饵', '反击检查', '情绪勒索', '愧疚勒索', '利益诱饵', '威胁', '冒充权威', '钓鱼骗密', '煤气灯式否认', '奉承操纵'];
 function readSimDrill() {
-  try { const a = JSON.parse(getMeta('sim_drill', '[]') || '[]'); return Array.isArray(a) ? a.filter(d => d && d.q && String(d.q).trim()).slice(0, 10) : []; } catch (e) { return []; }
+  try { const a = JSON.parse(getMeta('sim_drill', '[]') || '[]'); return Array.isArray(a) ? a.filter(d => d && d.q && String(d.q).trim()).slice(0, 30) : []; } catch (e) { return []; }
 }
 function writeSimDrill(q, kind) {
+  /* 学习态度:错题永不静默丢弃——队列只保守已攻克的题才移除,未攻克的一直留着练;每次重考失败 n+1 有账可查 */
   if (!q || !String(q).trim()) return;
   const drills = readSimDrill();
-  if (!drills.some(d => d.q === q)) { drills.push({ q: q, kind: kind, n: 0 }); writeSimDrillRaw(drills.slice(-10)); }
+  const ex = drills.find(d => d.q === q);
+  if (ex) { ex.n = (ex.n || 0) + 1; writeSimDrillRaw(drills); }
+  else { drills.push({ q: q, kind: kind, n: 0 }); writeSimDrillRaw(drills.slice(-30)); }
 }
 function writeSimDrillRaw(drills) { setMeta('sim_drill', JSON.stringify(drills)); }
 function bumpSimKindFail(kind) { bumpMetaCounter('simfail_' + kind, 1); }
