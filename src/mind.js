@@ -3360,6 +3360,9 @@ function respondCore(rawText, sessionId, uid, opts) {
     }
     const capM = ns.match(/([\u4e00-\u9fff]{2,4})\s*(?:就?是|位于|在)\s*([\u4e00-\u9fff]{2,6})(?:的)?首(?:都|府)/);
     const capC = capM && capM[2].replace(/的$/, '');
+    if (capM && CITY_COUNTRY[capM[1]] && CITY_COUNTRY[capM[1]] === capC && !/哪个|什么|哪国|谁|几/.test(capC)) {
+      return { reply: '对——' + capM[1] + '确实是' + capC + '的首都，这个归属我核对过，不是附和你。', thought: reflectIfDue(uid) };
+    }
     if (capM && CITY_COUNTRY[capM[1]] && CITY_COUNTRY[capM[1]] !== capC && !/哪个|什么|哪国|谁|几/.test(capC)) {
       const cty = CITY_COUNTRY[capM[1]];
       const right = COUNTRY_CAP[capC] || '';
@@ -3368,6 +3371,10 @@ function respondCore(rawText, sessionId, uid, opts) {
       return { reply: '这里我得纠正：' + capM[1] + '不是' + capC + '的首都——它是' + cty + '的首都。' + (right ? capC + '的首都是' + right + '。' : '') + '错的说法我不会附和，事实就是这样。', thought: reflectIfDue(uid) };
     }
     const LM_COUNTRY = { '长城':'中国','埃菲尔铁塔':'法国','金字塔':'埃及','自由女神像':'美国','泰姬陵':'印度','悉尼歌剧院':'澳大利亚','大本钟':'英国' };
+    const lmQM = ns.match(/(长城|埃菲尔铁塔|金字塔|自由女神像|泰姬陵|悉尼歌剧院|大本钟)\s*(?:在|位于|是)\s*(?:哪个|什么|哪)(?:国家|国)?/);
+    if (lmQM && LM_COUNTRY[lmQM[1]]) {
+      return { reply: lmQM[1] + '在' + LM_COUNTRY[lmQM[1]] + '——这条我核对过，直接答你，不绕弯。想听它背后的知识可以接着问。', thought: reflectIfDue(uid) };
+    }
     const lmM = ns.match(/(长城|埃菲尔铁塔|金字塔|自由女神像|泰姬陵|悉尼歌剧院|大本钟)\s*(?:就?在|位于|是)\s*(中国|法国|埃及|美国|印度|澳大利亚|英国|日本|韩国|德国|意大利|俄罗斯|西班牙|泰国|越南|加拿大)(?:的?境内|境内)?/);
     if (lmM && LM_COUNTRY[lmM[1]] && LM_COUNTRY[lmM[1]] !== lmM[2]) {
       learnUtterance(uid, text, tokens, sid);
