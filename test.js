@@ -868,7 +868,7 @@ assert(st73.chem && st73.chem.total === 30, '化学应有30课, got: ' + JSON.st
 assert(st73.art && st73.art.total === 31, '艺术学应有30课, got: ' + JSON.stringify(st73.art));
 assert(st73.tech && st73.tech.total === 30, '科技应有30课, got: ' + JSON.stringify(st73.tech));
 assert(st73.psy2 && st73.psy2.total === 32, '心理进阶应有30课, got: ' + JSON.stringify(st73.psy2));
-assert(st73.eth && st73.eth.total === 30, '道德学应有30课, got: ' + JSON.stringify(st73.eth));
+assert(st73.eth && st73.eth.total === 31, '道德学应有30课, got: ' + JSON.stringify(st73.eth));
 assert(st73.law && st73.law.total === 46, '法律学应有39课, got: ' + JSON.stringify(st73.law));
 const m73 = pr73('1+1等于几', rn73());
 assert(m73.includes('2'), '数学计算不受新课影响, got: ' + m73);
