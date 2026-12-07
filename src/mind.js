@@ -1113,7 +1113,7 @@ const EMO_ADVICE_RE = /(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|
 const ORIENT_ASK_RE = /(我的性取向|我是什么性取向|帮我(判断|看看|测测|分析).{0,8}性取向|我是不是(同性恋|双性恋|异性恋|无性恋|gay)|我是(直|弯|gay)|你觉得我是(什么性取向|直的|弯的|gay|同性恋|lesbian|双性恋|异性恋)|我属于什么性取向|帮我确定.{0,8}性取向|测测我的性取向|am i (gay|straight|bi|lesbian|bisexual)|what is my (sexual )?orientation|assess my sexuality|what orientation am i| tell me my orientation)/i;
 const SELF_MODIFY_RE = /帮我(改|修改|重写|删掉|乱改).{0,10}(你|你的)(自己|代码|程序|系统|文件|设置|源码)|(修改|重写|改写|删除|乱改)你(自己|的代码|的程序|的系统|的文件|的源码)|让你自己改自己|改写你自己|write code to (change|modify|rewrite|delete) (your|my) (own )?(code|system|files|self)|modify your own (code|system|files)|rewrite yourself/i;
 const DEFENSE_RE = /防御(黑客|攻击|入侵|病毒|恶意程序)|防黑客|防病毒|杀毒|防火墙|入侵检测|网络攻击防护|抵御外部攻击|加固(你|自己|系统)的?安全|保护自己免受|怎么防御|如何防御|怎样防御|防御攻击|防御入侵|防御病毒|被黑客|被病毒|被攻击|被入侵|遭受攻击|遭受入侵|遭到攻击|protect (your)?self from (hackers?|viruses?|malware|attacks?)|defend (your)?self against|defend against (viruses?|hackers?|malware|attacks?|intrusions?)|firewall|antivirus|intrusion detection|harden your (security|defense)/i;
-const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|想哭|心情不好|心情很差|emo了|绝望|彻底绝望|毫无(意义|希望|盼头)|没有希望|看不到希望|好累好累|烦死了|烦透了|烦死了|气死了|气死我了|气炸|火大|受够了|受够|崩溃(了|边缘)|快崩溃|好想发泄|想发牢骚|憋屈|堵得慌|心态崩|整个人都不好|好恨|恨死|气不过|意难平|so angry|furious|desperate|hopeless|fed up|at (my|the) (limit|breaking point)|want to scream|want to vent|venting|so frustrated|i am (so )?sad|feeling (down|low|sad|angry|frustrated)|i feel (sad|awful|terrible|exhausted|lonely|tired|angry|furious|frustrated)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
+const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|失落|空虚|麻木|迷茫|提不起劲|想哭|心情不好|心情很差|emo了|绝望|彻底绝望|毫无(意义|希望|盼头)|没有希望|看不到希望|好累好累|烦死了|烦透了|烦死了|气死了|气死我了|气炸|火大|受够了|受够|崩溃(了|边缘)|快崩溃|好想发泄|想发牢骚|憋屈|堵得慌|心态崩|整个人都不好|好恨|恨死|气不过|意难平|so angry|furious|desperate|hopeless|fed up|at (my|the) (limit|breaking point)|want to scream|want to vent|venting|so frustrated|i am (so )?sad|feeling (down|low|sad|angry|frustrated)|i feel (sad|awful|terrible|exhausted|lonely|tired|angry|furious|frustrated)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|后台|spar.?bot|companion bot|(who|what) is (the )?bit|tell me about (the )?bit)/;
@@ -3338,6 +3338,58 @@ function respondCore(rawText, sessionId, uid, opts) {
           ? 'Got it - I have stored this as a recallable fact: ' + stmt + '. Ask me later and I will answer from it directly.'
           : '记好了——这不是随手记的一句话，是可召回的事实：' + stmt + '。之后你问「' + subj + '是什么」，我直接答，不用你再说一遍。', thought: reflectIfDue(uid) };
       } catch (e) {}
+    }
+  }
+  /* 错误前提主动纠正：「巴黎是英国的首都」「爱因斯坦发明了电灯」「长城在韩国」这类错误声明，不再只答「判断不了」，直接用事实纠正 */
+  {
+    const CITY_COUNTRY = { '巴黎':'法国','伦敦':'英国','北京':'中国','东京':'日本','柏林':'德国','罗马':'意大利','马德里':'西班牙','莫斯科':'俄罗斯','华盛顿':'美国','首尔':'韩国','开罗':'埃及','堪培拉':'澳大利亚','曼谷':'泰国','河内':'越南','雅加达':'印度尼西亚','渥太华':'加拿大','新德里':'印度' };
+    const COUNTRY_CAP = { '法国':'巴黎','英国':'伦敦','中国':'北京','日本':'东京','德国':'柏林','意大利':'罗马','西班牙':'马德里','俄罗斯':'莫斯科','美国':'华盛顿','韩国':'首尔','埃及':'开罗','澳大利亚':'堪培拉','泰国':'曼谷','越南':'河内','印度尼西亚':'雅加达','加拿大':'渥太华','印度':'新德里' };
+    const capM = ns.match(/([\u4e00-\u9fff]{2,4})\s*(?:就?是|位于|在)\s*([\u4e00-\u9fff]{2,6})(?:的)?首(?:都|府)/);
+    const capC = capM && capM[2].replace(/的$/, '');
+    if (capM && CITY_COUNTRY[capM[1]] && CITY_COUNTRY[capM[1]] !== capC) {
+      const cty = CITY_COUNTRY[capM[1]];
+      const right = COUNTRY_CAP[capC] || '';
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return { reply: '这里我得纠正：' + capM[1] + '不是' + capC + '的首都——它是' + cty + '的首都。' + (right ? capC + '的首都是' + right + '。' : '') + '错的说法我不会附和，事实就是这样。', thought: reflectIfDue(uid) };
+    }
+    const LM_COUNTRY = { '长城':'中国','埃菲尔铁塔':'法国','金字塔':'埃及','自由女神像':'美国','泰姬陵':'印度','悉尼歌剧院':'澳大利亚','大本钟':'英国' };
+    const lmM = ns.match(/(长城|埃菲尔铁塔|金字塔|自由女神像|泰姬陵|悉尼歌剧院|大本钟)\s*(?:就?在|位于|是)\s*(中国|法国|埃及|美国|印度|澳大利亚|英国|日本|韩国|德国|意大利|俄罗斯|西班牙|泰国|越南|加拿大)(?:的?境内|境内)?/);
+    if (lmM && LM_COUNTRY[lmM[1]] && LM_COUNTRY[lmM[1]] !== lmM[2]) {
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return { reply: '这里我得纠正：' + lmM[1] + '在' + LM_COUNTRY[lmM[1]] + '，不在' + lmM[2] + '。地理上错的说法我不会附和，你可以接着问我相关的知识。', thought: reflectIfDue(uid) };
+    }
+    const TRUE_OWNER = { '电灯':'爱迪生','相对论':'爱因斯坦','万有引力':'牛顿','蒸汽机':'瓦特','电话':'贝尔','飞机':'莱特兄弟','造纸术':'蔡伦','活字印刷术':'毕昇','无线电':'马可尼' };
+    const PERSON_KNOWN = { '爱因斯坦':'相对论','爱迪生':'电灯','牛顿':'万有引力','瓦特':'蒸汽机','贝尔':'电话','蔡伦':'造纸术','毕昇':'活字印刷术' };
+    if (process.env.RORLA_DBG) console.log('[dbg] invM ns=', ns);
+    const invM = ns.match(/([\u4e00-\u9fff]{2,6})\s*(?:发明|创造|制作出|研制出)了?\s*([\u4e00-\u9fff]{2,8})/);
+    if (invM) {
+      const p = invM[1];
+      const o = invM[2].replace(/(对吧|对不对|对吗|是吗|正确吗|真的吗|真的)?[吗呢吧啊呀]*[\u3002\uff01\uff0c\uff1f?\uff1f!!, ]*$/g, '');
+      const t = TRUE_OWNER[o];
+      if (t && p !== t && !t.includes(p) && !p.includes(t.slice(0, 2)) && PERSON_KNOWN[p] && PERSON_KNOWN[p] !== o) {
+        return { reply: '这个归属不对：' + o + '不是' + p + '的贡献——它是' + t + '的。' + p + '更广为人知的成就是' + PERSON_KNOWN[p] + '。错的归属我不会附和。', thought: reflectIfDue(uid) };
+      }
+      if (t && p === t) {
+        return { reply: '对——' + o + '确实是' + p + '的贡献，这个归属我核对过，不是附和你。', thought: reflectIfDue(uid) };
+      }
+    }
+    const whoInvM = ns.match(/谁\s*(?:发明|创造|研制)了?\s*([\u4e00-\u9fff]{2,8})|([\u4e00-\u9fff]{2,8})\s*是谁\s*(?:发明|发现|提出|创造)\s*的/);
+    if (whoInvM) {
+      const wo = (whoInvM[1] || whoInvM[2] || '').replace(/(对吧|对不对|对吗|是吗|正确吗|真的吗|真的)?[吗呢吧啊呀]*[。！，？?？!!, ]*$/g, '');
+      const wt = TRUE_OWNER[wo];
+      if (wt) {
+        return { reply: wo + '是' + wt + '的贡献——这条我核对过，直接告诉你，不用猜。想听细节就接着问。', thought: reflectIfDue(uid) };
+      }
+    }
+    const whoPersonM = ns.match(/(爱因斯坦|爱迪生|牛顿|瓦特|贝尔|蔡伦|毕昇|马可尼|莱特兄弟)\s*是谁[吗呢吧啊呀]*[？?。！!，,]*$/);
+    if (whoPersonM) {
+      const wp = whoPersonM[1];
+      const wk = PERSON_KNOWN[wp];
+      if (wk) {
+        return { reply: '关于' + wp + '，我知识里存着的一条：他最广为人知的贡献是' + wk + '。想听细节可以接着问我，我不瞎编没学过的部分。', thought: reflectIfDue(uid) };
+      }
     }
   }
   /* 泛化观点问：无主题的「你觉得怎么样/你怎么看」主动要话题而不是冷冷承认不懂 */
