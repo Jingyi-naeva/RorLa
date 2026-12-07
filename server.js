@@ -9,6 +9,12 @@ const path = require('path');
 const mind = require('./src/mind');
 const auth = require('./src/auth');
 const store = require('./src/store');
+const dictlib = require('./src/dict');
+const sentlib = require('./src/sent');
+
+/* 防 502：词典 36 万条+例句在 listen 之前同步预载完，
+   避免懒加载把 2-5 秒的阻塞落在服务上线后的第一笔用户请求/健康检查上 */
+try { dictlib.size(); sentlib.size(); } catch (e) { console.error('[server] 预载词典失败:', e && e.message); }
 
 /* ============ 游客身份（第58阶段）============
    每个游客浏览器每次打开页面生成随机 key（x-guest-key），
@@ -403,3 +409,18 @@ setInterval(() => { try { staticCache.clear(); } catch (e) {} }, 10 * 60 * 1000)
 server.listen(PORT, '0.0.0.0', () => {
   console.log('[server] RorLa已启动: http://0.0.0.0:' + PORT);
 });
+
+/* 防 502（主因）：Render 免费版 15 分钟无外部访问就休眠，唤醒期间网关直接 502。
+   若检测到 Render 环境，每 10 分钟向自己的公网地址发一笔健康请求保持不休眠。 */
+const RENDER_URL = String(process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
+if (RENDER_URL) {
+  const keepTimer = setInterval(() => {
+    try {
+      const rq = http.get(RENDER_URL + '/healthz', r => { try { r.resume(); } catch (e) {} });
+      rq.on('error', () => {});
+      rq.setTimeout(10000, () => { try { rq.destroy(); } catch (e) {} });
+    } catch (e) {}
+  }, 10 * 60 * 1000);
+  if (keepTimer.unref) keepTimer.unref();
+  console.log('[server] 检测到 Render 环境，已开启防休眠保活');
+}
