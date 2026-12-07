@@ -1351,8 +1351,8 @@ const META_TEST_RE = /只是(?:想)?测试|测试你|在测试|试试你|看你(
 /* 第76阶段：思考能力自述（你会思考吗/你能思考吗/你是怎么思考的） */
 const THINK_ABILITY_RE = /^(?:\u4f60(?:\u4f1a|\u80fd|\u61c2)?(?:\u4e0d)?(?:\u601d\u8003|\u60f3\u4e8b(?:\u60c5)?|\u60f3\u4e1c\u897f|\u60f3\u95ee\u9898|\u60f3\u60f3|\u63a8\u7406)(?:\u95ee\u9898)?(?:\u5417|\u5462)?[\uff1f?!。\s]*$|\u4f60\u662f\u600e\u4e48\u601d\u8003\u7684?$|\u4f60\u600e\u4e48\u601d\u8003$|\u4f60\u4f1a\u4e0d\u4f1a\u601d\u8003$|\u4f60\u6709(?:\u81ea\u5df1\u7684)?\u60f3\u6cd5\u5417[\uff1f?]?$|(?:can|do) you (?:actually |really )?(?:think|reason)[?\s]*$|how do you think(?:\b.*)?$|do you have (?:your own )?(?:thoughts|ideas)[?\s]*$)/i;
 const THINK_SELF_BANK = {
-  zh: ['会——我一直在思考。我的思考方式：1) 拆解问题，把它拆成我能下手的小块；2) 在学过的课里找证据（数学、物理、心理学这些都是我的材料库）；3) 反问自己检验——先找自己结论的漏洞，找不到漏洞才说出口；4) 后台我还会自问自答练习（自检与联想；幻想只留给角色扮演）；5) 想不出证据的问题我就诚实说不会，不编。思考强度自动分档——题越难我用越深的档（初级→进阶→专业→专家）。你有想让我想的问题吗？'],
-  en: ['Yes - I think all the time. How I think: 1) break the question into pieces I can work on; 2) look for evidence in the courses I studied (math, physics, psychology - they are my material library); 3) test by asking myself back - I attack my own conclusion first and speak only when no hole remains; 4) in the background I practice with self-questioning (self-check and association; imagination is reserved for role-play); 5) when I find no evidence I honestly say I do not know instead of inventing. My thinking depth auto-scales from beginner to expert with how hard the question is. Do you have a question you want me to think through?'],
+  zh: ['会——我一直在思考。我的思考方式：1) 拆解问题，把它拆成我能下手的小块；2) 在学过的课里找证据——把全部科 目的知识扫一遍（50+门课都是我的材料库），关键词没命中时还会翻遍每张卡片找最相关知识；3) 反问自己检验——先找自己结论的漏洞，找不到漏洞才说出口；4) 后台我还会自问自答练习（自检与联想；幻想只留给角色扮演）；5) 想不出证据的问题我就诚实说不会，不编。思考强度自动分档——题越难我用越深的档（初级→进阶→专业→专家）。你有想让我想的问题吗？'],
+  en: ['Yes - I think all the time. How I think: 1) break the question into pieces I can work on; 2) look for evidence by sweeping ALL subjects I studied (50+ courses are my material library - and when keywords miss, I search every card for the closest knowledge I have); 3) test by asking myself back - I attack my own conclusion first and speak only when no hole remains; 4) in the background I practice with self-questioning (self-check and association; imagination is reserved for role-play); 5) when I find no evidence I honestly say I do not know instead of inventing. My thinking depth auto-scales from beginner to expert with how hard the question is. Do you have a question you want me to think through?'],
   mirror: ['思考=拆解+找证据+反问自检+诚实边界。'],
 };
 /* 第78阶段：纯闲聊层——用户有时只是随口说话，不是提问更不是查词典 */
@@ -2416,6 +2416,27 @@ function unknownReply(pack, ctx) {
   if (pool.length > 1 && idx === ctx.lastUnknown) idx = (idx + 1) % pool.length;
   ctx.lastUnknown = idx;
   return pool[idx];
+}
+
+/* 全面思考知识检索：常规关键词仲裁没命中时，把提问里的实词拿到全部科 目的所有卡片里做重叠搜索，
+   有真知识命中就用学过的内容回答（不是乱猜），没命中才走诚实「不知道」——任何话题都先翻遍全部后台知识 */
+function knowledgeSweep(tokens, lang) {
+  try {
+    const toks = (tokens || []).filter(t => t && t.length >= 2 && !STOPWORDS.has(t));
+    if (!toks.length) return null;
+    let best = null;
+    for (const nc of NEW_COURSES) {
+      const hit = nc.lib.searchCards(toks, 4);
+      if (hit && (!best || hit.hits > best.hits)) best = hit;
+    }
+    if (!best) return null;
+    const isEn = lang === 'en';
+    const name = isEn ? best.card.nameEn : best.card.nameZh;
+    const text = isEn ? best.card.en : best.card.zh;
+    return isEn
+      ? 'I swept every subject I have studied for this - the closest I know is "' + name + '": ' + text + ' If that is not what you meant, tell me the exact point and I will dig deeper.'
+      : '我把学过的全部科目知识想了一遍——最相关的是「' + name + '」：' + text + ' 如果这不是你想问的，告诉我具体是哪一点，我再往深处找。';
+  } catch (e) { return null; }
 }
 
 /* ============ 反思：产生自主想法 ============ */
@@ -4169,7 +4190,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       const topic = (ns.replace(OPINION_RE, '').replace(/[?？。！，,.!\s]+/g, ' ').trim().split(' ').pop() || tokens[0] || '这个').slice(0, 20);
       const op = balancedOpinion(uid, cache, tokens, pack, topic);
       if (op) return { reply: op, thought: reflectIfDue(uid) };
-      return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
+      return { reply: knowledgeSweep(tokens, lang) || unknownReply(pack, ctx), thought: reflectIfDue(uid) };
     }
     const pq = parsePredicateQuestion(ns);
     if (pq) {
@@ -4188,7 +4209,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
         }
         const chain = tryInfer(uid, cache, pq.s, sTokens, pq.o, oTokens, pack);
         if (chain) return { reply: chain, thought: reflectIfDue(uid) };
-        return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
+        return { reply: knowledgeSweep(tokens, lang) || unknownReply(pack, ctx), thought: reflectIfDue(uid) };
       }
     }
     const fact = bestFactMatch(uid, cache, tokens);
@@ -4211,10 +4232,11 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     /* 证据闸门：先看懂(模糊先问清楚) → 再思考 → 无事实证据绝不猜，只说不知道 */
     if (FACT_Q_RE.test(ns)) {
       const etopic = (tokens.find(tt => !STOPWORDS.has(tt) && tt.length > 1) || tokens[0] || '这件事').slice(0, 20);
-      return { reply: pick(pack.noEvidence).replace(/\{topic\}/g, etopic), thought: reflectIfDue(uid) };
+      /* 证据闸门先翻遍全部后台知识：有真知识命中就答学过的内容，没有才诚实说「还没有证据」 */
+      return { reply: knowledgeSweep(tokens, lang) || pick(pack.noEvidence).replace(/\{topic\}/g, etopic), thought: reflectIfDue(uid) };
     }
     if (VAGUE_RE.test(ns)) return { reply: pick(pack.clarify), thought: reflectIfDue(uid) };
-    return { reply: unknownReply(pack, ctx), thought: reflectIfDue(uid) };
+    return { reply: knowledgeSweep(tokens, lang) || unknownReply(pack, ctx), thought: reflectIfDue(uid) };
   }
 
   const selfIntro = ns.match(/^我(?:叫|的名字是|名字叫|名叫)\s*(.{1,12})$/) || ns.match(/^my name is\s+([a-z][a-z' -]{1,14})$/i);
