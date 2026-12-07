@@ -47,7 +47,34 @@ function makeCourse() {
     return best;
   }
 
-  return { P, matchTopic, topics: () => CARDS, size: () => CARDS.length };
+  function searchCards(tokens, minScore) {
+    /* 全面思考知识检索：跨全部卡片的 token 重叠搜索——关键词索引未命中时，
+       用提问里的实词在整门课的所有卡片里找最相关知识。
+       质量门槛按命中词总长度（默认≥4）：整词如「温室效应」单次命中即有效，
+       而「距离」这类2字通用词单独命中过不了——宁可诚实说不知道，也不拿跑题的卡片乱答 */
+    const toks = (tokens || []).map(t => String(t).toLowerCase()).filter(t => t.length >= 2);
+    if (!toks.length) return null;
+    const need = minScore || 4;
+    let best = null, bestScore = 0;
+    for (const c of CARDS) {
+      let score = 0;
+      for (const t of toks) {
+        let hit = false;
+        for (const k of c.kw) {
+          const kk = k.toLowerCase();
+          if (kk.length >= 2 && (kk.indexOf(t) >= 0 || t.indexOf(kk) >= 0)) { hit = true; break; }
+        }
+        /* 关键词未命中时再看卡片正文，但只对足够具体的词开放（中≥3字/英≥5字母） */
+        const specific = /[\u4e00-\u9fff]/.test(t) ? t.length >= 3 : t.length >= 5;
+        if (!hit && specific && (String(c.zh).toLowerCase().indexOf(t) >= 0 || String(c.en).toLowerCase().indexOf(t) >= 0)) hit = true;
+        if (hit) score += t.length;
+      }
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return bestScore >= need ? { card: best, hits: bestScore } : null;
+  }
+
+  return { P, matchTopic, topics: () => CARDS, size: () => CARDS.length, searchCards };
 }
 
 module.exports = { makeCourse, LV_ZH, LV_EN };
