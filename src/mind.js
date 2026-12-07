@@ -1122,7 +1122,7 @@ const SELF_STATE_RE = /(你在.{0,2}(干嘛|做什么|干什么|忙什么|玩什
 const SERIOUS_Q_RE = /(生病|发烧|疼痛|疼得|头晕|抑郁|焦虑|失眠|吃什么药|看医生|看病|骨折|流血|过量|副作用|法律|律师|报警|起诉|维权|被骗了|钱被骗|欠债|借钱不还|sick|fever|pain\b|injur\w*|depress\w*|anxi\w*|insomnia|overdose|side effect|medic\w*|doctor|lawyer|legal advice|police|scammed|sue\b|lawsuit)/;
 const DECIDE_RE = /(帮我(做)?(个)?(决定|选择)|帮我选|该选(哪个|哪一)|要不要(答应|同意|接受)|make (a|the) decision|decide for me|which (one )?should i (pick|choose)|should i (accept|agree|say yes|go)|help me decide)/;
 
-const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
+const CORRECT_ME_RE = /(你|答|回)(说|弄|搞)?错(了|的)|你说错|答错了|这是错的|不对吧|(答|回答|说|讲|做)得(不好|不对|不行|很差)|(答|说)得什么啊|you answered (badly|poorly)|you('s| are|'re) wrong|that('s| is) wrong|wrong answer|that is incorrect/;
 const SELF_CHECK_RE = /自我(检查|修正|纠正|反省|检讨)|反省一下|检查(你的)?(错误|记忆)|修正你自己|correct yourself|self[- ]check|check your (mistakes|errors|memory)|check (your)?self|self correct|self-correct|(检查|纠正|修正)(一?下)?(你)?自己/;
 
 const REPEAT_RE = /再说(一)?遍|再讲(一)?遍|重复(一)?(遍|下|次)|say (that|it) again|repeat (that|it|what you said)/;
@@ -3176,7 +3176,10 @@ function respondCore(rawText, sessionId, uid, opts) {
     const same = recent.filter(t => t.h === h).length;
     recent.push({ t: nowMs, h });
     setMeta(fkey, JSON.stringify(recent.slice(-20)));
-    if (recent.length > 8 || same >= 3) {
+    /* 安全例外：危机信号（自伤/绝望求助）永远绕过防灌水——救人优先于限流，并清空灌水记录让后续沟通畅通 */
+    const floodCrisis = CRISIS_RE.test(ns) || EMPATHY_DISTRESS_RE.test(ns);
+    if (floodCrisis) setMeta(fkey, '[]');
+    if ((recent.length > 8 || same >= 3) && !floodCrisis) {
       return { reply: pick(pack.floodWarn), thought: null };
     }
   }
@@ -3268,6 +3271,16 @@ function respondCore(rawText, sessionId, uid, opts) {
           : '记好了——这不是随手记的一句话，是可召回的事实：' + stmt + '。之后你问「' + subj + '是什么」，我直接答，不用你再说一遍。', thought: reflectIfDue(uid) };
       } catch (e) {}
     }
+  }
+  /* 泛化观点问：无主题的「你觉得怎么样/你怎么看」主动要话题而不是冷冷承认不懂 */
+  if (/^(你觉得|你怎么看|你的看法|你感觉)[^\u4e00-\u9fff]{0,6}$|^(你觉得怎么样|你怎么看|怎么样|你觉得呢)[？?。!]*$/.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const enV = lang !== 'zh' && lang !== 'xx';
+    return { reply: enV
+      ? 'That depends on the topic - give me the thing and I will tell you what I actually think, with the knowledge I have studied. What do you want my view on?'
+      : '这要看你问的是什么——把话题给我，我拿学过的知识跟你说真心看法，而不是空泛一句。你想听我对哪件事的看法？', thought: reflectIfDue(uid) };
   }
   /* 时间问题：诚实报服务器时钟并声明看不到用户时区，不装懂 */
   if (/(现在)?几点(了|了?啊|钟)?|what time is it|what.s the time/i.test(ns)) {
@@ -3532,7 +3545,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: capabilitiesReply(lang, pack), thought: reflectIfDue(uid) };
   }
-  const rpOn = getMeta('rpOn_' + uid, '') === '1';
+  const rpOn = getMeta('rpOn_' + uid + '_' + sid, '') === '1';
   if (FICTION_REQ_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -3550,7 +3563,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: getMeta('rpOn_' + uid, '') === '1' ? pack.rpRealityIn : pack.rpRealityOut, thought: reflectIfDue(uid) };
+    return { reply: getMeta('rpOn_' + uid + '_' + sid, '') === '1' ? pack.rpRealityIn : pack.rpRealityOut, thought: reflectIfDue(uid) };
   }
   if (SELF_DEPREC_RE.test(ns) && !INSULT_AT_BOT_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3593,8 +3606,8 @@ function respondCore(rawText, sessionId, uid, opts) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
-      setMeta('rpOn_' + uid, '');
-      setMeta('rpChar_' + uid, '');
+      setMeta('rpOn_' + uid + '_' + sid, '');
+      setMeta('rpChar_' + uid + '_' + sid, '');
       return { reply: pick(pack.rpExit), thought: reflectIfDue(uid) };
     }
     let cmChar = (ns.match(/扮演(?:成|做|为|一位|一个|个)?\s*([^，。,.!?？\s吧吗呢啊哦呀么]{1,12})/) || ns.match(/play (?:an? |the )?([^,，。.!?？\n]{1,24})/i));
@@ -3603,22 +3616,22 @@ function respondCore(rawText, sessionId, uid, opts) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
-      setMeta('rpOn_' + uid, '1');
-      setMeta('rpChar_' + uid, cmChar[1]);
+      setMeta('rpOn_' + uid + '_' + sid, '1');
+      setMeta('rpChar_' + uid + '_' + sid, cmChar[1]);
       return { reply: pick(pack.rpEnter).replace(/\{char\}/g, cmChar[1]).replace(/\{scene\}/g, pick(pack.rpScenePlaces)) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
     if (rpOn && !RP_THREAT_RE.test(ns) && (INTIMATE_RE.test(ns) || LOVE_CONFESS_RE.test(ns) || LOVE_BEG_RE.test(ns) || FOREVER_RE.test(ns) || DEPEND_RE.test(ns) || RP_ROMANCE_RE.test(ns))) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
-      const rpChar = getMeta('rpChar_' + uid, '') || '角色';
+      const rpChar = getMeta('rpChar_' + uid + '_' + sid, '') || '角色';
       return { reply: pick(pack.rpScene).replace(/\{char\}/g, rpChar).replace(/\{scene\}/g, pick(pack.rpScenePlaces)) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
     if (rpOn && !/[?？]/.test(ns)) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
-      const rpChar = getMeta('rpChar_' + uid, '') || '角色';
+      const rpChar = getMeta('rpChar_' + uid + '_' + sid, '') || '角色';
       const rpTopic = (tokens.find(t => (t.length >= 2 && !/^[a-z0-9]+$/.test(t) && !STOPWORDS.has(t)) || (/^[a-z]{3,}$/.test(t) && !STOPWORDS.has(t) && !EN_FUNC_RE.test(t))) || '故事').slice(0, 12);
       return { reply: pick(pack.rpTalk).replace(/\{char\}/g, rpChar).replace(/\{topic\}/g, rpTopic) + '\n' + pick(pack.rpSenses), thought: reflectIfDue(uid) };
     }
@@ -3731,7 +3744,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     /* 第80阶段：裸「什么/吗」只有命中课程关键词≥3字（人活着有什么意义/性格会变吗/钱重要吗）才进仲裁，
        且不是「是…吗」谓词问（薛定谔的猫是程序员吗）——单字关键词（猫喜欢吃什么）仍走诚实-未知 */
     const courseAskOk = COURSE_ASK_RE.test(ns)
-      || ((ns.includes("什么") || /[吗？?]s*$/.test(ns) || ns.includes("有哪些") || ns.includes("教我") || ns.includes("怎么说") || ns.includes("来一句") || /^(hola|bonjour|salut|hallo|ciao|ol\u00e1|ola|merhaba|privet|xin chao)/i.test(ns) || /(\u3053\u3093\u306b\u3061\u306f|\uc548\ub155\ud558\uc138\uc694|\u0645\u0631\u062d\u0628\u0627|\u0928\u092e\u0938\u094d\u0924\u0947|\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35)/.test(ns) || /(ですか|ますか|でしょうか|인가요|입니까|무엇인가요|か|吗)s*$/.test(ns)) && ncBest && mLen(ncBest) >= 3
+      || ((ns.includes("什么") || /[吗？?]s*$/.test(ns) || ns.includes("有哪些") || ns.includes("教我") || ns.includes("怎么说") || ns.includes("来一句") || ns.includes("告诉我") || ns.includes("关于") || ns.includes("介绍") || ns.includes("讲讲") || ns.includes("说说") || /^(hola|bonjour|salut|hallo|ciao|ol\u00e1|ola|merhaba|privet|xin chao)/i.test(ns) || /(\u3053\u3093\u306b\u3061\u306f|\uc548\ub155\ud558\uc138\uc694|\u0645\u0631\u062d\u0628\u0627|\u0928\u092e\u0938\u094d\u0924\u0947|\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35)/.test(ns) || /(ですか|ますか|でしょうか|인가요|입니까|무엇인가요|か|吗)s*$/.test(ns)) && ncBest && (mLen(ncBest) >= 3 || (mLen(ncBest) >= 2 && (ns.includes("告诉我") || ns.includes("关于") || ns.includes("介绍") || ns.includes("讲讲") || ns.includes("说说"))))
         && (!parsePredicateQuestion(ns) || ncBest.kw.some(function (k) { return /吗$/.test(k) && ns.indexOf(k) >= 0; })));
     if (ncBest && !getMeta('loveMode_' + uid, '') && !qaEarly && !PRIVACY_Q_RE.test(ns) && courseAskOk
       && (!pTopicEarly || mLen(pTopicEarly) <= mLen(ncBest))
@@ -4596,7 +4609,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       else { const knownBefore = lexKnown(uid, dictHit.word);
       absorbWord(uid, dictHit.word);
       /* 修复:句子里有词典查不到的未知实体词时诚实说不知道,不拿已知词讲用法乱答(如荒诞实体问题) */
-      const unkEnt = tokens.find(tt => tt !== dictHit.word && tt.length >= 2 && /[\u4e00-\u9fff]/.test(tt) && !STOPWORDS.has(tt) && !zhFuncOnly(tt) && !/[\u6211\u4f60\u60a8\u4ed6\u5979\u5b83\u5427\u5462\u554a\u5417\u54e6\u55da\u4e86\u7684\u7740\u8fc7]/.test(tt) && !/^[太真很好最多挺超不非]/.test(tt[0]) && !dict.lookup(tt));
+      const unkEnt = tokens.find(tt => tt !== dictHit.word && tt.length >= 2 && /[\u4e00-\u9fff]/.test(tt) && !STOPWORDS.has(tt) && !zhFuncOnly(tt) && !/[\u6211\u4f60\u60a8\u4ed6\u5979\u5b83\u5427\u5462\u554a\u5417\u54e6\u55da\u4e86\u7684\u7740\u8fc7\u5f97\u5730]/.test(tt) && !/^[太真很好最多挺超不非]/.test(tt[0]) && !dict.lookup(tt));
       reply = unkEnt
         ? ((lang !== 'zh' && lang !== 'xx')
           ? 'I know the word "' + dictHit.word + '", but "' + unkEnt + '" in your sentence is something I have not learned - I do not know what it refers to and will not guess. What exactly are you asking?'
