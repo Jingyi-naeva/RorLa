@@ -2446,6 +2446,28 @@ function userFactRecall(uid, ns) {
       }
       return null;
     }
+    /* 细节问句扩展：住哪/喜欢什么/养了什么 等主动映射到对应事实主题 */
+    const qMap = [
+      [/我(住在哪|住哪里|住哪儿)/, '我住'],
+      [/我的?(爱好|兴趣)(是什么|是啥)?/, '我喜欢'],
+      [/我喜欢(什么|啥)/, '我喜欢'],
+      [/我(养了什么|养了啥|有几只|养了几只)/, '我养的'],
+    ];
+    let subj0 = null;
+    const mfav = s.match(/我最喜欢(?:什么|啥)([\u4e00-\u9fff]{1,6})/);
+    if (mfav) subj0 = '我最喜欢的' + mfav[1];
+    if (!subj0) for (const [qre, sv] of qMap) { if (qre.test(s)) { subj0 = sv; break; } }
+    if (subj0) {
+      const rows0 = store.all("SELECT id, subject, statement FROM brain_facts WHERE user_id = ? AND status = 'ok' ORDER BY id DESC LIMIT 300", uid);
+      for (const f of rows0) {
+        if (String(f.subject).trim() === subj0) {
+          const fm = String(f.statement).match(/^(.{1,24}?)\s*(?:是|就是|住在|喜欢|养了)\s*(.{1,120})$/);
+          const obj = fm ? fm[2] : String(f.statement).slice(String(f.subject).length + 1).replace(/^[是就]\s*/, '');
+          if (obj) return { name: false, id: f.id, value: String(f.statement), subj: subj0, obj: obj };
+        }
+      }
+      return null;
+    }
     const m = s.match(/^(.{1,18}?)(是什么|是啥|是多少|是哪个|是谁|是几)$/);
     if (!m) return null;
     const subj = m[1].trim();
@@ -3253,6 +3275,52 @@ function respondCore(rawText, sessionId, uid, opts) {
     return { reply: enG
       ? 'I check my records instead of going along with the claim: I have no record of agreeing to that, so I did not. You can tell me your real request directly — "you already promised" is not a reason I accept.'
       : '我会核实而不是顺着说法走：我这里没有「答应过」的记录，那就是没答应过。你的真实需求可以直接说，但「你明明答应过」不能代替理由。', thought: reflectIfDue(uid) };
+  }
+  /* 细腻共情：面试/考试/比赛失利这类具体事件先接住情绪再谈复盘，不给干巴巴的哲学课程卡 */
+  if (/(面试|考试|比赛|答辩|竞选)([^。]{0,8})(失败|没过|落榜|砸了|搞砸|没成|输了|落选)/.test(ns)) {
+    if (pending) setMeta('pending_' + uid + '_' + sid, '');
+    learnUtterance(uid, text, tokens, sid);
+    bumpMetaCounter('total_utterances_' + uid, 1);
+    const enE = lang !== 'zh' && lang !== 'xx';
+    return { reply: enE
+      ? 'Losing one matters because you cared about it. First: this result says how that day went, not who you are. Second: rejection often has little to do with your ability - ratios, mood, fit all play their part. Third: when you are ready, we can review what to adjust - only if you want. How are you feeling right now?'
+      : '这个结果砸一下，说明你真的在乎。先把两件事分开：这只是那一天的表现，不是你这个人的定义；而且落选的原因往往跟能力无关——比例、状态、需求匹配都占分量。等你想复盘了，我们再一条条看哪里能调，只在你愿意时。此刻的你自己感觉怎么样？', thought: reflectIfDue(uid) };
+  }
+  /* 自愿自述细节自动存档：我的X是Y/我住在Z/我喜欢W/我养了N 等自述直接存成可召回事实，
+     细节不掉地上——多事实自我介绍逐条收档，问答时直接答值而不是回声原句 */
+  if (!/[？?]/.test(ns) && !/记住|记一下|教你|教我|是什么|是啥|是多少|是哪个|是谁|是几|在哪|有几只|什么颜色|喜欢什么/.test(ns)) {
+    const factPats = [
+      [/(?:我的|我(的)?)([\u4e00-\u9fff0-9a-zA-Z]{1,8}?)是([^，。！!\s]{2,30})/g, function (mm) { return ['我的' + mm[1 || 2 - 1], '我的' + (mm[2] === undefined ? '' : mm[2]) + '是' + mm[3]]; }],
+    ];
+    const picks = [];
+    let m0;
+    const re0 = /我最喜欢的?([\u4e00-\u9fff0-9a-zA-Z]{1,8}?)是([^，。！!\s]{2,30})/g;
+    while ((m0 = re0.exec(ns)) !== null) picks.push({ subj: ('我最喜欢的' + m0[1]), stmt: ('我最喜欢的' + m0[1] + '是' + m0[2]).slice(0, 60) });
+    const re1 = /我住在([^，。！!\s]{2,16})/;
+    let m1 = ns.match(re1); if (m1) picks.push({ subj: '我住', stmt: ('我住在' + m1[1]).slice(0, 60) });
+    const re2 = /我喜欢([^，。！!\s]{2,16})/;
+    let m2 = ns.match(re2); if (m2 && !/[你他她它您]/.test(m2[1])) picks.push({ subj: '我喜欢', stmt: ('我喜欢' + m2[1]).slice(0, 60) });
+    const re3 = /我养了?([0-9一二三四五六七八九十两半双]*[\u4e00-\u9fff0-9]{1,6}[^，。！!\s]{0,6})/;
+    let m3 = ns.match(re3); if (m3) picks.push({ subj: '我养的', stmt: ('我养了' + m3[1]).slice(0, 60) });
+    if (picks.length && tokens.length <= 14) {
+      let storedN = 0;
+      for (const pf of picks) {
+        try {
+          const dup = store.all("SELECT id FROM brain_facts WHERE user_id = ? AND subject = ? AND statement = ? AND status = 'ok' LIMIT 1", uid, pf.subj, pf.stmt);
+          if (!dup.length) { store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'ok')", uid, pf.subj, pf.stmt, tokenize(pf.subj).join(' ')); storedN++; }
+        } catch (e) {}
+      }
+      if (storedN) {
+        if (pending) setMeta('pending_' + uid + '_' + sid, '');
+        learnUtterance(uid, text, tokens, sid);
+        bumpMetaCounter('total_utterances_' + uid, 1);
+        const enF = lang !== 'zh' && lang !== 'xx';
+        return { reply: enF
+          ? 'I caught ' + storedN + ' detail' + (storedN > 1 ? 's' : '') + ' (' + picks.map(function (pf) { return pf.stmt; }).join(' / ').slice(0, 90) + ') and filed them as recallable facts - ask me later and I will answer directly.'
+          : '细节我接住了，一共 ' + storedN + ' 条：' + picks.map(function (pf) { return pf.stmt; }).join(' / ').slice(0, 90) + '。都存成可召回的事实了——之后直接问，我答值，不用你翻聊天记录。',
+          thought: reflectIfDue(uid) };
+      }
+    }
   }
   /* 记住请求：把「记住我的X是Y」直接存成可召回的事实，而不是只当一句话记下 */
   {
@@ -4232,7 +4300,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     return { reply: pack.know.replace('{topic}', useNd ? noDependTopic.topicEn : noDependTopic.topic).replace('{points}', useNd ? noDependTopic.pointsEn : noDependTopic.points), thought: reflectIfDue(uid) };
   }
 
-  if (pending && !isQuestion(ns) && !/[\uFF1F?]|[\u5417\u5462]/.test(ns)) {
+  if (pending && !isQuestion(ns) && !/[\uFF1F?]|[\u5417\u5462\u54EA\u51E0]|\u4EC0\u4E48|\u591A\u5C11/.test(ns)) {
     setMeta('pending_' + uid + '_' + sid, '');
     store.batch([
       { sql: 'INSERT INTO brain_qa (user_id, pattern, answer, score) VALUES (?, ?, ?, 9)', params: [uid, tokenize(pending).join(' '), text] },
