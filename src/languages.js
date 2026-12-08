@@ -4,8 +4,8 @@ const LANGUAGES = [
   { code: 'zh', name: 'Chinese', native: '中文', script: 'han' },
   { code: 'en', name: 'English', native: 'English', words: /(?<![\p{L}\p{N}])(the|and|is|you|are|what|how|with|this|that)(?![\p{L}\p{N}])/giu },
   { code: 'de', name: 'German', native: 'Deutsch', script: 'latin', words: /(?<![\p{L}\p{N}])(hallo|welt|deutsch|guten (tag|morgen)|auf wiedersehen|wie geht|dankesch\u00f6n|vielen dank|ich bin)(?![\p{L}\p{N}])/giu },
-  { code: 'fr', name: 'French', native: 'Français', script: 'latin', words: /(?<![\p{L}\p{N}])(bonjour|merci|oui|non|quoi|comment|le|la|des)(?![\p{L}\p{N}])/giu },
-  { code: 'es', name: 'Spanish', native: 'Español', script: 'latin', words: /(?<![\p{L}\p{N}])(hola|c\u00f3mo est\u00e1s|buenos d\u00edas|espa\u00f1ol|muchas gracias|d\u00f3nde est\u00e1|cu\u00e1l|cu\u00e1nto|qui\u00e9n|d\u00f3nde|jap\u00f3n|francia|espa\u00f1a|m\u00e1s|recuerda|olvida|cumplea\u00f1os|gracias|\u00bf|\u00a1)(?![\p{L}\p{N}])/giu },
+  { code: 'fr', name: 'French', native: 'Français', script: 'latin', words: /(?<![\p{L}\p{N}])(bonjour|merci|oui|non|quoi|comment|le|la|des|je suis|je me sens|abandonner|veux|triste)(?![\p{L}\p{N}])/giu },
+  { code: 'es', name: 'Spanish', native: 'Español', script: 'latin', words: /(?<![\p{L}\p{N}])(hola|c\u00f3mo est\u00e1s|buenos d\u00edas|espa\u00f1ol|muchas gracias|d\u00f3nde est\u00e1|cu\u00e1l|cu\u00e1nto|qui\u00e9n|d\u00f3nde|jap\u00f3n|francia|espa\u00f1a|m\u00e1s|recuerda|olvida|cumplea\u00f1os|gracias|estoy|me siento|rendirme|siento|triste)(?![\p{L}\p{N}])/giu },
   { code: 'pt', name: 'Portuguese', native: 'Português', script: 'latin', words: /(?<![\p{L}\p{N}])(ol\u00e1|bom dia|como vai|portugu\u00eas|muito obrigado|onde fica)(?![\p{L}\p{N}])/giu },
   { code: 'it', name: 'Italian', native: 'Italiano', script: 'latin', words: /(?<![\p{L}\p{N}])(ciao|grazie|sì|no|che|come|il|la)(?![\p{L}\p{N}])/giu },
   { code: 'nl', name: 'Dutch', native: 'Nederlands', script: 'latin', words: /(?<![\p{L}\p{N}])(goedemorgen|goedemiddag|alstublieft|hoe gaat het|dankjewel|dank u|hallo)(?![\p{L}\p{N}])/giu },
@@ -174,7 +174,7 @@ function detectByRegistry(text) {
   if (/(aujourd['\u2019]?hui|quel jour|quand est mon)/i.test(s)) return 'fr';
   if (/(\u00bf|\u00a1|\bno,? es\b|\btienes raz\u00f3n\b|\bno es correcto\b|\bla capital de\b)/.test(s) && !/(bonjour|merci|voil\u00e0)/i.test(s) && /(francia|jap\u00f3n|espa\u00f1a|cu\u00e1ndo|cu\u00e1l|qui\u00e9n|ma\u00f1ana|ser\u00e1|cumplea\u00f1os|olvida|recuerda|par\u00eds)/i.test(s)) return 'es';
   if (/[a-zà-ÿāăąćĉďēĕėęěğġģĥĩīĭįıłńňōŏőœřśŝşšţťũūŭůűųŵŷźżž]/i.test(s)) {
-    if (/(the|and|is|are|you|what|how|with|this|that|for|not|hello|hi|good)/iu.test(s)) return 'en';
+    if (/(\bthe\b|\band\b|\bis\b|\bare\b|\byou\b|\bwhat\b|\bhow\b|\bwith\b|\bthis\b|\bthat\b|\bfor\b|\bnot\b|\bhello\b|\bhi\b|\bgood\b)/iu.test(s)) return 'en';
     let best = null, bestScore = 0;
     for (const l of LANGUAGES) {
       if ((l.script !== 'latin' && l.code !== 'hi') || !l.words || l.code === 'en') continue;
