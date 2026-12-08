@@ -3962,6 +3962,68 @@ function respondCore(rawText, sessionId, uid, opts) {
       const n = fmForget(esFor[1].trim());
       return { reply: 'He olvidado: ' + esFor[1].trim() + ' (' + n + ' borrado). Tu memoria, tu decisi\u00f3n.', thought: reflectIfDue(uid) };
     }
+    const ruTeach = ns.match(/^\u0437\u0430\u043f\u043e\u043c\u043d\u0438[:,]?\s*(.+?)\s*[\u2014=]\s*(.+?)\s*[?.!]*$/);
+    if (ruTeach) {
+      const subj = ruTeach[1].trim();
+      if (subj.startsWith('\u043c\u043e\u0439 ')) {
+        if (fmHelp(subj, subj + ' \u2014 ' + ruTeach[2].trim())) return { reply: '\u042f \u0437\u0430\u043f\u043e\u043c\u043d\u0438\u043b: ' + subj + ' \u2014 ' + ruTeach[2].trim() + '. \u0421\u043f\u0440\u043e\u0441\u0438\u0448\u044c \u043f\u043e\u0437\u0436\u0435 \u2014 \u043e\u0442\u0432\u0435\u0447\u0443.', thought: reflectIfDue(uid) };
+      }
+    }
+    const ruRec = ns.match(/^(?:\u043a\u043e\u0433\u0434\u0430|\u043a\u0430\u043a\u043e\u0439|\u0447\u0442\u043e)\s+\u043c\u043e\u0439\s+([\u0430-\u044f\u0451 ]{2,25}?)[?.!]*$/);
+    if (ruRec) {
+      const st = fmRecall('\u043c\u043e\u0439 ' + ruRec[1].trim());
+      if (st) return { reply: '\u041f\u043e\u043c\u043d\u044e: ' + st + '. \u042d\u0442\u043e \u0442\u044b \u043c\u043d\u0435 \u0440\u0430\u0441\u0441\u043a\u0430\u0437\u0430\u043b \u2014 \u044f \u0431\u0435\u0440\u0435\u0433\u0443.', thought: reflectIfDue(uid) };
+      return { reply: '\u0422\u044b \u043c\u043d\u0435 \u044d\u0442\u043e\u0433\u043e \u0435\u0449\u0451 \u043d\u0435 \u0433\u043e\u0432\u043e\u0440\u0438\u043b \u2014 \u0443\u0433\u0430\u0434\u044b\u0432\u0430\u0442\u044c \u043d\u0435 \u0431\u0443\u0434\u0443. \u0421\u043a\u0430\u0436\u0438 \u2014 \u0437\u0430\u043f\u043e\u043c\u043d\u044e.', thought: reflectIfDue(uid) };
+    }
+    const ruFor = ns.match(/^\u0437\u0430\u0431\u0443\u0434\u044c\s+(?:\u043c\u043e\u0439\s+)?([\u0430-\u044f\u0451 ]{2,30}?)[?.!]*$/);
+    if (ruFor) {
+      if (/^\u0437\u0430\u0431\u0443\u0434\u044c \u0432\u0441\u0451/.test(ns)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u0412\u0441\u0451 \u0443\u0434\u0430\u043b\u0435\u043d\u043e (' + ((d && d.changes) || 0) + '). \u0422\u0432\u043e\u044f \u043f\u0430\u043c\u044f\u0442\u044c \u2014 \u0442\u0432\u043e\u0451 \u0440\u0435\u0448\u0435\u043d\u0438\u0435.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const ph = ruFor[1].trim();
+      const n = fmForget(ph.startsWith('\u043c\u043e\u0439 ') ? ph : '\u043c\u043e\u0439 ' + ph);
+      return { reply: '\u042f \u0437\u0430\u0431\u044b\u043b: ' + ph + ' (' + n + ' \u0443\u0434\u0430\u043b\u0435\u043d\u043e). \u0422\u0432\u043e\u044f \u043f\u0430\u043c\u044f\u0442\u044c \u2014 \u0442\u0432\u043e\u0451 \u0440\u0435\u0448\u0435\u043d\u0438\u0435.', thought: reflectIfDue(uid) };
+    }
+    const deTeach = mlc.match(/^merk dir[:,]?\s*mein ([a-z\u00e4\u00f6\u00fc\u00df ]{2,25}) ist (?:der |die |das )?([a-z\u00e4\u00f6\u00fc\u00df0-9., ]{2,40}?)[?.!]*$/);
+    if (deTeach) {
+      const subj = 'mein ' + deTeach[1].trim();
+      if (fmHelp(subj, subj + ' ist ' + deTeach[2].trim())) return { reply: 'Ich merke mir: ' + subj + ' ist ' + deTeach[2].trim() + '. Frag mich sp\u00e4ter \u2014 ich wei\u00df es dann.', thought: reflectIfDue(uid) };
+    }
+    const deRec = mlc.match(/^wann ist mein ([a-z\u00e4\u00f6\u00fc\u00df ]{2,25}?)[?.!]*$/);
+    if (deRec) {
+      const st = fmRecall('mein ' + deRec[1].trim());
+      if (st) return { reply: 'Ich erinnere mich: ' + st + '. Das hast du mir beigebracht, ich bewahre es.', thought: reflectIfDue(uid) };
+      return { reply: 'Das hast du mir noch nicht gesagt \u2014 ich rate nicht. Sag es mir und ich merke es mir.', thought: reflectIfDue(uid) };
+    }
+    const deFor = mlc === 'vergiss alles' ? ['','alles'] : mlc.match(/^vergiss (?:meinen |meine |mein )?([a-z\u00e4\u00f6\u00fc\u00df ]{2,30}?)[?.!]*$/);
+    if (deFor) {
+      if (deFor[1] === 'alles') {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Alles gel\u00f6scht (' + ((d && d.changes) || 0) + '). Dein Ged\u00e4chtnis, deine Entscheidung.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const ph = deFor[1].trim();
+      const n = fmForget(ph.startsWith('mein') ? ph : 'mein ' + ph);
+      return { reply: 'Ich habe vergessen: ' + ph + ' (' + n + ' gel\u00f6scht). Dein Ged\u00e4chtnis, deine Entscheidung.', thought: reflectIfDue(uid) };
+    }
+    const ptTeach = mlc.match(/^lembra(?:-te)? que meu ([a-z\u00e0-\u00fa\u00e7 ]{2,25}) \u00e9 (?:o |a )?([a-z\u00e0-\u00fa\u00e70-9 ]{2,40}?)[?.!]*$/);
+    if (ptTeach) {
+      const subj = 'meu ' + ptTeach[1].trim();
+      if (fmHelp(subj, subj + ' \u00e9 ' + ptTeach[2].trim())) return { reply: 'Guardei: ' + subj + ' \u00e9 ' + ptTeach[2].trim() + '. Pergunta-me depois, eu respondo.', thought: reflectIfDue(uid) };
+    }
+    const ptRec = mlc.match(/^quando \u00e9 meu ([a-z\u00e0-\u00fa\u00e7 ]{2,25}?)[?.!]*$/);
+    if (ptRec) {
+      const st = fmRecall('meu ' + ptRec[1].trim());
+      if (st) return { reply: 'Lembro-me: ' + st + '. Foi tu que me ensinaste, eu guardo.', thought: reflectIfDue(uid) };
+      return { reply: 'Ainda me n\u00e3o disseste isso \u2014 n\u00e3o vou adivinhar. Diz-me e eu lembro.', thought: reflectIfDue(uid) };
+    }
+    const ptFor = mlc === 'esquece tudo' ? ['','tudo'] : mlc.match(/^esquece (?:meu |a |o )?([a-z\u00e0-\u00fa\u00e7 ]{2,30}?)[?.!]*$/);
+    if (ptFor) {
+      if (ptFor[1].trim() === 'tudo') {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Apaguei tudo (' + ((d && d.changes) || 0) + '). A tua mem\u00f3ria, a tua decis\u00e3o.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const ph = ptFor[1].trim();
+      const n = fmForget(ph.startsWith('meu') ? ph : 'meu ' + ph);
+      return { reply: 'Esqueci: ' + ph + ' (' + n + ' apagado). A tua mem\u00f3ria, a tua decis\u00e3o.', thought: reflectIfDue(uid) };
+    }
     const deAdd = mlc.match(/wie viel ist ([0-9]+)\s*plus\s*([0-9]+)/) || mlc.match(/(?:[0-9]+)\s*plus\s*(?:[0-9]+)/) && /wie viel|wieviel/.test(mlc) ? mlc.match(/([0-9]+)\s*plus\s*([0-9]+)/) : null;
     if (deAdd) {
       const a = Number(deAdd[1]), b = Number(deAdd[2]);
