@@ -3397,9 +3397,23 @@ function respondCore(rawText, sessionId, uid, opts) {
       return { reply: w + ' 的拼写：' + w.split('').join('-') + '，一共 ' + w.length + ' 个字母。逐个字母读：' + w.toUpperCase().split('').join(' ') + '。', thought: reflectIfDue(uid) };
     }
   }
+  /* taught 事实召回标注：问「X是什么」时，若用户教过对应事实，先报「你教的版本」再给课程卡标准说法 */
+  {
+    const tqM = ns.match(/^([^，。？?]{1,12}?)\s*是\s*(什么|啥)[？?。!，,]*$/);
+    if (tqM) {
+      try {
+        const tSubj = tqM[1].trim();
+        const rows = store.all("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status = 'taught' ORDER BY id DESC LIMIT 1", uid, tSubj);
+        if (rows.length) {
+          const std = knowledgeSweep(tokenize(tSubj + ' 是什么'), lang);
+          return { reply: '两层答案。你之前教我的版本：「' + String(rows[0].statement) + '」。' + (std ? '我的课程卡里的标准说法：' + std : '我课程卡里这块没有更多补充。') + ' 两处如果冲突，以更准的来源为准，你说我听。', thought: reflectIfDue(uid) };
+        }
+      } catch (e) {}
+    }
+  }
   /* 代词追问接话题：'它对生活有什么影响'——接上一张课卡的话题继续答 */
   {
-    if (/^(它|这个话题|这件事|这个|这(?!么|里))/.test(ns) && ns.length <= 18 && /(影响|原因|危害|怎么办|例子|好处|坏处|解决|呢)/.test(ns)) {
+    if (/^(那(么|要|怎么|该)?|它|这个话题|这件事|这个|这(?!么|里))/.test(ns) && ns.length <= 20 && /(影响|原因|危害|怎么办|例子|好处|坏处|解决|应对|呢)/.test(ns)) {
       const lastKw = getMeta('lastCourseKw_' + uid + '_' + sid, '');
       if (lastKw) {
         const topicName = lastKw.split('|')[0];
@@ -3409,8 +3423,14 @@ function respondCore(rawText, sessionId, uid, opts) {
         try {
           const libIdx = Number(getMeta('lastCourseLib_' + uid + '_' + sid, '-1'));
           if (libIdx >= 0 && NEW_COURSES[libIdx] && kwHit) {
-            const t2 = NEW_COURSES[libIdx].lib.matchTopic(topicHead + '的' + kwHit);
-            if (t2) libAns = String((lang !== 'zh' && lang !== 'xx') ? t2.en : t2.zh);
+            const allCards = (NEW_COURSES[libIdx].lib.topics ? NEW_COURSES[libIdx].lib.topics() : []) || [];
+            for (const cand of [topicHead + '的' + kwHit, '怎么' + kwHit + topicHead, kwHit + topicHead, topicHead + kwHit]) {
+              let bC = null, bL = 3;
+              for (const c of allCards) for (const k of (c.kw || [])) {
+                if (String(k).length >= 4 && cand.indexOf(k) >= 0 && String(k).length > bL) { bC = c; bL = String(k).length; }
+              }
+              if (bC) { libAns = String((lang !== 'zh' && lang !== 'xx') ? bC.en : bC.zh); break; }
+            }
           }
         } catch (e) {}
         if (libAns) {
