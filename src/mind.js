@@ -3791,6 +3791,39 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (/hasta luego|adi\u00f3s|hasta ma\u00f1ana/.test(mlc)) {
       return { reply: '\u00a1Hasta luego! Cu\u00eddate mucho.', thought: reflectIfDue(uid) };
     }
+    if (/(\u304a\u6b63\u6708|\u6b63\u6708|\u304a\u5e74\u660e\u3051|\u5143\u65e6)/.test(ns) && /(\u3042\u3068\u4f55\u65e5|\u4f55\u65e5|\u3044\u3064|\u307e\u3067)/.test(ns)) {
+      return { reply: '\u304a\u6b63\u6708\uff081\u67081\u65e5\uff09\u307e\u3067\u3042\u3068 ' + daysTo(1, 1) + ' \u65e5\u3067\u3059\u3002', thought: reflectIfDue(uid) };
+    }
+    if (/(\uc0c8\ud574|\uc815\uc124\uc808)/.test(ns) && /(\uba70\uce60|\uba70\uce74|\ub0a8\uc558)/.test(ns)) {
+      return { reply: '\uc0c8\ud574(1\uc6d4 1\uc77c)\uae4c\uc9c0 ' + daysTo(1, 1) + '\uc77c \ub0a8\uc558\uc5b4\uc694.', thought: reflectIfDue(uid) };
+    }
+    if (/a\u00f1o nuevo/.test(mlc) && /(cu\u00e1ntos|faltan|cu\u00e1nto)/.test(mlc)) {
+      return { reply: 'Faltan ' + daysTo(1, 1) + ' d\u00edas para A\u00f1o Nuevo (1 de enero).', thought: reflectIfDue(uid) };
+    }
+    if (/nouvel an/.test(mlc) && /(combien de jours|avant|jusqu)/.test(mlc)) {
+      return { reply: 'Il reste ' + daysTo(1, 1) + ' jours avant le Nouvel An (1er janvier).', thought: reflectIfDue(uid) };
+    }
+    if (/(\u9762\u767d\u3044\u3053\u3068|\u3069\u3046\u3069\u304d\u3069\u304d|\u7b11\u8a71)/.test(ns)) {
+      return { reply: '\u3058\u3083\u3042\u4e00\u3064\uff1a\u732b\u304c\u93e1\u3092\u898b\u3066\u8a00\u3044\u307e\u3057\u305f\u300c\u4eca\u65e5\u3082\u5b8c\u74a7\u3002\u300d\u2014\u732b\u306f\u81ea\u4fe1\u5bb6\u3067\u3059\u3002\u3069\u3046\u3067\u3057\u305f\u304b\uff1f', thought: reflectIfDue(uid) };
+    }
+    if (/(\uc7ac\ubc0c\ub294 \uc598\uae30|\uc720\uba38\uc9c0\uac00|\uc7ac\ubc0c\ub294 \uc774\uc57c\uae30)/.test(ns)) {
+      return { reply: '\ud558\ub098 \ub4e4\uc5ec\ub4dc\ub9b4\uac8c\uc694: \uace0\uc591\uc774\uac00 \uac70\uc6b8\uc744 \ubcf4\uace0 \ub9d0\ud588\uc5b4\uc694. "\uc624\ub298\ub3c4 \uc644\ubcbd\ud574." \uace0\uc591\uc774\ub294 \uc790\uc2e0\uac10\uc774 \ub108\uce58\uac70\ub4e0\uc694. \uc5b4\ub5a0\uc138\uc694?', thought: reflectIfDue(uid) };
+    }
+    if (/une blague|raconte.{0,12}blague|quelque chose de dr\u00f4le/.test(mlc)) {
+      return { reply: 'Pourquoi les plongeurs plongent-ils toujours en arri\u00e8re ? Parce que sinon, ils tombent dans le bateau ! \u00c7a t\u2019a fait sourire ?', thought: reflectIfDue(uid) };
+    }
+    if (/cu\u00e9ntame un cuento|una historia|cuenta un cuento/.test(mlc)) {
+      return { reply: 'Te cuento uno corto: un grano de ma\u00edz so\u00f1aba con viajar. Un d\u00eda cay\u00f3 en una olla caliente y \u00a1puf! Se convirti\u00f3 en palomita \u2014 blanca, alegre, lista para el circo. Fin. \u00bfTe gust\u00f3?', thought: reflectIfDue(uid) };
+    }
+    if (/(\u7269\u8a9e|\u304a\u8a71\u3092|\u8aad\u307f\u8074\u304b\u305b|\u805e\u304b\u305b\u3066)/.test(ns) && !/\u9762\u767d/.test(ns)) {
+      return { reply: '\u3080\u304b\u3057\u3080\u304b\u3057\u3001\u3061\u3044\u3055\u306a\u305f\u306d\u304c\u3042\u308a\u307e\u3057\u305f\u3002\u96e8\u3068\u65e5\u5149\u3092\u3058\u3063\u3068\u304c\u307e\u3093\u3057\u3066\u3001\u3042\u308b\u65e5\u5927\u304d\u306a\u82b1\u3092\u54b2\u304b\u305b\u307e\u3057\u305f\u3002\u3042\u306a\u305f\u306e\u52aa\u529b\u3082\u3001\u305f\u306d\u3068\u540c\u3058\u3067\u3059\u3002', thought: reflectIfDue(uid) };
+    }
+    if (/\uc798 \uc790|\uc790\ubc14|\ub3c4\ub77c\uc9c0\ub9c8|\uc548\ub155\ud788 \uc790/.test(ns)) {
+      return { reply: '\ucc9c\ub9cc\uc5d0\uc694! \ud3b8\ud788 \uc26c\uc138\uc694. \uc88b\uc740 \uafc0 \uafc0\uc138\uc694. \ub0b4\uc77c \ub610 \ub9cc\ub098\uc694!', thought: reflectIfDue(uid) };
+    }
+    if (/\uace0\ub9c8\uc6cc|\uac10\uc0ac\ud574\uc694/.test(ns)) {
+      return { reply: '\ucc9c\ub9cc\uc5d0\uc694! \ub3c4\uc6c0\uc774 \ub410\ub2e4\ub2c8 \uae30\ubcbc\uc694. \ud544\uc694\ud558\uba74 \ub610 \ubd80\ud0c1\ub4dc\ub824\uc694!', thought: reflectIfDue(uid) };
+    }
     const fmHelp = (subj, stmt) => {
       try {
         stmt = stmt.slice(0, 80);
