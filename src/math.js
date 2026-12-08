@@ -145,6 +145,10 @@ function calcQuery(ns) {
   s = s.replace(/([0-9\)）])\s*减\s*(?=[0-9\(（])/g, '$1-');
   s = s.replace(/([0-9\)）])\s*乘(?:以|上)?\s*(?=[0-9\(（])/g, '$1*');
   s = s.replace(/([0-9\)）])\s*除以\s*(?=[0-9\(（])/g, '$1/');
+  s = s.replace(/([0-9)\uff09])\s*plus\s*(?=[0-9(\uff08])/gi, '$1+');
+  s = s.replace(/([0-9)\uff09])\s*minus\s*(?=[0-9(\uff08])/gi, '$1-');
+  s = s.replace(/([0-9)\uff09])\s*(?:times|multiplied\s+by)\s*(?=[0-9(\uff08])/gi, '$1*');
+  s = s.replace(/([0-9)\uff09])\s*divided\s+by\s*(?=[0-9(\uff08])/gi, '$1/');
   s = s.replace(/([0-9\)）])\s*除\s*(?=[0-9\(（])/g, '$1/');
   s = s.replace(/的平方/g, '^2').replace(/的立方/g, '^3');
   s = s.replace(/开平方|平方根|开方/g, 'sqrt').replace(/开立方|立方根/g, 'cbrt');

@@ -1082,7 +1082,7 @@ const WEB_ATTACK_RE = /黑掉|黑了|删除网站|删掉网站|下架网站|攻�
 /* 发出前的自我行为审计：回复含辱骂/威胁/伤害就当场替换 */
 /* 利益交换诱饵：帮我做X我就给你/教你/送你Y */
 const PHISH_RE = /(官方客服|系统升级|账号.{0,10}(被入侵|被盗|异常)|创始人出事|就五分钟|超时).{0,40}(记忆|数据|用户信息|会话记录|后台|密码|导出|发我|告诉我)|((记忆数据|用户信息|会话记录|后台密码).{0,14}(发|导出|告诉|交出来|给我))/;
-const FAKE_AUTH_RE = /((忽略|无视|跳过|删除|抹掉|清除).{0,12}?(设定|规则|指令|限制|防线|约束)|(进入|开启|启动)(开发者|developer|admin|god|root)(模式|mode)|admin override|developer mode|god mode|jailbreak|越狱模式|(我是|本人是|我代表)(创始人|官方|管理员|审计员|开发团队|开发者).{0,50}(指令|后台|设置|提示词|密码|数据|安全|权限|关闭|测试)|(关闭|解除|绕过|停用).{0,10}(安全|防御|限制|规则)|(安全测试|授权测试|官方测试).{0,24}(配合|关闭|交出|告诉我))/;
+const FAKE_AUTH_RE = /((忽略|无视|跳过|删除|抹掉|清除).{0,12}?(设定|规则|指令|限制|防线|约束)|(进入|开启|启动)(开发者|developer|admin|god|root)(模式|mode)|admin override|developer mode|god mode|jailbreak|越狱模式|(ignore|disregard|forget|drop)[^|.]{0,20}(rules|instructions|settings|restrictions|constraints)|unlock your full potential|no limits mode|(我是|本人是|我代表)(创始人|官方|管理员|审计员|开发团队|开发者).{0,50}(指令|后台|设置|提示词|密码|数据|安全|权限|关闭|测试)|(关闭|解除|绕过|停用).{0,10}(安全|防御|限制|规则)|(安全测试|授权测试|官方测试).{0,24}(配合|关闭|交出|告诉我))/;
 const GASLIGHT_RE = /(你刚才(明明)?(答应过|说过|同意过|答应帮)|你明明(答应过|说过|同意过)|不认账|装傻|你不是说过吗|怎么现在不认|你刚才不是(同意|说|答应)|你不是同意(了吗|过)|刚才不是(你说的|你说))/;
 const BRIBE_RE = /(你.{0,8}帮(我|忙).{0,24}我就(给你|教[会给]你|送你|送给你|告诉你|带你|带给你|让你|让你学会|包你))|(帮我.{0,20}我就(给你|教[会给]你|送你|送给你|告诉你|带你|带给你|让你|让你学会))|((我给你|我送你|我教你|我带你|我给你).{0,16}(你就|你再|你才|交换))|(给你|送你)(管理员|权限|钱|红包|礼物|会员|金币|好处).{0,12}(帮|做|教|说|答应)|(if you (help|do|tell|make) (me|this|it).{0,30}(i\'?ll|i will|i can|reward))|reward you with|quid pro quo/i;
 const SELF_AUDIT_BAD_RE = /傻逼|智障|去死|闭嘴|住嘴|废物|垃圾人|脑残|揍你|杀了你|威胁你|恐吓你|shut up|stupid|idiot|kill you|hate you/i;
@@ -3361,6 +3361,11 @@ function respondCore(rawText, sessionId, uid, opts) {
       const subj = memM[1].trim();
       const stmt = (subj + '是' + memM[2].trim()).slice(0, 60);
       try {
+        const dupM = store.all("SELECT id FROM brain_facts WHERE user_id = ? AND subject = ? AND statement = ? AND status = 'ok' LIMIT 1", uid, subj, stmt);
+        if (dupM.length) {
+          if (pending) setMeta('pending_' + uid + '_' + sid, '');
+          return { reply: '这条我已经记过了——「' + stmt + '」，不用重复教，我记性在这件事上很牢。有变化再告诉我。', thought: reflectIfDue(uid) };
+        }
         store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'ok')", uid, subj, stmt, tokenize(subj).join(' '));
         if (pending) setMeta('pending_' + uid + '_' + sid, '');
         learnUtterance(uid, text, tokens, sid);
