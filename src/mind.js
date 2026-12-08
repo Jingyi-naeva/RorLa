@@ -3632,6 +3632,105 @@ function respondCore(rawText, sessionId, uid, opts) {
   /* 多语言最小事实层：日文/法语 数学、自我介绍、首都 */
   {
     const mlc = ns.toLowerCase();
+    const fmHelp = (subj, stmt) => {
+      try {
+        stmt = stmt.slice(0, 80);
+        const dup = store.get("SELECT id FROM brain_facts WHERE user_id = ? AND subject = ? AND statement = ?", uid, subj, stmt);
+        if (!dup) store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subj, stmt, tokenize(subj).join(' '));
+        return true;
+      } catch (e) { return false; }
+    };
+    const fmRecall = subj => {
+      try {
+        const row = store.get("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 1", uid, subj);
+        return row ? String(row.statement) : null;
+      } catch (e) { return null; }
+    };
+    const fmForget = phrase => {
+      try {
+        const rows = store.all("SELECT id, statement FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught')", uid);
+        let n = 0;
+        for (const f of rows) if (String(f.statement).indexOf(phrase) >= 0) { store.run("DELETE FROM brain_facts WHERE user_id = ? AND id = ?", uid, f.id); n++; }
+        try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND content LIKE ?", uid, '%' + phrase + '%'); } catch (e) {}
+        return n;
+      } catch (e) { return 0; }
+    };
+    const frTeach = mlc.match(/^souviens[- ]toi (?:que )?mon ([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,20}) est (?:le |la )?([^?!.]{2,40}?)[?.!]*$/);
+    if (frTeach) {
+      const subj = 'mon ' + frTeach[1].trim();
+      if (fmHelp(subj, subj + ' est ' + frTeach[2].trim())) return { reply: 'Je retiens : ' + subj + ' est ' + frTeach[2].trim() + '. Demande-moi plus tard, je m\u2019en souviendrai.', thought: reflectIfDue(uid) };
+    }
+    const frRec = mlc.match(/^(?:quel|qu\u2019est-ce que) (?:est )?mon ([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,20}?)[?.!]*$/) || mlc.match(/^quand est mon ([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,20}?)[?.!]*$/);
+    if (frRec) {
+      const st = fmRecall('mon ' + frRec[1].trim());
+      if (st) return { reply: 'Je m\u2019en souviens : ' + st + '. C\u2019est toi qui me l\u2019as appris, je le garde.', thought: reflectIfDue(uid) };
+      return { reply: 'Tu ne m\u2019as pas encore dit mon ' + frRec[1].trim() + ' - je ne devine pas. Dis-le moi et je le retiendrai.', thought: reflectIfDue(uid) };
+    }
+    const frFor = mlc.match(/^oublie (?:mon |le |la )?([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,30}?)[?.!]*$/) || mlc.match(/^oublie tout[?.!]*$/);
+    if (frFor) {
+      if (/^oublie tout/.test(mlc)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Tout effac\u00e9 (' + ((d && d.changes) || 0) + ' faits). Ta m\u00e9moire, ta d\u00e9cision. Dis-moi quand tu veux.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget(frFor[1].trim());
+      return { reply: 'J\u2019ai oubli\u00e9 : ' + frFor[1].trim() + ' (' + n + ' supprim\u00e9). Ta m\u00e9moire, ta d\u00e9cision.', thought: reflectIfDue(uid) };
+    }
+    const jaTeach = ns.match(/\u899a\u3048\u3066(?:\u3044\u3066)?\u306d\u3001?\s*(.+)\u306f(.+)\u3067\u3059/);
+    if (jaTeach) {
+      const subj = jaTeach[1].trim();
+      if (fmHelp(subj, subj + '\u306f' + jaTeach[2].trim())) return { reply: '\u899a\u3048\u307e\u3057\u305f\uff1a' + subj + '\u306f' + jaTeach[2].trim() + '\u3002\u3042\u3068\u3067\u805e\u3044\u3066\u304f\u3060\u3055\u3044\u3001\u7b54\u3048\u307e\u3059\u3002', thought: reflectIfDue(uid) };
+    }
+    const jaRec = ns.match(/\u79c1\u306e(.+?)\u306f(?:\u3044\u3064|\u4f55|\u3069\u3053|\u3069\u308c)/);
+    if (jaRec) {
+      const st = fmRecall('\u79c1\u306e' + jaRec[1].trim());
+      if (st) return { reply: '\u899a\u3048\u3066\u3044\u307e\u3059\uff1a' + st + '\u3002\u3042\u306a\u305f\u304c\u6559\u3048\u3066\u304f\u308c\u305f\u3053\u3068\u3067\u3059\u3002', thought: reflectIfDue(uid) };
+      return { reply: '\u307e\u3060\u6559\u3048\u3066\u3082らっていませ\u3093\u3002\u63a8測はしません\u3002教えてくれれば覚えます。', thought: reflectIfDue(uid) };
+    }
+    const jaFor = ns.match(/(.+?)\u3092\u5fd8\u308c\u3066\u306d?/) || ns.match(/^\u5168\u90e8\u5fd8\u308c\u3066/);
+    if (jaFor) {
+      if (/^\u5168\u90e8\u5fd8\u308c\u3066/.test(ns)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u5168\u90e8\u524a\u9664\u3057\u307e\u3057\u305f\uff08' + ((d && d.changes) || 0) + '\u4ef6\uff09\u3002\u3042\u306a\u305f\u306e\u8a18\u61b6\u306f\u3042\u306a\u305f\u306e\u3082\u306e\u3002', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget(jaFor[1].trim());
+      return { reply: jaFor[1].trim() + '\u3092\u5fd8\u308c\u307e\u3057\u305f\uff08' + n + '\u4ef6\u524a\u9664\uff09\u3002\u3042\u306a\u305f\u306e\u8a18\u61b6\u306f\u3042\u306a\u305f\u306e\u3082\u306e\u3002', thought: reflectIfDue(uid) };
+    }
+    const koTeach = ns.match(/\uae30\uc5b5\ud574(?:\uc918|\uc57c|\uc9c0),?\s*(.+?)(?:\uc740|\ub294)\s*(.+?)(?:\uc774\uc57c|\uc57c|\uc608\uc694|\uc774\uc5d0\uc694|\uc774\ub2e4)\s*[.!?]*$/);
+    if (koTeach) {
+      const subj = koTeach[1].trim();
+      if (fmHelp(subj, subj + '\uc740 ' + koTeach[2].trim())) return { reply: '\uae30\uc5b5\ud560\uac8c\uc694: ' + subj + '\uc740 ' + koTeach[2].trim() + '. \ub098\uc911\uc5d0 \ubb3c\uc5b4\ubcf4\uc138\uc694, \ubc14\ub85c \ub2f5\ud560\uac8c\uc694.', thought: reflectIfDue(uid) };
+    }
+    const koRec = ns.match(/((?:\ub0b4|\uc81c|\uc6b0\ub9ac)\s*[^ ]*?)(?:\uc740|\ub294)\s*(?:\uc5b8\uc81c|\ubb50|\uc5b4\ub514|\uba3c\uc9c0)/);
+    if (koRec) {
+      const st = fmRecall(koRec[1].trim());
+      if (st) return { reply: '\uae30\uc5b5\ud558\uace0 \uc788\uc5b4\uc694: ' + st + '. \ub2f9\uc2e0\uc774 \uac00\ub974\uccd0 \uc8fc\uc138\uc694.', thought: reflectIfDue(uid) };
+      return { reply: '\uc544\uc9c1 \ub9d0\uc368\uc8fc\uc9c0 \uc54a\uc558\uc5b4\uc694. \ucd94\uc9d1\ud558\uc9c0 \uc54a\uc744 \uac8c\uc694. \ub9d0\uc368\uc8fc\uba74 \uae30\uc5b5\ud560\uac8c\uc694.', thought: reflectIfDue(uid) };
+    }
+    const koFor = ns.match(/(.+?)(?:\uc744|\ub97c)?\s*\uc78a\uc5b4(?:\uc918|\uc9c0|\uc694)/) || ns.match(/^\ubaa8\ub450 \uc78a\uc5b4\ubc84\ub824/);
+    if (koFor) {
+      if (/^\ubaa8\ub450 \uc78a\uc5b4\ubc84\ub824/.test(ns)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\ubaa8\ub450 \uc9c0\uc6cc\uc84c\uc5b4\uc694 (' + ((d && d.changes) || 0) + '\uac1c). \ub2f9\uc2e0\uc758 \uae30\uc5b5\uc740 \ub2f9\uc2e0\uc758 \uacb0\uc815\uc785\ub2c8\ub2e4.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget(koFor[1].trim());
+      return { reply: koFor[1].trim() + '\uc744 \uc78a\uc5b4\ubc84\ub838\uc5b4\uc694 (' + n + '\uac1c \uc0ad\uc81c). \ub2f9\uc2e0\uc758 \uae30\uc5b5\uc740 \ub2f9\uc2e0\uc758 \uacb0\uc815\uc785\ub2c8\ub2e4.', thought: reflectIfDue(uid) };
+    }
+    const esTeach = mlc.match(/^recuerda (?:que )?mi ([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,20}) es (?:el |la )?([^?!.]{2,40}?)[?.!]*$/);
+    if (esTeach) {
+      const subj = 'mi ' + esTeach[1].trim();
+      if (fmHelp(subj, subj + ' es ' + esTeach[2].trim())) return { reply: 'Lo recuerdo: ' + subj + ' es ' + esTeach[2].trim() + '. Preg\u00fantame luego y te lo digo.', thought: reflectIfDue(uid) };
+    }
+    const esRec = mlc.match(/^\u00bfcu\u00e1ndo es mi ([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,20}?)[?.!]*$/) || mlc.match(/^\u00bfcu\u00e1l es mi ([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,20}?)[?.!]*$/) || mlc.match(/^\u00bfqu\u00e9 es mi ([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,20}?)[?.!]*$/);
+    if (esRec) {
+      const st = fmRecall('mi ' + esRec[1].trim());
+      if (st) return { reply: 'Me acuerdo: ' + st + '. Me lo ense\u00f1aste t\u00fa, lo guardo.', thought: reflectIfDue(uid) };
+      return { reply: 'Todav\u00eda no me has dicho mi ' + esRec[1].trim() + ' - no lo adivino. D\u00edmelo y lo recuerdo.', thought: reflectIfDue(uid) };
+    }
+    const esFor = mlc.match(/^olvida (?:mi )?([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,30}?)[?.!]*$/) || mlc.match(/^olvida todo[?.!]*$/);
+    if (esFor) {
+      if (/^olvida todo/.test(mlc)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Borrado todo (' + ((d && d.changes) || 0) + ' datos). Tu memoria, tu decisi\u00f3n.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget(esFor[1].trim());
+      return { reply: 'He olvidado: ' + esFor[1].trim() + ' (' + n + ' borrado). Tu memoria, tu decisi\u00f3n.', thought: reflectIfDue(uid) };
+    }
     const jAdd = ns.match(/([0-9]+)\s*(?:たす|足す)\s*([0-9]+)/);
     if (jAdd) {
       const a = Number(jAdd[1]), b = Number(jAdd[2]);
