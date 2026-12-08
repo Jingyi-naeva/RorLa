@@ -3672,6 +3672,70 @@ function respondCore(rawText, sessionId, uid, opts) {
       }
       if (t2) return { reply: 'Yes - the ' + einvC[4] + ' is indeed ' + t2 + "'s contribution. Checked, not just agreeing.", thought: reflectIfDue(uid) };
     }
+    const EWK = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const ewd = es.match(/today is (monday|tuesday|wednesday|thursday|friday|saturday|sunday)[,.]?\s*(?:what day is|what is)\s*(tomorrow|the day after tomorrow|in (\d+) days?)[?.!]*/);
+    if (ewd) {
+      const base = EWK.indexOf(ewd[1]);
+      const off = ewd[2] === 'tomorrow' ? 1 : ewd[2] === 'the day after tomorrow' ? 2 : Number(ewd[3] || 0);
+      const target = EWK[(base + off) % 7];
+      return { reply: 'Today is ' + ewd[1] + ', so that is ' + target + ' - counting ' + off + ' day' + (off > 1 ? 's' : '') + ' forward on a 7-day cycle. Ask me to re-check anytime.', thought: reflectIfDue(uid) };
+    }
+    const enNums = (es.match(/\b(\d+(?:\.\d+)?)\b/g) || []).map(Number);
+    if (enNums.length === 2 && /(total|altogether|how many|left)/.test(es) && !/each|per/.test(es)) {
+      const bigE = Math.max(enNums[0], enNums[1]), smallE = Math.min(enNums[0], enNums[1]);
+      if (/(more|gave me|added|plus|bought)/.test(es) && /(total|altogether)/.test(es)) {
+        return { reply: enNums[0] + ' + ' + enNums[1] + ' = ' + (enNums[0] + enNums[1]) + ' - two parts joined together, addition. Check: ' + (enNums[0] + enNums[1]) + ' - ' + enNums[1] + ' = ' + enNums[0] + '. Correct.', thought: reflectIfDue(uid) };
+      }
+      if (/(gave away|ate|lost|used|spent|sold|gave out)/.test(es)) {
+        return { reply: bigE + ' - ' + smallE + ' = ' + (bigE - smallE) + ' - a part was taken away, subtraction. Check: ' + (bigE - smallE) + ' + ' + smallE + ' = ' + bigE + '. Correct.', thought: reflectIfDue(uid) };
+      }
+    }
+    const eteach = es.match(/^remember (?:that )?my ([a-z ]{2,20}?) is ([^?!.]{2,40}?)[?.!]*$/);
+    if (eteach) {
+      const esubj = 'my ' + eteach[1].trim();
+      const estmt = (esubj + ' is ' + eteach[2].trim()).slice(0, 80);
+      try {
+        const dupE = store.all("SELECT id FROM brain_facts WHERE user_id = ? AND subject = ? AND statement = ? AND status = 'ok' LIMIT 1", uid, esubj, estmt);
+        if (dupE.length) return { reply: 'I already have that one - "' + estmt + '". No need to teach me twice; tell me if anything changes.', thought: reflectIfDue(uid) };
+        store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'ok')", uid, esubj, estmt, tokenize(esubj).join(' '));
+        if (pending) setMeta('pending_' + uid + '_' + sid, '');
+        return { reply: 'Got it - stored as a recallable fact: ' + estmt + '. Ask me later and I will answer directly, you do not need to say it again.', thought: reflectIfDue(uid) };
+      } catch (e) {}
+    }
+    const erec = es.match(/^what(?:'s| is)? my ([a-z ]{2,20}?)[?.!]*$/);
+    if (erec) {
+      try {
+        const rsub = 'my ' + erec[1].trim();
+        const rrow = store.get("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 1", uid, rsub);
+        if (rrow) return { reply: 'I remember - ' + String(rrow.statement) + '. You taught me this, I keep it.', thought: reflectIfDue(uid) };
+        return { reply: 'You have not told me your ' + erec[1].trim() + ' yet - only you can tell me, I will not guess. Tell me and I will remember it.', thought: reflectIfDue(uid) };
+      } catch (e) {}
+    }
+    if (/^forget (everything|all)/.test(es)) {
+      try {
+        const delE = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid);
+        try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {}
+        return { reply: 'Cleared everything you taught me (' + ((delE && delE.changes) || 0) + ' facts). Your memory, your call. Tell me again anytime.', thought: reflectIfDue(uid) };
+      } catch (e) {}
+    }
+    const efg = es.match(/^forget (?:about )?(?:my )?([a-z ]{2,30}?)[?.!]*$/);
+    if (efg) {
+      try {
+        const phraseE = efg[1].trim();
+        const rowsE = store.all("SELECT id, statement FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught')", uid);
+        const toksE = tokenize(phraseE).filter(t => t.length >= 2);
+        let removedE = 0, listE = [];
+        for (const f of rowsE) {
+          if (toksE.some(t => String(f.statement).indexOf(t) >= 0)) {
+            store.run("DELETE FROM brain_facts WHERE user_id = ? AND id = ?", uid, f.id);
+            for (const t of toksE) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + t + '%'); } catch (e) {} }
+            removedE++; listE.push('"' + String(f.statement) + '"');
+          }
+        }
+        if (removedE) return { reply: 'Forgotten (' + removedE + ' item' + (removedE > 1 ? 's' : '') + '): ' + listE.join('; ') + '. If asked later I will honestly say I do not know.', thought: reflectIfDue(uid) };
+        return { reply: 'I looked, but I have no memory related to "' + phraseE + '" - maybe I never stored it, or you already had me forget it.', thought: reflectIfDue(uid) };
+      } catch (e) {}
+    }
     const EUNIT = { 'kilometer':1000,'kilometers':1000,'meter':1,'meters':1,'centimeter':0.01,'centimeters':0.01,'millimeter':0.001,'millimeters':0.001,'kilogram':1000,'kilograms':1000,'gram':1,'grams':1,'milligram':0.001,'milligrams':0.001,'hour':3600,'hours':3600,'minute':60,'minutes':60,'second':1,'seconds':1,'liter':1000,'liters':1000,'milliliter':1,'milliliters':1 };
     const eu = es.match(/how\s+many\s+(meters?|kilometers?|centimeters?|millimeters?|grams?|kilograms?|milligrams?|minutes?|hours?|seconds?|liters?|milliliters?)\s+(?:are\s+)?in\s+(\d+(?:\.\d+)?)\s+(kilometers?|meters?|centimeters?|millimeters?|grams?|kilograms?|milligrams?|minutes?|hours?|seconds?|liters?|milliliters?)/);
     if (eu && EUNIT[eu[1]] != null && EUNIT[eu[3]] != null) {
