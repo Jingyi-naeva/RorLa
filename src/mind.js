@@ -3301,7 +3301,9 @@ function respondCore(rawText, sessionId, uid, opts) {
     const re2 = /我喜欢([^，。！!\s]{2,16})/;
     let m2 = ns.match(re2); if (m2 && !/[你他她它您]/.test(m2[1])) picks.push({ subj: '我喜欢', stmt: ('我喜欢' + m2[1]).slice(0, 60) });
     const re3 = /我养了?([0-9一二三四五六七八九十两半双]*[\u4e00-\u9fff0-9]{1,6}[^，。！!\s]{0,6})/;
-    let m3 = ns.match(re3); if (m3) picks.push({ subj: '我养的', stmt: ('我养了' + m3[1]).slice(0, 60) });
+    let m3 = ns.match(re3); if (m3 && !/叫/.test(m3[1])) picks.push({ subj: '我养的', stmt: ('我养了' + m3[1]).slice(0, 60) });
+    const petM = ns.match(/我养了(?:一[只条头个])?([\u4e00-\u9fff]{1,6})(?:名字)?(?:叫|叫做)([\u4e00-\u9fffA-Za-z0-9]{1,10})/);
+    if (petM) picks.push({ subj: '我养的', stmt: ('我养了' + petM[1] + '叫' + petM[2]).slice(0, 60), extra: ('我的宠物名字是' + petM[2]).slice(0, 60) });
     if (picks.length && tokens.length <= 14) {
       let storedN = 0;
       for (const pf of picks) {
@@ -3324,7 +3326,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   }
   /* 记住请求：把「记住我的X是Y」直接存成可召回的事实，而不是只当一句话记下 */
   {
-    const memM = ns.match(/(?:帮我记住|请记住|帮我记一下|记住)[：:，,\s]*(我的.{1,12}?)是(.{2,40}?)[。.!！\s]*$/);
+    const memM = ns.match(/(?:帮我记住|请记住|帮我记一下|记住(?:哦|哈|呀|啊|一下)?)[：:，,\s]*(我的.{1,12}?)是(.{2,40}?)[。.!！\s]*$/);
     if (memM) {
       const subj = memM[1].trim();
       const stmt = (subj + '是' + memM[2].trim()).slice(0, 60);
@@ -3395,6 +3397,19 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (spM) {
       const w = spM[1].toLowerCase();
       return { reply: w + ' 的拼写：' + w.split('').join('-') + '，一共 ' + w.length + ' 个字母。逐个字母读：' + w.toUpperCase().split('').join(' ') + '。', thought: reflectIfDue(uid) };
+    }
+  }
+  /* 用户记忆总召回：'你都记住我什么了'——把该用户所有可召回事实成组列出 */
+  {
+    if (/你都?记住(我|了我)(什么|啥|哪些)|我告诉过你(什么|哪些)/.test(ns)) {
+      try {
+        const rows = store.all("SELECT subject, statement, status FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 20", uid);
+        if (rows.length) {
+          const items = rows.map(function (f) { return '「' + String(f.statement) + '」' + (f.status === 'taught' ? '（你教的）' : ''); });
+          return { reply: '我记住你的这些（共 ' + rows.length + ' 条）：' + items.join('；') + '。有记错的你直接说，我马上改；想让我忘掉哪条也行。', thought: reflectIfDue(uid) };
+        }
+        return { reply: '说实话，你还没告诉我过关于你自己的事实——说了我就记成可召回的，之后直接问我就行。', thought: reflectIfDue(uid) };
+      } catch (e) {}
     }
   }
   /* taught 事实召回标注：问「X是什么」时，若用户教过对应事实，先报「你教的版本」再给课程卡标准说法 */
