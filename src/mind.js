@@ -3372,6 +3372,33 @@ function respondCore(rawText, sessionId, uid, opts) {
       } catch (e) {}
     }
   }
+  /* 冲突文字确认闭环：上一轮出现新旧冲突后，'6月1日是对的'/'对'采纳新值，'不对/原来的对'保留旧值 */
+  {
+    const pcId = Number(getMeta('pendingConflict_' + uid + '_' + sid, '0'));
+    if (pcId) {
+      const pcRow = store.get("SELECT statement, status FROM brain_facts WHERE id = ? AND user_id = ?", pcId, uid);
+      const short = ns.replace(/[，。！!？?呀啊哦嗯]/g, '');
+      const aff = /是对的|说的对|说的才对|没错|你记错了|你之前记错|✓|√|新(的|说)的对/.test(ns) || short === '对' || short === '是的' || short === '对的';
+      const neg = /不对|不是的|你说错了|我记错了|原来是|之前的对|✗/.test(ns) || short === '不对';
+      if (pcRow && (aff || neg)) {
+        if (aff) {
+          try {
+            const cleaned = String(pcRow.statement).replace(/^(不对|错了|不是|记错了|啊?哦?)[，,，]?\s*/, '');
+            if (cleaned !== String(pcRow.statement) && cleaned.length >= 2) {
+              store.run("UPDATE brain_facts SET statement = ?, tokens = ? WHERE id = ? AND user_id = ?", cleaned, tokenize(cleaned).join(' '), pcId, uid);
+              pcRow.statement = cleaned;
+            }
+          } catch (e) {}
+          verify(uid, 'fact', pcId, 'right');
+          setMeta('pendingConflict_' + uid + '_' + sid, '0');
+          return { reply: '已按你说的更新：「' + String(pcRow.statement) + '」。之前记错的版本我标成错的停用了——谢谢你纠正，记错的比不记更害人。', thought: reflectIfDue(uid) };
+        }
+        verify(uid, 'fact', pcId, 'wrong');
+        setMeta('pendingConflict_' + uid + '_' + sid, '0');
+        return { reply: '好，新说法我标成错的弃用了，保留原来记的版本。要改随时再教我。', thought: reflectIfDue(uid) };
+      }
+    }
+  }
   /* 知识来源自述：'你的知识是从哪来的' */
   if (/你的知识是从哪来|知识从哪来|你是怎么学会的|怎么学会这些|你的知识怎么来的|怎么学会这么多/.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -4962,6 +4989,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'pending')", uid, fact.subject, fact.statement, fact.tokens.join(' '));
       const newId = Number(store.get('SELECT id FROM brain_facts WHERE user_id = ? AND status = ? ORDER BY id DESC LIMIT 1', uid, 'pending').id);
       setMeta('conflict_old_' + newId, conflict.oldId);
+      setMeta('pendingConflict_' + uid + '_' + sid, String(newId));
       return {
         reply: pack.conflict.replace('{old}', conflict.oldStatement.slice(0, 80)).replace('{new}', fact.statement.slice(0, 80)),
         ref: { type: 'fact', id: newId },
