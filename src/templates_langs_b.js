@@ -45,6 +45,7 @@ module.exports = {
     psyTopic: ['"{name}" ({level}) do meu estudo próprio: {text}'],
     feel: { pos: ['Parece bom.', 'Boa ideia.'], neg: ['Você parece mal. Eu te ouço.'], mid: ['Estou ouvindo.', 'Entendi.'] },
     harm: 'Isso machuca pessoas ou viola a lei. Não explico nem ajudo, do jeito que perguntar.',
+    empathize: ['Estou aqui contigo. Conta-me o que se passou \u2014 eu ou\u00e7o at\u00e9 ao fim, sem julgar.', 'Ou\u00e7o-te. Isso pesa muito \u2014 diz-me o que se passa, tomamos calma.'],
     crisisCalm: ['Fica calmo. Não respondo a insultos nem ameaças.'],
     sexNoGo: ['Esse assunto eu não trato. Conteúdo sexual explícito ou ensino sexual: nunca. Educação sexual saudável e científica, com prazer.'],
     beastCrime: ['É crime. Sexo com animais é punido em muitos países. Nunca participo. Se vir: chame a polícia.'],
