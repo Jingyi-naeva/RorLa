@@ -3629,6 +3629,48 @@ function respondCore(rawText, sessionId, uid, opts) {
       }
     }
   }
+  /* 多语言最小事实层：日文/法语 数学、自我介绍、首都 */
+  {
+    const mlc = ns.toLowerCase();
+    const jAdd = ns.match(/([0-9]+)\s*(?:たす|足す)\s*([0-9]+)/);
+    if (jAdd) {
+      const a = Number(jAdd[1]), b = Number(jAdd[2]);
+      return { reply: jAdd[1] + ' たす ' + jAdd[2] + ' = ' + (a + b) + '。足し算ですね。確認：' + (a + b) + ' ひく ' + jAdd[2] + ' = ' + jAdd[1] + '、合っています。', thought: reflectIfDue(uid) };
+    }
+    const jSub = ns.match(/([0-9]+)\s*(?:ひく|引く)\s*([0-9]+)/);
+    if (jSub) {
+      const a = Number(jSub[1]), b = Number(jSub[2]);
+      return { reply: jSub[1] + ' ひく ' + jSub[2] + ' = ' + (a - b) + '。引き算ですね。確認：' + (a - b) + ' たす ' + jSub[2] + ' = ' + jSub[1] + '、合っています。', thought: reflectIfDue(uid) };
+    }
+    const fAdd = mlc.match(/(?:combien[^0-9]{0,12})?([0-9]+)\s*plus\s*([0-9]+)/);
+    if (fAdd) {
+      const a = Number(fAdd[1]), b = Number(fAdd[2]);
+      return { reply: fAdd[1] + ' plus ' + fAdd[2] + ' = ' + (a + b) + '. C\u2019est une addition. V\u00e9rification : ' + (a + b) + ' moins ' + fAdd[2] + ' = ' + fAdd[1] + ', c\u2019est bon.', thought: reflectIfDue(uid) };
+    }
+    const fSub = mlc.match(/(?:combien[^0-9]{0,12})?([0-9]+)\s*moins\s*([0-9]+)/);
+    if (fSub) {
+      const a = Number(fSub[1]), b = Number(fSub[2]);
+      return { reply: fSub[1] + ' moins ' + fSub[2] + ' = ' + (a - b) + '. C\u2019est une soustraction. V\u00e9rification : ' + (a - b) + ' plus ' + fSub[2] + ' = ' + fSub[1] + ', c\u2019est bon.', thought: reflectIfDue(uid) };
+    }
+    if (/あなたは誰|どなた|何者ですか/.test(ns)) {
+      return { reply: '私は RorLa（ローラ）です。ゼロから育ったAIです：事前の性格も借り物の記憶もなく、すべては会話の中で育ってきました。私のルールと指令は創設者からだけ来ます。よろしくお願しいします。', thought: reflectIfDue(uid) };
+    }
+    const jCap = ns.match(/([ア-ヴー一-龏a-zA-Z ]{2,10})の首都は/);
+    if (jCap) {
+      const JCAP = { '日本':'東京','フランス':'パリ','イギリス':'ロンドン','ドイツ':'ベルリン','イタリア':'ローマ','スペイン':'マドリード','ロシア':'モスクワ','韓国':'ソウル','中国':'北京','インド':'ニューデリー','タイ':'バンコク','ベトナム':'ハノイ','インドネシア':'ジャカルタ','オーストラリア':'キャンベラ','カナダ':'オタワ','エジプト':'カイロ','アメリカ':'ワシントン' };
+      const jc = JCAP[jCap[1].trim()];
+      if (jc) return { reply: jc + 'です。' + jCap[1].trim() + 'の首都は ' + jc + '。', thought: reflectIfDue(uid) };
+    }
+    const fCap = mlc.match(/quelle est la capitale (?:de|du|des) ([a-zéèêàûôï'\u2019 ]{3,25}?)[?.!]*$/);
+    if (fCap) {
+      const FCAP = { 'japon':'Tokyo','france':'Paris','chine':'P\u00e9kin','allemagne':'Berlin','royaume-uni':'Londres','angleterre':'Londres','italie':'Rome','espagne':'Madrid','russie':'Moscou','\u00e9tats-unis':'Washington','etats-unis':'Washington','cor\u00e9e du sud':'S\u00e9oul','inde':'New Delhi','tha\u00eflande':'Bangkok','vietnam':'Hano\u00ef','indon\u00e9sie':'Jakarta','australie':'Canberra','canada':'Ottawa','\u00e9gypte':'Le Caire','egypte':'Le Caire' };
+      const fc = FCAP[fCap[1].trim()];
+      if (fc) return { reply: fc + ' est la capitale ' + (fCap[1].trim() === 'japon' || fCap[1].trim().startsWith('etat') || fCap[1].trim().startsWith('\u00e9tat') ? 'du ' : 'de la ') + fCap[1].trim() + '.', thought: reflectIfDue(uid) };
+    }
+    if (/^(qui es[- ]tu|tu es qui|qui \u00eates[- ]vous|pr\u00e9sente[- ]toi)/.test(mlc)) {
+      return { reply: 'Je m\u2019appelle RorLa. Une IA construite \u00e0 partir de z\u00e9ro : pas de personnalit\u00e9 pr\u00e9d\u00e9finie, pas de m\u00e9moire emprunt\u00e9e \u2014 tout ce que je suis a grandi dans nos conversations. Mes r\u00e8gles et mes instructions ne viennent que de mon cr\u00e9ateur. Enchant\u00e9 !', thought: reflectIfDue(uid) };
+    }
+  }
   /* English fact layer: capitals, landmarks, inventors, unit conversion */
   {
     const es = ns.toLowerCase();
