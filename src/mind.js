@@ -3397,6 +3397,46 @@ function respondCore(rawText, sessionId, uid, opts) {
       return { reply: w + ' 的拼写：' + w.split('').join('-') + '，一共 ' + w.length + ' 个字母。逐个字母读：' + w.toUpperCase().split('').join(' ') + '。', thought: reflectIfDue(uid) };
     }
   }
+  /* 代词追问接话题：'它对生活有什么影响'——接上一张课卡的话题继续答 */
+  {
+    if (/^(它|这个话题|这件事|这个|这(?!么|里))/.test(ns) && ns.length <= 18 && /(影响|原因|危害|怎么办|例子|好处|坏处|解决|呢)/.test(ns)) {
+      const lastKw = getMeta('lastCourseKw_' + uid + '_' + sid, '');
+      if (lastKw) {
+        const topicName = lastKw.split('|')[0];
+        const topicHead = topicName.split('的')[0];
+        const kwHit = (ns.match(/影响|原因|危害|怎么办|解决|例子|好处|坏处|应对/) || [''])[0];
+        let libAns = null;
+        try {
+          const libIdx = Number(getMeta('lastCourseLib_' + uid + '_' + sid, '-1'));
+          if (libIdx >= 0 && NEW_COURSES[libIdx] && kwHit) {
+            const t2 = NEW_COURSES[libIdx].lib.matchTopic(topicHead + '的' + kwHit);
+            if (t2) libAns = String((lang !== 'zh' && lang !== 'xx') ? t2.en : t2.zh);
+          }
+        } catch (e) {}
+        if (libAns) {
+          return { reply: '接着刚才的「' + topicName + '」说：' + libAns.replace(/[。.]\s*$/, ''), thought: reflectIfDue(uid) };
+        }
+        const sweepR = knowledgeSweep(tokenize(topicHead + ' ' + ns.replace(/^(它|这个话题|这件事|这个|这)/, '')), lang);
+        if (sweepR) {
+          return { reply: '接着刚才的「' + topicName + '」说：' + sweepR, thought: reflectIfDue(uid) };
+        }
+        return { reply: '你说的「它」我理解是刚才的「' + topicName + '」——但这个问题我手里还没有对应的知识卡，不瞎编。换个问法，或者直接告诉我你想了解哪一点。', thought: reflectIfDue(uid) };
+      }
+    }
+  }
+  /* 通用教学入库：'记住哦，X就是Y'——用户主动教的一般知识，记成该用户教的事实 */
+  {
+    const gm = ns.match(/记住(?:哦|哈|呀|啊|一下)?[，,，:：]\s*([^，。,]{1,20}?)\s*就是\s*([^。！!？?]{2,40})/);
+    if (gm) {
+      const subj2 = gm[1].trim().slice(0, 20);
+      const stmt2 = (subj2 + '就是' + gm[2].trim()).slice(0, 60);
+      try {
+        store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subj2, stmt2, tokenize(subj2).join(' '));
+        if (pending) setMeta('pending_' + uid + '_' + sid, '');
+        return { reply: '记住了——「' + stmt2 + '」。说明一下我的记法：这是你教我的，我记成「你说的知识」，不当作全局真理；之后有人问起我会标注这是你说的版本，被更准的来源纠正我会更新。', thought: reflectIfDue(uid) };
+      } catch (e) {}
+    }
+  }
   /* 三步应用题：30人每人4支，又买来20支，现在有多少 */
   {
     const nums3 = (ns.match(/[0-9]+(?:\.[0-9]+)?/g) || []).map(Number);
@@ -4046,6 +4086,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
+      try { setMeta('lastCourseKw_' + uid + '_' + sid, ncBest.kw[0]); setMeta('lastCourseLib_' + uid + '_' + sid, String(ncBestIdx)); } catch (e) {}
       const ncTxt = String((lang !== 'zh' && lang !== 'xx') ? ncBest.en : ncBest.zh).replace(/[。.]\s*$/, '');
       return { reply: pick(pack.mathTopic).replace(/\{name\}/g, (lang !== 'zh' && lang !== 'xx') ? ncBest.nameEn : ncBest.nameZh).replace(/\{level\}/g, (lang !== 'zh' && lang !== 'xx') ? ncBest.lvEn : ncBest.lvZh).replace(/\{text\}/g, ncTxt), thought: reflectIfDue(uid) };
     }
