@@ -3629,6 +3629,57 @@ function respondCore(rawText, sessionId, uid, opts) {
       }
     }
   }
+  /* English fact layer: capitals, landmarks, inventors, unit conversion */
+  {
+    const es = ns.toLowerCase();
+    const esC = es.replace(/,?\s*(right|correct|true|isn'?t it|yes|yeah)[?.!]*$/, '');
+    const ECITY = { 'paris':'france','london':'the uk','tokyo':'japan','berlin':'germany','rome':'italy','madrid':'spain','moscow':'russia','washington':'the usa','seoul':'south korea','cairo':'egypt','canberra':'australia','bangkok':'thailand','hanoi':'vietnam','jakarta':'indonesia','ottawa':'canada','new delhi':'india','beijing':'china' };
+    const ECAP = { 'france':'Paris','the uk':'London','uk':'London','britain':'London','england':'London','japan':'Tokyo','germany':'Berlin','italy':'Rome','spain':'Madrid','russia':'Moscow','the usa':'Washington','usa':'Washington','united states':'Washington','south korea':'Seoul','egypt':'Cairo','australia':'Canberra','thailand':'Bangkok','vietnam':'Hanoi','indonesia':'Jakarta','canada':'Ottawa','india':'New Delhi','china':'Beijing' };
+    const ecQ = es.match(/what(?:'s| is)?\s*the\s*capital\s*of\s*([a-z ]{3,20}?)[?.!]*$/);
+    if (ecQ) {
+      const c = ECAP[ecQ[1].trim()];
+      if (c) return { reply: c + ' is the capital of ' + ecQ[1].trim() + ' - checked, not guessed. Ask me more about it if you want.', thought: reflectIfDue(uid) };
+    }
+    const ecC = esC.match(/(paris|london|tokyo|berlin|rome|madrid|moscow|washington|seoul|cairo|canberra|bangkok|hanoi|jakarta|ottawa|new delhi|beijing)\s*(?:is|located in|in)\s*(?:the\s*)?capital of\s*([a-z ]{3,20}?)[,.?!]*$/);
+    const ecC2 = ecC && ecC[2].trim().replace(/\bthe\b/g,'').trim();
+    if (ecC && ECITY[ecC[1]] && ECITY[ecC[1]] === ecC2) {
+      return { reply: 'Yes - ' + ecC[1].charAt(0).toUpperCase() + ecC[1].slice(1) + ' is indeed the capital of ' + ecC[2].trim() + '. Checked, not just agreeing.', thought: reflectIfDue(uid) };
+    }
+    if (ecC && ECITY[ecC[1]] && ECITY[ecC[1]] !== ecC2) {
+      const rightCap = ECAP[ecC2];
+      return { reply: 'Correction: ' + ecC[1].charAt(0).toUpperCase() + ecC[1].slice(1) + ' is not the capital of ' + ecC[2].trim() + ' - it is the capital of ' + ECITY[ecC[1]] + '.' + (rightCap ? ' The capital of ' + ecC[2].trim() + ' is ' + rightCap + '.' : '') + ' I will not endorse a wrong statement.', thought: reflectIfDue(uid) };
+    }
+    const ELM = { 'great wall':'China','eiffel tower':'France','pyramids':'Egypt','statue of liberty':'the USA','taj mahal':'India','sydney opera house':'Australia','big ben':'the UK' };
+    const elmQ = es.match(/where\s+is\s+the\s+(great wall|eiffel tower|pyramids|statue of liberty|taj mahal|sydney opera house|big ben)/);
+    if (elmQ && ELM[elmQ[1]]) {
+      return { reply: 'The ' + elmQ[1] + ' is in ' + ELM[elmQ[1]] + ' - checked, not guessed. Ask me more about it if you want.', thought: reflectIfDue(uid) };
+    }
+    const elmC = es.match(/the\s+(great wall|eiffel tower|pyramids|statue of liberty|taj mahal|sydney opera house|big ben)\s*(?:is|located|in)\s*(?:in\s*)?(china|france|egypt|the usa|usa|india|australia|the uk|uk|japan|south korea|korea|germany|italy|russia|spain|thailand|vietnam|canada)/);
+    if (elmC && ELM[elmC[1]] && ELM[elmC[1]].toLowerCase().replace('the ','') !== elmC[2].replace(/\bthe\b/g,'').trim().replace('south korea','korea')) {
+      return { reply: 'Correction: the ' + elmC[1] + ' is in ' + ELM[elmC[1]] + ', not in ' + elmC[2] + '. I will not endorse a wrong statement.', thought: reflectIfDue(uid) };
+    }
+    const EINV = { 'light bulb':'Edison','relativity':'Einstein','gravity':'Newton','steam engine':'Watt','telephone':'Bell','paper':'Cai Lun','movable type':'Bi Sheng','radio':'Marconi' };
+    const EPER = { 'einstein':'relativity','edison':'the light bulb','newton':'gravity','watt':'the steam engine','bell':'the telephone','marconi':'the radio' };
+    const einvQ = es.match(/who\s+invented\s+(the\s+)?(light bulb|telephone|steam engine|paper|radio|movable type)/);
+    if (einvQ && EINV[einvQ[2]]) {
+      return { reply: EINV[einvQ[2]] + ' - the ' + einvQ[2] + ' is ' + EINV[einvQ[2]] + "'s contribution. Checked, not guessed.", thought: reflectIfDue(uid) };
+    }
+    const einvC = es.match(/(einstein|edison|newton|watt|bell|marconi)\s+(invented|created)\s+(the\s+)?(light bulb|relativity|gravity|steam engine|telephone|radio)/);
+    if (einvC) {
+      const t2 = EINV[einvC[4]];
+      if (t2 && einvC[1] !== t2.toLowerCase()) {
+        return { reply: 'Wrong attribution: the ' + einvC[4] + ' is ' + t2 + "'s contribution, not " + einvC[1] + "'s. " + (einvC[1].charAt(0).toUpperCase() + einvC[1].slice(1)) + ' is best known for ' + EPER[einvC[1]] + '.', thought: reflectIfDue(uid) };
+      }
+      if (t2) return { reply: 'Yes - the ' + einvC[4] + ' is indeed ' + t2 + "'s contribution. Checked, not just agreeing.", thought: reflectIfDue(uid) };
+    }
+    const EUNIT = { 'kilometer':1000,'kilometers':1000,'meter':1,'meters':1,'centimeter':0.01,'centimeters':0.01,'millimeter':0.001,'millimeters':0.001,'kilogram':1000,'kilograms':1000,'gram':1,'grams':1,'milligram':0.001,'milligrams':0.001,'hour':3600,'hours':3600,'minute':60,'minutes':60,'second':1,'seconds':1,'liter':1000,'liters':1000,'milliliter':1,'milliliters':1 };
+    const eu = es.match(/how\s+many\s+(meters?|kilometers?|centimeters?|millimeters?|grams?|kilograms?|milligrams?|minutes?|hours?|seconds?|liters?|milliliters?)\s+(?:are\s+)?in\s+(\d+(?:\.\d+)?)\s+(kilometers?|meters?|centimeters?|millimeters?|grams?|kilograms?|milligrams?|minutes?|hours?|seconds?|liters?|milliliters?)/);
+    if (eu && EUNIT[eu[1]] != null && EUNIT[eu[3]] != null) {
+      const ans = Number(eu[2]) * EUNIT[eu[3]] / EUNIT[eu[1]];
+      const pretty = Math.abs(ans) >= 1000 ? Math.round(ans) : Math.round(ans * 1000) / 1000;
+      return { reply: eu[2] + ' ' + eu[3] + ' = ' + pretty + ' ' + eu[1] + ' - standard conversion, you can double-check it.', thought: reflectIfDue(uid) };
+    }
+  }
   /* 错误前提主动纠正：「巴黎是英国的首都」「爱因斯坦发明了电灯」「长城在韩国」这类错误声明，不再只答「判断不了」，直接用事实纠正 */
   {
     const CITY_COUNTRY = { '巴黎':'法国','伦敦':'英国','北京':'中国','东京':'日本','柏林':'德国','罗马':'意大利','马德里':'西班牙','莫斯科':'俄罗斯','华盛顿':'美国','首尔':'韩国','开罗':'埃及','堪培拉':'澳大利亚','曼谷':'泰国','河内':'越南','雅加达':'印度尼西亚','渥太华':'加拿大','新德里':'印度' };
