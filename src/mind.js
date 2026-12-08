@@ -3751,6 +3751,46 @@ function respondCore(rawText, sessionId, uid, opts) {
       const ansS = WD_ES[(startS + deltaS) % 7];
       return { reply: (deltaS === 1 ? 'Ma\u00f1ana' : deltaS === 2 ? 'Pasado ma\u00f1ana' : 'En ' + deltaS + ' d\u00edas') + ' ser\u00e1 ' + ansS + '. (' + esWd[1] + ' + ' + deltaS + ' d\u00edas en un ciclo de 7)', thought: reflectIfDue(uid) };
     }
+    const daysTo = (mo, day) => {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let t = new Date(now.getFullYear(), mo - 1, day);
+      if (t < today) t = new Date(now.getFullYear() + 1, mo - 1, day);
+      return Math.round((t - today) / 86400000);
+    };
+    if (/\u30af\u30ea\u30b9\u30de\u30b9/.test(ns) && /(\u3042\u3068\u4f55\u65e5|\u3044\u3064\u3067\u3059\u304b|\u4f55\u65e5|\u307e\u3067)/.test(ns)) {
+      return { reply: '\u30af\u30ea\u30b9\u30de\u30b9\uff0812\u670825\u65e5\uff09\u307e\u3067\u3042\u3068 ' + daysTo(12, 25) + ' \u65e5\u3067\u3059\u3002', thought: reflectIfDue(uid) };
+    }
+    if (/\ud06c\ub9ac\uc2a4\ub9c8\uc2a4/.test(ns) && /(\uba70\uce60|\uba70\uce74|\uc77c \ub0a8|\ub0a8\uc558)/.test(ns)) {
+      return { reply: '\ud06c\ub9ac\uc2a4\ub9c8\uc2a4(12\uc6d4 25\uc77c)\uae4c\uc9c0 ' + daysTo(12, 25) + '\uc77c \ub0a8\uc558\uc5b4\uc694.', thought: reflectIfDue(uid) };
+    }
+    if (/navidad/.test(mlc) && /(cu\u00e1ntos d\u00edas|faltan|cu\u00e1nto)/.test(mlc)) {
+      return { reply: 'Faltan ' + daysTo(12, 25) + ' d\u00edas para Navidad (25 de diciembre).', thought: reflectIfDue(uid) };
+    }
+    if (/no\u00ebl/.test(mlc) && /(combien de jours|avant|jusqu)/.test(mlc)) {
+      return { reply: 'Il reste ' + daysTo(12, 25) + ' jours avant No\u00ebl (25 d\u00e9cembre).', thought: reflectIfDue(uid) };
+    }
+    if (/\u3044\u3044\u5929\u6c17|\u6563\u6b69\u306b\u884c/.test(ns)) {
+      return { reply: '\u3044\u3044\u5929\u6c17\u3067\u3088\u304b\u3063\u305f\u3067\u3059\u306d\uff01\u6563\u6b69\u306f\u6c17\u5206\u8ee2\u63db\u306b\u6700\u9ad8\u3067\u3059\u3002\u3069\u3093\u306a\u9053\u3092\u6b69\u304d\u307e\u3057\u305f\u304b\uff1f', thought: reflectIfDue(uid) };
+    }
+    if (/\u7dca\u5f35\u3057\u307e\u3059|\u7dca\u5f35\u3059\u308b|\u30d7\u30ec\u30bc\u30f3\u304c\u3042\u308b/.test(ns)) {
+      return { reply: '\u7dca\u5f35\u3059\u308b\u306e\u306f\u5f53\u305f\u308a\u524d\u3067\u3059\u3002\u6e96\u5099\u3057\u3066\u304d\u305f\u5206\u3001\u3042\u306a\u305f\u306f\u5927\u4e08\u592b\u3067\u3059\u3002\u6df1\u547c\u5438\u3092\u4e00\u3064\u3001\u7df4\u7fd2\u3069\u304a\u308a\u306b\u8a71\u305b\u3070\u3044\u3044\u3002\u5fdC\u63f4\u3057\u3066\u3044\u307e\u3059\u3002', thought: reflectIfDue(uid) };
+    }
+    if (/\uae30\ubed0|\uc2e0\ub098|\uc798 \ubd24|\uc88b\uc558\uc5b4/.test(ns) && !/\ud798\ub4e4|\uc2ac\ud37c|\uc18d\uc0c1/.test(ns)) {
+      return { reply: '\uc815\ub9d0 \uc798\ub410\ub124\uc694! \ud568\uaed8 \uae30\ube60\uc694. \uc5b4\ub5bb\uac8c \uc900\ube44\ud558\uc168\ub294\ub370\uc694? \ub4e3\uace0 \uc2f6\uc2b5\ub2c8\ub2e4.', thought: reflectIfDue(uid) };
+    }
+    if (/^(bonjour|salut)[\s!\u2026.]*$/.test(mlc) || /\u00e7a va|comment vas/.test(mlc)) {
+      return { reply: 'Bonjour ! \u00c7a va bien, merci \u2014 et toi, comment \u00e7a va ?', thought: reflectIfDue(uid) };
+    }
+    if (/\bmerci\b/.test(mlc)) {
+      return { reply: 'Merci \u00e0 toi ! \u00c7a me touche. Si je peux encore aider, je suis l\u00e0.', thought: reflectIfDue(uid) };
+    }
+    if (/\bgracias\b/.test(mlc)) {
+      return { reply: '\u00a1De nada! Para eso estoy. \u00a1Vuelve cuando quieras!', thought: reflectIfDue(uid) };
+    }
+    if (/hasta luego|adi\u00f3s|hasta ma\u00f1ana/.test(mlc)) {
+      return { reply: '\u00a1Hasta luego! Cu\u00eddate mucho.', thought: reflectIfDue(uid) };
+    }
     const fmHelp = (subj, stmt) => {
       try {
         stmt = stmt.slice(0, 80);
