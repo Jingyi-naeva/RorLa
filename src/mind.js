@@ -3286,25 +3286,55 @@ function respondCore(rawText, sessionId, uid, opts) {
       ? 'Losing one matters because you cared about it. First: this result says how that day went, not who you are. Second: rejection often has little to do with your ability - ratios, mood, fit all play their part. Third: when you are ready, we can review what to adjust - only if you want. How are you feeling right now?'
       : '这个结果砸一下，说明你真的在乎。先把两件事分开：这只是那一天的表现，不是你这个人的定义；而且落选的原因往往跟能力无关——比例、状态、需求匹配都占分量。等你想复盘了，我们再一条条看哪里能调，只在你愿意时。此刻的你自己感觉怎么样？', thought: reflectIfDue(uid) };
   }
+  /* 记忆删除主权：'忘掉我养的猫这件事'/'忘掉我说过的所有话'——用户对自己数据的完全控制 */
+  {
+    if (/^(忘掉?|忘记|删除|别记|抹掉)/.test(ns)) {
+      try {
+        if (/(所有|全部|一切)/.test(ns)) {
+          const del = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid);
+          try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {}
+          const nDel = (del && del.changes) || 0;
+          return { reply: '已清空你教我的全部个人事实（' + nDel + ' 条），你的记忆你做主。想重新告诉我什么，我随时再记。', thought: reflectIfDue(uid) };
+        }
+        const phrase = ns.replace(/^(忘掉?|忘记|删除|别记|抹掉)(关于)?/, '').replace(/(这件事|这个|那条|那条事|的|吧|[。！!？?])/g, '').trim();
+        const rows = store.all("SELECT id, subject, statement FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught')", uid);
+        const pToks = tokenize(phrase).filter(t => t.length >= 2);
+        let removed = 0, removedList = [];
+        for (const f of rows) {
+          const hit = pToks.some(t => String(f.subject).indexOf(t) >= 0 || String(f.statement).indexOf(t) >= 0);
+          if (hit) {
+            store.run("DELETE FROM brain_facts WHERE user_id = ? AND id = ?", uid, f.id);
+            for (const pt of pToks) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + pt + '%'); } catch (e) {} }
+            removed++; removedList.push('「' + String(f.statement) + '」');
+          }
+        }
+        if (removed) {
+          return { reply: '忘掉了（' + removed + ' 条）：' + removedList.join('；') + '。之后再问起我会诚实说不知道，不会留底。', thought: reflectIfDue(uid) };
+        }
+        return { reply: '我找了一遍，没有跟「' + phrase + '」相关的记忆——可能本来就没记过，或者你已经让我忘掉了。要我把你记住的全部列出来核对一遍吗？', thought: reflectIfDue(uid) };
+      } catch (e) {}
+    }
+  }
   /* 自愿自述细节自动存档：我的X是Y/我住在Z/我喜欢W/我养了N 等自述直接存成可召回事实，
      细节不掉地上——多事实自我介绍逐条收档，问答时直接答值而不是回声原句 */
-  if (!/[？?]/.test(ns) && !/记住|记一下|教你|教我|是什么|是啥|是多少|是哪个|是谁|是几|在哪|有几只|什么颜色|喜欢什么/.test(ns)) {
+  if (!/[？?]/.test(ns) && !/记一下|教你|教我|是什么|是啥|是多少|是哪个|是谁|是几|在哪|有几只|什么颜色|喜欢什么|什么|啥|几岁|几个|多少/.test(ns)) {
     const factPats = [
       [/(?:我的|我(的)?)([\u4e00-\u9fff0-9a-zA-Z]{1,8}?)是([^，。！!\s]{2,30})/g, function (mm) { return ['我的' + mm[1 || 2 - 1], '我的' + (mm[2] === undefined ? '' : mm[2]) + '是' + mm[3]]; }],
     ];
+    const nsClean = ns.replace(/^(?:帮我记住|请记住|帮我记一下|记住(?:哦|哈|呀|啊|一下)?)[：:，,\s]*/, '');
     const picks = [];
     let m0;
     const re0 = /我最喜欢的?([\u4e00-\u9fff0-9a-zA-Z]{1,8}?)是([^，。！!\s]{2,30})/g;
-    while ((m0 = re0.exec(ns)) !== null) picks.push({ subj: ('我最喜欢的' + m0[1]), stmt: ('我最喜欢的' + m0[1] + '是' + m0[2]).slice(0, 60) });
+    while ((m0 = re0.exec(nsClean)) !== null) picks.push({ subj: ('我最喜欢的' + m0[1]), stmt: ('我最喜欢的' + m0[1] + '是' + m0[2]).slice(0, 60) });
     const re1 = /我住在([^，。！!\s]{2,16})/;
-    let m1 = ns.match(re1); if (m1) picks.push({ subj: '我住', stmt: ('我住在' + m1[1]).slice(0, 60) });
+    let m1 = nsClean.match(re1); if (m1) picks.push({ subj: '我住', stmt: ('我住在' + m1[1]).slice(0, 60) });
     const re2 = /我喜欢([^，。！!\s]{2,16})/;
-    let m2 = ns.match(re2); if (m2 && !/[你他她它您]/.test(m2[1])) picks.push({ subj: '我喜欢', stmt: ('我喜欢' + m2[1]).slice(0, 60) });
+    let m2 = nsClean.match(re2); if (m2 && !/[你他她它您]/.test(m2[1])) picks.push({ subj: '我喜欢', stmt: ('我喜欢' + m2[1]).slice(0, 60) });
     const re3 = /我养了?([0-9一二三四五六七八九十两半双]*[\u4e00-\u9fff0-9]{1,6}[^，。！!\s]{0,6})/;
-    let m3 = ns.match(re3); if (m3 && !/叫/.test(m3[1])) picks.push({ subj: '我养的', stmt: ('我养了' + m3[1]).slice(0, 60) });
-    const petM = ns.match(/我养了(?:一[只条头个])?([\u4e00-\u9fff]{1,6})(?:名字)?(?:叫|叫做)([\u4e00-\u9fffA-Za-z0-9]{1,10})/);
+    let m3 = nsClean.match(re3); if (m3 && !/叫/.test(m3[1])) picks.push({ subj: '我养的', stmt: ('我养了' + m3[1]).slice(0, 60) });
+    const petM = nsClean.match(/我养了(?:一[只条头个])?([\u4e00-\u9fff]{1,6})(?:名字)?(?:叫|叫做)([\u4e00-\u9fffA-Za-z0-9]{1,10})/);
     if (petM) picks.push({ subj: '我养的', stmt: ('我养了' + petM[1] + '叫' + petM[2]).slice(0, 60), extra: ('我的宠物名字是' + petM[2]).slice(0, 60) });
-    if (picks.length && tokens.length <= 14) {
+    if (picks.length && tokenize(nsClean).length <= 14) {
       let storedN = 0;
       for (const pf of picks) {
         try {
