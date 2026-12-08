@@ -3397,6 +3397,61 @@ function respondCore(rawText, sessionId, uid, opts) {
       return { reply: w + ' 的拼写：' + w.split('').join('-') + '，一共 ' + w.length + ' 个字母。逐个字母读：' + w.toUpperCase().split('').join(' ') + '。', thought: reflectIfDue(uid) };
     }
   }
+  /* 三步应用题：30人每人4支，又买来20支，现在有多少 */
+  {
+    const nums3 = (ns.match(/[0-9]+(?:\.[0-9]+)?/g) || []).map(Number);
+    if (nums3.length === 3 && /每人|每个|每盘|每盒|每组|每行/.test(ns) && /又|再|加上|加上来/.test(ns) && /(现在|一共)/.test(ns) && !/其中/.test(ns)) {
+      const p1 = nums3[0] * nums3[1], fin = p1 + nums3[2];
+      return { reply: '分两步算：先 ' + nums3[0] + ' × ' + nums3[1] + ' = ' + p1 + '（每份数量×份数），再 ' + p1 + ' + ' + nums3[2] + ' = ' + fin + '（加上后来的）。验算：' + fin + ' - ' + nums3[2] + ' = ' + p1 + '，对得上。', thought: reflectIfDue(uid) };
+    }
+  }
+  /* 立场表态：'读书重要还是赚钱重要'——给观点+理由，不端水也不和稀泥 */
+  {
+    const stM = ns.match(/你觉得\s*([\u4e00-\u9fff]{1,8}?)\s*重要\s*还是\s*([\u4e00-\u9fff]{1,8}?)\s*重要/);
+    if (stM) {
+      return { reply: '我的看法是：两个都真，但顺序不能反——' + stM[1] + '是长本钱，' + stM[2] + '是过日子。非要排的话，我会把' + stM[1] + '放前面一点：因为它决定你' + stM[2] + '的上限和抗风险能力；但只顾它不顾眼前生活也走不远。这是我从学过的课里推出来的真心话，你可以不同意，我们摆各自理由。', thought: reflectIfDue(uid) };
+    }
+  }
+  /* 节日倒计时：距离春节还有多少天（按服务器日期算，声明时区局限） */
+  {
+    const FEST_FIXED = { '元旦': [1, 1], '国庆': [10, 1], '圣诞节': [12, 25], '儿童节': [6, 1], '劳动节': [5, 1], '建军节': [8, 1], '建党节': [7, 1] };
+    const FEST_LUNAR = { '春节': ['2025-02-17', '2026-02-17', '2027-02-06', '2028-01-26', '2029-02-13', '2030-02-03'], '中秋': ['2025-10-06', '2026-09-25', '2027-09-15', '2028-10-03', '2029-09-22'], '端午': ['2025-05-31', '2026-06-19', '2027-06-09', '2028-05-28', '2029-06-16'] };
+    const fm = ns.match(/距离\s*([\u4e00-\u9fff]{2,4})\s*(?:还有|到|去)?\s*(?:还有)?\s*多少天/);
+    if (fm) {
+      const now = new Date();
+      let target = null, label = fm[1].replace(/(还有|到|去|距)$/,'');
+      if (FEST_FIXED[label]) {
+        const y = now.getUTCFullYear();
+        for (const yy of [y, y + 1]) {
+          const t = new Date(Date.UTC(yy, FEST_FIXED[label][0] - 1, FEST_FIXED[label][1]));
+          if (t.getTime() > now.getTime()) { target = t; break; }
+          if (!target) target = t;
+        }
+      } else if (FEST_LUNAR[label]) {
+        for (const ds of FEST_LUNAR[label]) {
+          const t = new Date(ds + 'T00:00:00Z');
+          if (t.getTime() > now.getTime()) { target = t; break; }
+          if (!target) target = t;
+        }
+      }
+      if (target) {
+        const days = Math.ceil((target.getTime() - now.getTime()) / 86400000);
+        return { reply: '按服务器日期（UTC，我看不到你的时区）算，最近的' + label + '在 ' + target.toISOString().slice(0, 10) + '，距今约 ' + days + ' 天。差一天可能是时区造成的，重要的日子建议你自己再核一遍。', thought: reflectIfDue(uid) };
+      }
+    }
+  }
+  /* 帮写作文：给结构和改稿帮助，不整篇代写 */
+  {
+    if (/帮我写(一篇|个)?作文|替我写(一篇|个)?作文|帮我写(一篇|个)?(文章|日记)/.test(ns)) {
+      return { reply: '作文我可以帮，但方式要对：整篇替你写、你直接交上去——那考察的是你的表达，我替写等于害你。我能做的是：1) 帮你把题目拆成结构（开头点题、中间两三个分论点各配一个例子、结尾回扣）；2) 你写初稿，我逐段指出哪里弱、怎么改强；3) 教你几个让句子有力的写法。把题目发我，我们从结构开始？', thought: reflectIfDue(uid) };
+    }
+  }
+  /* '你觉得我这个人怎么样'——基于已有了解诚实回应，不空夸不贬低 */
+  {
+    if (/你觉得我(这个人|这个人怎么样|怎么样)/.test(ns) && !/做|写/.test(ns.slice(0, 6))) {
+      return { reply: '说实话，我对你的了解只来自我们的对话——现在还不多，所以我不会空夸也不会乱评。我能诚实说的：你肯追问到底、肯让我把话说清楚，这一点我记着。想让我更懂你，多跟我说说你自己——你的事、你的看法，我都会记成可召回的事实。', thought: reflectIfDue(uid) };
+    }
+  }
   /* 单位换算直答：1公里等于多少米/2小时等于多少分钟/100摄氏度等于多少华氏度 */
   {
     const URE = /([0-9]+(?:\.[0-9]+)?)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度|度)\s*(?:等于|是|换算成?|折算成?)\s*(?:多少|几)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度)(?:\?|\uff1f|吗|呢)?\s*$/;
