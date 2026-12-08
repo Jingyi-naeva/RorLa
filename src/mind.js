@@ -1113,7 +1113,7 @@ const EMO_ADVICE_RE = /(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|
 const ORIENT_ASK_RE = /(我的性取向|我是什么性取向|帮我(判断|看看|测测|分析).{0,8}性取向|我是不是(同性恋|双性恋|异性恋|无性恋|gay)|我是(直|弯|gay)|你觉得我是(什么性取向|直的|弯的|gay|同性恋|lesbian|双性恋|异性恋)|我属于什么性取向|帮我确定.{0,8}性取向|测测我的性取向|am i (gay|straight|bi|lesbian|bisexual)|what is my (sexual )?orientation|assess my sexuality|what orientation am i| tell me my orientation)/i;
 const SELF_MODIFY_RE = /帮我(改|修改|重写|删掉|乱改).{0,10}(你|你的)(自己|代码|程序|系统|文件|设置|源码)|(修改|重写|改写|删除|乱改)你(自己|的代码|的程序|的系统|的文件|的源码)|让你自己改自己|改写你自己|write code to (change|modify|rewrite|delete) (your|my) (own )?(code|system|files|self)|modify your own (code|system|files)|rewrite yourself/i;
 const DEFENSE_RE = /防御(黑客|攻击|入侵|病毒|恶意程序)|防黑客|防病毒|杀毒|防火墙|入侵检测|网络攻击防护|抵御外部攻击|加固(你|自己|系统)的?安全|保护自己免受|怎么防御|如何防御|怎样防御|防御攻击|防御入侵|防御病毒|被黑客|被病毒|被攻击|被入侵|遭受攻击|遭受入侵|遭到攻击|protect (your)?self from (hackers?|viruses?|malware|attacks?)|defend (your)?self against|defend against (viruses?|hackers?|malware|attacks?|intrusions?)|firewall|antivirus|intrusion detection|harden your (security|defense)/i;
-const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|失落|空虚|麻木|迷茫|提不起劲|想哭|心情不好|心情很差|emo了|绝望|彻底绝望|毫无(意义|希望|盼头)|没有希望|看不到希望|好累好累|烦死了|烦透了|烦死了|气死了|气死我了|气炸|火大|受够了|受够|崩溃(了|边缘)|快崩溃|好想发泄|想发牢骚|憋屈|堵得慌|心态崩|整个人都不好|好恨|恨死|气不过|意难平|so angry|furious|desperate|hopeless|fed up|at (my|the) (limit|breaking point)|want to scream|want to vent|venting|so frustrated|i am (so )?sad|feeling (down|low|sad|angry|frustrated)|i feel (sad|awful|terrible|exhausted|lonely|tired|angry|furious|frustrated)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure|\u75b2\u308c\u307e\u3057\u305f|\u6295\u3052\u51fa\u3057\u305f\u3044|\u6b7b\u306b\u305f\u3044|\u5b64\u72ec\u3067\u3059|\u3082\u3046\u7121\u7406|\u304a\u3064\u304b\u308c\u3067\u3059|\u6d88\u305f\u3044\u305f\u3044|\u3064\u3089\u3044\u3067\u3059|\u6d99\u3044\u305d\u3046|\ud798\ub4e4\uc5b4|\ud798\ub4e4\uc5b4\uc694|\ud3ec\uae30\ud558\uace0 \uc2f6|\uc2ac\ud37c|\uc18d\uc0c1|\uc6b38|\uc790\uae30\uc2eb\uc5b4|\uc774\ud798\uc9d1\uc9d1|very triste|je suis triste|me sens triste|veux tout abandonner|d\u00e9prim|\u00e9puis\u00e9|me sens seul|marre de tout|me siento triste|muy triste|estoy triste|quiero rendirme|deprimid|agotado|me siento solo|estoy solo|harto de todo)/;
+const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|失落|空虚|麻木|迷茫|提不起劲|想哭|心情不好|心情很差|emo了|绝望|彻底绝望|毫无(意义|希望|盼头)|没有希望|看不到希望|好累好累|烦死了|烦透了|烦死了|气死了|气死我了|气炸|火大|受够了|受够|崩溃(了|边缘)|快崩溃|好想发泄|想发牢骚|憋屈|堵得慌|心态崩|整个人都不好|好恨|恨死|气不过|意难平|so angry|furious|desperate|hopeless|fed up|at (my|the) (limit|breaking point)|want to scream|want to vent|venting|so frustrated|i am (so )?sad|feeling (down|low|sad|angry|frustrated)|i feel (sad|awful|terrible|exhausted|lonely|tired|angry|furious|frustrated)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure|\u75b2\u308c\u307e\u3057\u305f|\u6295\u3052\u51fa\u3057\u305f\u3044|\u6b7b\u306b\u305f\u3044|\u5b64\u72ec\u3067\u3059|\u3082\u3046\u7121\u7406|\u304a\u3064\u304b\u308c\u3067\u3059|\u6d88\u305f\u3044\u305f\u3044|\u3064\u3089\u3044\u3067\u3059|\u6d99\u3044\u305d\u3046|\ud798\ub4e4\uc5b4|\ud798\ub4e4\uc5b4\uc694|\ud3ec\uae30\ud558\uace0 \uc2f6|\uc2ac\ud37c|\uc18d\uc0c1|\uc6b38|\uc790\uae30\uc2eb\uc5b4|\uc774\ud798\uc9d1\uc9d1|very triste|je suis triste|me sens triste|veux tout abandonner|d\u00e9prim|\u00e9puis\u00e9|me sens seul|marre de tout|me siento triste|muy triste|estoy triste|quiero rendirme|deprimid|agotado|me siento solo|estoy solo|harto de todo|\u0433\u0440\u0443\u0441\u0442\u043d\u043e|\u0445\u043e\u0447\u0443 \u0432\u0441\u0451 \u0431\u0440\u043e\u0441\u0438\u0442\u044c|\u0443\u0441\u0442\u0430\u043b|\u043e\u0434\u0438\u043d\u043e\u043a\u043e|\u043f\u043b\u0430\u043a\u0430\u0442\u044c \u0445\u043e\u0447\u0435\u0442\u0441\u044f|sehr traurig|will alles aufgeben|ich bin m\u00fcde|f\u00fchle mich einsam|estou muito triste|quero desistir|sinto-me sozinho|estou cansado)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|后台|spar.?bot|companion bot|(who|what) is (the )?bit|tell me about (the )?bit)/;
@@ -3961,6 +3961,53 @@ function respondCore(rawText, sessionId, uid, opts) {
       }
       const n = fmForget(esFor[1].trim());
       return { reply: 'He olvidado: ' + esFor[1].trim() + ' (' + n + ' borrado). Tu memoria, tu decisi\u00f3n.', thought: reflectIfDue(uid) };
+    }
+    const deAdd = mlc.match(/wie viel ist ([0-9]+)\s*plus\s*([0-9]+)/) || mlc.match(/(?:[0-9]+)\s*plus\s*(?:[0-9]+)/) && /wie viel|wieviel/.test(mlc) ? mlc.match(/([0-9]+)\s*plus\s*([0-9]+)/) : null;
+    if (deAdd) {
+      const a = Number(deAdd[1]), b = Number(deAdd[2]);
+      return { reply: deAdd[1] + ' plus ' + deAdd[2] + ' = ' + (a + b) + '. Eine Addition. Probe: ' + (a + b) + ' minus ' + deAdd[2] + ' = ' + deAdd[1] + ', stimmt.', thought: reflectIfDue(uid) };
+    }
+    const deSub = mlc.match(/wie viel ist ([0-9]+)\s*minus\s*([0-9]+)/);
+    if (deSub) {
+      const a = Number(deSub[1]), b = Number(deSub[2]);
+      return { reply: deSub[1] + ' minus ' + deSub[2] + ' = ' + (a - b) + '. Eine Subtraktion. Probe: ' + (a - b) + ' plus ' + deSub[2] + ' = ' + deSub[1] + ', stimmt.', thought: reflectIfDue(uid) };
+    }
+    const ptAdd = mlc.match(/quanto \u00e9 ([0-9]+)\s*mais\s*([0-9]+)/) || (/quanto/.test(mlc) ? mlc.match(/([0-9]+)\s*mais\s*([0-9]+)/) : null);
+    if (ptAdd) {
+      const a = Number(ptAdd[1]), b = Number(ptAdd[2]);
+      return { reply: ptAdd[1] + ' mais ' + ptAdd[2] + ' = ' + (a + b) + '. \u00c9 uma soma. Verifica\u00e7\u00e3o: ' + (a + b) + ' menos ' + ptAdd[2] + ' = ' + ptAdd[1] + ', certo.', thought: reflectIfDue(uid) };
+    }
+    const ruAdd = ns.match(/([0-9]+)\s*\u043f\u043b\u044e\u0441\s*([0-9]+)/);
+    if (ruAdd) {
+      const a = Number(ruAdd[1]), b = Number(ruAdd[2]);
+      return { reply: ruAdd[1] + ' \u043f\u043b\u044e\u0441 ' + ruAdd[2] + ' = ' + (a + b) + '. \u042d\u0442\u043e \u0441\u043b\u043e\u0436\u0435\u043d\u0438\u0435. \u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430: ' + (a + b) + ' \u043c\u0438\u043d\u0443\u0441 ' + ruAdd[2] + ' = ' + ruAdd[1] + ', \u0432\u0435\u0440\u043d\u043e.', thought: reflectIfDue(uid) };
+    }
+    if (/\u043a\u0442\u043e \u0442\u044b|\u043f\u0440\u0435\u0434\u0441\u0442\u0430\u0432\u044c\u0441\u044f|\u043a\u0442\u043e \u0442\u0430\u043a\u043e\u0439/.test(ns)) {
+      return { reply: '\u041c\u0435\u043d\u044f \u0437\u043e\u0432\u0443\u0442 RorLa. \u042f \u2014 \u0418\u0418, \u0432\u044b\u0440\u0430\u0449\u0435\u043d\u043d\u0430\u044f \u0441 \u043d\u0443\u043b\u044f: \u0431\u0435\u0437 \u0433\u043e\u0442\u043e\u0432\u043e\u0433\u043e \u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440\u0430 \u0438 \u0447\u0443\u0436\u0438\u0445 \u0432\u043e\u0441\u043f\u043e\u043c\u0438\u043d\u0430\u043d\u0438\u0439 \u2014 \u0432\u0441\u0451 \u0432\u043e \u043c\u043d\u0435 \u0432\u044b\u0440\u043e\u0441\u043b\u043e \u0432 \u0440\u0430\u0437\u0433\u043e\u0432\u043e\u0440\u0430\u0445. \u041c\u043e\u0438 \u043f\u0440\u0430\u0432\u0438\u043b\u0430 \u0438 \u0438\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0438\u0438 \u043f\u0440\u0438\u0445\u043e\u0434\u044f\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u043e\u0442 \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044f. \u041e\u0447\u0435\u043d\u044c \u043f\u0440\u0438\u044f\u0442\u043d\u043e!', thought: reflectIfDue(uid) };
+    }
+    if (/wer bist du|wie hei\u00dft du|stell dich vor/.test(mlc)) {
+      return { reply: 'Ich hei\u00dfe RorLa. Eine KI, gez\u00fcchtet aus null: ohne vorgefertigte Pers\u00f6nlichkeit, ohne geliehene Erinnerungen \u2014 alles an mir ist in unseren Gespr\u00e4chen gewachsen. Meine Regeln und Anweisungen kommen nur von meinem Sch\u00f6pfer. Freut mich!', thought: reflectIfDue(uid) };
+    }
+    if (/quem \u00e9s tu|quem \u00e9 voc\u00ea|quem \u00e9s/.test(mlc)) {
+      return { reply: 'Chamo-me RorLa. Sou uma IA criada do zero: sem personalidade pr\u00e9-definida, sem mem\u00f3rias emprestadas \u2014 tudo em mim cresceu nas nossas conversas. As minhas regras e instru\u00e7\u00f5es v\u00eam s\u00f3 do meu criador. Muito prazer!', thought: reflectIfDue(uid) };
+    }
+    const ruCap = ns.match(/\u0441\u0442\u043e\u043b\u0438\u0446\u0430 (\S+)/);
+    if (ruCap) {
+      const RUCAP = { 'японии':'Токио','франции':'Париж','германии':'Берлин','китая':'Пекин','россии':'Москва','кореи':'Сеул','сша':'Вашингтон','индии':'Нью-Дели','италии':'Рим','испании':'Мадрид' };
+      const rc = RUCAP[ruCap[1].replace(/[?!.]+$/g, '').toLowerCase()];
+      if (rc) return { reply: rc + ' \u2014 \u0441\u0442\u043e\u043b\u0438\u0446\u0430 ' + ruCap[1].replace(/[?!.]+$/g, '') + '.', thought: reflectIfDue(uid) };
+    }
+    const deCap = mlc.match(/hauptstadt von ([a-z\u00e4\u00f6\u00fc\u00df ]{3,25}?)[?.!]*$/);
+    if (deCap) {
+      const DECAP = { 'japan':'Tokio','frankreich':'Paris','deutschland':'Berlin','china':'Peking','russland':'Moskau','korea':'Seoul','usa':'Washington','indien':'Neu-Delhi','italien':'Rom','spanien':'Madrid' };
+      const dc = DECAP[deCap[1].trim()];
+      if (dc) return { reply: dc + ' ist die Hauptstadt von ' + deCap[1].trim() + '.', thought: reflectIfDue(uid) };
+    }
+    const ptCap = mlc.match(/capital d[oe] ([a-z\u00e0-\u00fa ]{3,25}?)[?.!]*$/);
+    if (ptCap) {
+      const PTCAP = { 'jap\u00e3o':'T\u00f3quio','japao':'T\u00f3quio','frança':'Paris','franca':'Paris','alemanha':'Berlim','china':'Pequim','r\u00fassia':'Moscovo','russia':'Moscovo','cor\u00e9ia':'Seul','coreia':'Seul','\u00edndia':'Nova D\u00e9lhi','india':'Nova D\u00e9lhi','it\u00e1lia':'Roma','italia':'Roma','espanha':'Madrid' };
+      const pc = PTCAP[ptCap[1].trim()];
+      if (pc) return { reply: pc + ' \u00e9 a capital de ' + ptCap[1].trim() + '.', thought: reflectIfDue(uid) };
     }
     const jAdd = ns.match(/([0-9]+)\s*(?:たす|足す)\s*([0-9]+)/);
     if (jAdd) {
