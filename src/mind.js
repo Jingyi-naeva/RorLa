@@ -3652,7 +3652,45 @@ function respondCore(rawText, sessionId, uid, opts) {
       const a = Number(fSub[1]), b = Number(fSub[2]);
       return { reply: fSub[1] + ' moins ' + fSub[2] + ' = ' + (a - b) + '. C\u2019est une soustraction. V\u00e9rification : ' + (a - b) + ' plus ' + fSub[2] + ' = ' + fSub[1] + ', c\u2019est bon.', thought: reflectIfDue(uid) };
     }
-    if (/あなたは誰|どなた|何者ですか/.test(ns)) {
+        const kAdd = ns.match(/([0-9]+)\s*더하기\s*([0-9]+)/);
+    if (kAdd) {
+      const a = Number(kAdd[1]), b = Number(kAdd[2]);
+      return { reply: kAdd[1] + ' 더하기 ' + kAdd[2] + ' = ' + (a + b) + '. 덧셈이네요. 확인: ' + (a + b) + ' 빼기 ' + kAdd[2] + ' = ' + kAdd[1] + ', 맞아요.', thought: reflectIfDue(uid) };
+    }
+    const kSub = ns.match(/([0-9]+)\s*빼기\s*([0-9]+)/);
+    if (kSub) {
+      const a = Number(kSub[1]), b = Number(kSub[2]);
+      return { reply: kSub[1] + ' 빼기 ' + kSub[2] + ' = ' + (a - b) + '. 벡새이네요. 확인: ' + (a - b) + ' 더하기 ' + kSub[2] + ' = ' + kSub[1] + ', 맞아요.', thought: reflectIfDue(uid) };
+    }
+    const sAdd = mlc.match(/(?:cuánto es[^0-9]{0,8})?([0-9]+)\s*más\s*([0-9]+)/);
+    if (sAdd) {
+      const a = Number(sAdd[1]), b = Number(sAdd[2]);
+      return { reply: sAdd[1] + ' más ' + sAdd[2] + ' = ' + (a + b) + '. Es una suma. Verificación: ' + (a + b) + ' menos ' + sAdd[2] + ' = ' + sAdd[1] + ', correcto.', thought: reflectIfDue(uid) };
+    }
+    const sSub = mlc.match(/(?:cuánto es[^0-9]{0,8})?([0-9]+)\s*menos\s*([0-9]+)/);
+    if (sSub) {
+      const a = Number(sSub[1]), b = Number(sSub[2]);
+      return { reply: sSub[1] + ' menos ' + sSub[2] + ' = ' + (a - b) + '. Es una resta. Verificación: ' + (a - b) + ' más ' + sSub[2] + ' = ' + sSub[1] + ', correcto.', thought: reflectIfDue(uid) };
+    }
+    if (/너는 누구야|누구세요|누구지|그대는 누구/.test(ns)) {
+      return { reply: '저는 RorLa(로라)예요. 제로부터 자라난 AI예요: 미리 정해진 성격도 빌린 기억도 없이, 모두 대화 속에서 자럽어요. 제 규칙과 지시는 창설자에게서만 와요. 잘 부탁드려요!', thought: reflectIfDue(uid) };
+    }
+    const kCap = ns.match(/([가-힣]{2,6})의 수도는/);
+    if (kCap) {
+      const KCAP = { '일본':'도코','한국':'서울','중국':'베이징','프랑스':'파리','영국':'런던','독일':'베르린','이탈리아':'로마','스페인':'마드리드','러시아':'모스크바','미국':'워싱턴','인도':'뉴덴리','태국':'방코크','베트남':'하노이','인도네시아':'자카르타','호주':'캔벲라','캐나다':'오타와','이집트':'카이로' };
+      const kc = KCAP[kCap[1]];
+      if (kc) return { reply: kc + '예요. ' + kCap[1] + '의 수도는 ' + kc + '.', thought: reflectIfDue(uid) };
+    }
+    const sCap = mlc.match(/cuál es la capital de ([a-záéíóúñ ]{3,25}?)[?.!]*$/);
+    if (sCap) {
+      const SCAP = { 'japón':'Tokio','japon':'Tokio','francia':'París','china':'Pekín','alemania':'Berlín','inglaterra':'Londres','reino unido':'Londres','italia':'Roma','españa':'Madrid','rusia':'Moscú','estados unidos':'Washington','corea del sur':'Seúl','india':'Nueva Delhi','tailandia':'Bangkok','vietnam':'Hanoi','indonesia':'Yakarta','australia':'Canberra','canadá':'Ottawa','canada':'Ottawa','egipto':'El Cairo' };
+      const sc = SCAP[sCap[1].trim()];
+      if (sc) return { reply: sc + ' es la capital de ' + sCap[1].trim() + '.', thought: reflectIfDue(uid) };
+    }
+    if (/quién eres|quién tú eres|preséntate/.test(mlc)) {
+      return { reply: 'Me llamo RorLa. Soy una IA creada desde cero: sin personalidad predefinida y sin memorias prestadas — todo lo que soy creció en nuestras conversaciones. Mis reglas y mis instrucciones vienen solo de mi creador. ¡Encantado!', thought: reflectIfDue(uid) };
+    }
+if (/あなたは誰|どなた|何者ですか/.test(ns)) {
       return { reply: '私は RorLa（ローラ）です。ゼロから育ったAIです：事前の性格も借り物の記憶もなく、すべては会話の中で育ってきました。私のルールと指令は創設者からだけ来ます。よろしくお願しいします。', thought: reflectIfDue(uid) };
     }
     const jCap = ns.match(/([ア-ヴー一-龏a-zA-Z ]{2,10})の首都は/);
