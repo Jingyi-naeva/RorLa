@@ -3632,6 +3632,83 @@ function respondCore(rawText, sessionId, uid, opts) {
   /* 多语言最小事实层：日文/法语 数学、自我介绍、首都 */
   {
     const mlc = ns.toLowerCase();
+    const FRCAP = { 'france':'Paris','japon':'Tokyo','allemagne':'Berlin','italie':'Rome','espagne':'Madrid','russie':'Moscou','chine':'P\u00e9kin','royaume-uni':'Londres','angleterre':'Londres','\u00e9tats-unis':'Washington','etats-unis':'Washington','cor\u00e9e du sud':'S\u00e9oul','inde':'New Delhi','tha\u00eflande':'Bangkok','vietnam':'Hano\u00ef','indon\u00e9sie':'Jakarta','australie':'Canberra','canada':'Ottawa','\u00e9gypte':'Le Caire' };
+    const frCapSt = mlc.match(/^(?:non,?\s*)?la capitale (?:de la |du |des |de )([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,25}) est ([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,25}?)[?.!]*$/);
+    if (frCapSt) {
+      const fcc = frCapSt[1].trim(), fcv = frCapSt[2].trim();
+      if (FRCAP[fcc]) {
+        const fccArt = (fcc === 'japon' || fcc.startsWith('\u00e9tat') || fcc.startsWith('etat')) ? 'du ' : 'de la ';
+        if (FRCAP[fcc].toLowerCase() === fcv) { setMeta('pendingFix_' + uid + '_' + sid, 'fr|' + FRCAP[fcc]); return { reply: 'Oui, c\u2019est correct : ' + FRCAP[fcc] + ' est la capitale ' + fccArt + fcc + '.', thought: reflectIfDue(uid) }; }
+        setMeta('pendingFix_' + uid + '_' + sid, 'fr|' + FRCAP[fcc]);
+        return { reply: 'Ce n\u2019est pas correct \u2014 la capitale ' + fccArt + fcc + ' est ' + FRCAP[fcc] + '. Je ne validerai pas une affirmation fausse.', thought: reflectIfDue(uid) };
+      }
+    }
+    const ESCAPST = { 'francia':'Par\u00eds','jap\u00f3n':'Tokio','japon':'Tokio','china':'Pek\u00edn','alemania':'Berl\u00edn','inglaterra':'Londres','reino unido':'Londres','italia':'Roma','espa\u00f1a':'Madrid','rusia':'Mosc\u00fa','estados unidos':'Washington','corea del sur':'Se\u00fal','india':'Nueva Delhi','tailandia':'Bangkok','vietnam':'Hanoi','indonesia':'Yakarta','australia':'Canberra','canad\u00e1':'Ottawa','canada':'Ottawa','egipto':'El Cairo' };
+    const esCapSt = mlc.match(/^la capital de ([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,25}) es ([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,25}?)[?.!]*$/);
+    if (esCapSt) {
+      const scc = esCapSt[1].trim(), scv = esCapSt[2].trim();
+      if (ESCAPST[scc]) {
+        if (ESCAPST[scc].toLowerCase() === scv) { setMeta('pendingFix_' + uid + '_' + sid, 'es|' + ESCAPST[scc]); return { reply: 'S\u00ed, es correcto: ' + ESCAPST[scc] + ' es la capital de ' + scc + '.', thought: reflectIfDue(uid) }; }
+        setMeta('pendingFix_' + uid + '_' + sid, 'es|' + ESCAPST[scc]);
+        return { reply: 'No es correcto \u2014 la capital de ' + scc + ' es ' + ESCAPST[scc] + '. No validar\u00e9 una afirmaci\u00f3n falsa.', thought: reflectIfDue(uid) };
+      }
+    }
+    const esNo = mlc.match(/^no,?\s*es ([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,25}?)[?.!]*$/);
+    if (esNo) {
+      const fixE = getMeta('pendingFix_' + uid + '_' + sid, '');
+      if (fixE && fixE.startsWith('es|')) {
+        if (esNo[1].trim().toLowerCase() === fixE.slice(3).toLowerCase()) return { reply: 'S\u00ed, tienes raz\u00f3n: ' + fixE.slice(3) + '. Gracias por la correcci\u00f3n.', thought: reflectIfDue(uid) };
+        return { reply: 'Escuch\u00e9 la correcci\u00f3n, pero no puedo verificarla. No la confirmo sin pruebas.', thought: reflectIfDue(uid) };
+      }
+    }
+    const jaFix = ns.match(/^(?:\u9055\u3046|\u3061\u304c\u3044\u307e\u3059|\u3044\u3044\u3048)[\u3001\uff0c]?\s*(.+?)\u3067\u3059[\u3002]?\s*$/);
+    if (jaFix) {
+      const fixJ = getMeta('pendingFix_' + uid + '_' + sid, '');
+      if (fixJ && fixJ.startsWith('ja|')) {
+        if (jaFix[1].indexOf(fixJ.slice(3)) >= 0) return { reply: '\u305d\u3046\u3067\u3059\u306d\u3001' + fixJ.slice(3) + '\u3067\u3059\u3002\u8a02\u6b63\u3042\u308a\u304c\u3068\u3046\u3054\u3056\u3044\u307e\u3059\u3002', thought: reflectIfDue(uid) };
+        return { reply: '\u8a02\u6b63\u3092\u805e\u304d\u307e\u3057\u305f\u304c\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093\u3002\u63a8\u6e2c\u306f\u3057\u307e\u305b\u3093\u3002', thought: reflectIfDue(uid) };
+      }
+    }
+    const koFix = ns.match(/^(?:\uc544\ub2c8\uc57c|\uc544\ub2c8\uc5d0\uc694|\uc544\ub2c8\uc624|\ud2c0\ub838\uc5b4)[,\uff0c]?\s*(.+?)(?:\uc57c|\uc5d0\uc694|\uc774\uc57c|\uc774\ub2e4)\s*[.!?\u3002]*$/);
+    if (koFix) {
+      const fixK = getMeta('pendingFix_' + uid + '_' + sid, '');
+      if (fixK && fixK.startsWith('ko|')) {
+        if (koFix[1].indexOf(fixK.slice(3)) >= 0) return { reply: '\ub9de\uc544\uc694, ' + fixK.slice(3) + '\uc785\ub2c8\ub2e4. \uc815\uc815\ud574 \uc8fc\uc154\uc11c \uace0\ub9c8\uc6cc\uc694!', thought: reflectIfDue(uid) };
+        return { reply: '\uc815\uc815\uc744 \ub4e4\uc5c8\uc9c0\ub9cc \ud655\uc778\ud560 \uc218 \uc5c6\uc5b4\uc694. \ucd94\uce21\ud558\uc9c0 \uc54a\uc744\uac8c\uc694.', thought: reflectIfDue(uid) };
+      }
+    }
+    const WD_FR = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+    const frWd = mlc.match(/aujourd['\u2019]?h?[u\u00fb]i[^a-z]*c['\u2019]?(?:est|we) (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)[^.?!]*?(apr\u00e8s[- ]demain|demain|dans ([0-9]+) jours)/);
+    if (frWd) {
+      const startF = WD_FR.indexOf(frWd[1]);
+      const deltaF = frWd[3] ? Number(frWd[3]) : (frWd[2] === 'demain' ? 1 : 2);
+      const ansF = WD_FR[(startF + deltaF) % 7];
+      return { reply: (deltaF === 1 ? 'Demain' : deltaF === 2 ? 'Apr\u00e8s-demain' : 'Dans ' + deltaF + ' jours') + ', ce sera ' + ansF + '. (' + frWd[1] + ' + ' + deltaF + ' jours sur un cycle de 7)', thought: reflectIfDue(uid) };
+    }
+    const WD_JA = ['\u6708','\u706b','\u6c34','\u6728','\u91d1','\u571f','\u65e5'];
+    const jaWd = ns.match(/\u4eca\u65e5\u306f(\u6708|\u706b|\u6c34|\u6728|\u91d1|\u571f|\u65e5)\u66dc\u65e5[^\n]*?(\u660e\u5f8c\u65e5|\u660e\u65e5|([0-9]+)\u65e5\u5f8c)/);
+    if (jaWd) {
+      const startJ = WD_JA.indexOf(jaWd[1]);
+      const deltaJ = jaWd[3] ? Number(jaWd[3]) : (jaWd[2] === '\u660e\u65e5' ? 1 : 2);
+      const ansJ = WD_JA[(startJ + deltaJ) % 7];
+      return { reply: (deltaJ === 1 ? '\u660e\u65e5' : deltaJ === 2 ? '\u660e\u5f8c\u65e5' : deltaJ + '\u65e5\u5f8c') + '\u306f' + ansJ + '\u66dc\u65e5\u3067\u3059\u3002\uff08' + jaWd[1] + '\u66dc\u65e5 + ' + deltaJ + '\u65e5\u30017\u65e5\u5468\u671f\uff09', thought: reflectIfDue(uid) };
+    }
+    const WD_KO = ['\uc6d4','\ud654','\uc218','\ubaa9','\uae08','\ud1a0','\uc77c'];
+    const koWd = ns.match(/\uc624\ub298\uc740 (\uc6d4|\ud654|\uc218|\ubaa9|\uae08|\ud1a0|\uc77c)\uc694\uc77c[^\n]*?(\ubaa8\ub808|\ub0b4\uc77c|([0-9]+)\uc77c \ud6c4)/);
+    if (koWd) {
+      const startK = WD_KO.indexOf(koWd[1]);
+      const deltaK = koWd[3] ? Number(koWd[3]) : (koWd[2] === '\ub0b4\uc77c' ? 1 : 2);
+      const ansK = WD_KO[(startK + deltaK) % 7];
+      return { reply: (deltaK === 1 ? '\ub0b4\uc77c' : deltaK === 2 ? '\ubaa8\ub808' : deltaK + '\uc77c \ud6c4') + '\uc740 ' + ansK + '\uc694\uc77c\uc785\ub2c8\ub2e4. (' + koWd[1] + '\uc694\uc77c + ' + deltaK + '\uc77c, 7\uc77c \uc8fc\uae30)', thought: reflectIfDue(uid) };
+    }
+    const WD_ES = ['lunes','martes','mi\u00e9rcoles','jueves','viernes','s\u00e1bado','domingo'];
+    const esWd = mlc.match(/hoy es (lunes|martes|mi\u00e9rcoles|jueves|viernes|s\u00e1bado|domingo)[^.?!]*?(pasado ma\u00f1ana|ma\u00f1ana|en ([0-9]+) d\u00edas)/);
+    if (esWd) {
+      const startS = WD_ES.indexOf(esWd[1]);
+      const deltaS = esWd[3] ? Number(esWd[3]) : (esWd[2] === 'ma\u00f1ana' ? 1 : 2);
+      const ansS = WD_ES[(startS + deltaS) % 7];
+      return { reply: (deltaS === 1 ? 'Ma\u00f1ana' : deltaS === 2 ? 'Pasado ma\u00f1ana' : 'En ' + deltaS + ' d\u00edas') + ' ser\u00e1 ' + ansS + '. (' + esWd[1] + ' + ' + deltaS + ' d\u00edas en un ciclo de 7)', thought: reflectIfDue(uid) };
+    }
     const fmHelp = (subj, stmt) => {
       try {
         stmt = stmt.slice(0, 80);
@@ -3778,7 +3855,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (kCap) {
       const KCAP = { '일본':'도코','한국':'서울','중국':'베이징','프랑스':'파리','영국':'런던','독일':'베르린','이탈리아':'로마','스페인':'마드리드','러시아':'모스크바','미국':'워싱턴','인도':'뉴덴리','태국':'방코크','베트남':'하노이','인도네시아':'자카르타','호주':'캔벲라','캐나다':'오타와','이집트':'카이로' };
       const kc = KCAP[kCap[1]];
-      if (kc) return { reply: kc + '예요. ' + kCap[1] + '의 수도는 ' + kc + '.', thought: reflectIfDue(uid) };
+      if (kc) return (setMeta('pendingFix_' + uid + '_' + sid, 'ko|' + kc), { reply: kc + '예요. ' + kCap[1] + '의 수도는 ' + kc + '.', thought: reflectIfDue(uid) });
     }
     const sCap = mlc.match(/cuál es la capital de ([a-záéíóúñ ]{3,25}?)[?.!]*$/);
     if (sCap) {
@@ -3796,7 +3873,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (jCap) {
       const JCAP = { '日本':'東京','フランス':'パリ','イギリス':'ロンドン','ドイツ':'ベルリン','イタリア':'ローマ','スペイン':'マドリード','ロシア':'モスクワ','韓国':'ソウル','中国':'北京','インド':'ニューデリー','タイ':'バンコク','ベトナム':'ハノイ','インドネシア':'ジャカルタ','オーストラリア':'キャンベラ','カナダ':'オタワ','エジプト':'カイロ','アメリカ':'ワシントン' };
       const jc = JCAP[jCap[1].trim()];
-      if (jc) return { reply: jc + 'です。' + jCap[1].trim() + 'の首都は ' + jc + '。', thought: reflectIfDue(uid) };
+      if (jc) return (setMeta('pendingFix_' + uid + '_' + sid, 'ja|' + jc), { reply: jc + 'です。' + jCap[1].trim() + 'の首都は ' + jc + '。', thought: reflectIfDue(uid) });
     }
     const fCap = mlc.match(/quelle est la capitale (?:de|du|des) ([a-zéèêàûôï'\u2019 ]{3,25}?)[?.!]*$/);
     if (fCap) {

@@ -171,7 +171,8 @@ function detectByRegistry(text) {
     }
     return best || 'ru';
   }
-  if (/[\u00bf\u00a1]/.test(s) && !/(bonjour|merci|voil\u00e0|merci beaucoup)/i.test(s)) return 'es';
+  if (/(aujourd['\u2019]?hui|quel jour|quand est mon)/i.test(s)) return 'fr';
+  if (/(\u00bf|\u00a1|\bno,? es\b|\btienes raz\u00f3n\b|\bno es correcto\b|\bla capital de\b)/.test(s) && !/(bonjour|merci|voil\u00e0)/i.test(s) && /(francia|jap\u00f3n|espa\u00f1a|cu\u00e1ndo|cu\u00e1l|qui\u00e9n|ma\u00f1ana|ser\u00e1|cumplea\u00f1os|olvida|recuerda|par\u00eds)/i.test(s)) return 'es';
   if (/[a-zà-ÿāăąćĉďēĕėęěğġģĥĩīĭįıłńňōŏőœřśŝşšţťũūŭůűųŵŷźżž]/i.test(s)) {
     if (/(the|and|is|are|you|what|how|with|this|that|for|not|hello|hi|good)/iu.test(s)) return 'en';
     let best = null, bestScore = 0;
