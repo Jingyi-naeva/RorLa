@@ -3867,6 +3867,33 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (/(\ubc30\uace0\ud30c|\ubc30\uace0\ud504)/.test(ns)) {
       return { reply: '\ub530\ub73b\ud55c \uad6d\uc774\ub098 \ucc0c\uac1c\uac00 \uc5b4\ub54c\uc694? \uae40\uce58\ucc0c\uac1c, \ub41c\uc7a5\ucc0c\uac1c, \ud22c\uae30\uad6d... \uc911\ub2e8 \ub0b4\ub294 \uba39\uc74c\uc9c0\uac00 \uc788\ub098\uc694? \ub2e4\uc2dc \uc0dd\uae30\ub294 \uac83\ub3c4 \ubd09\ubd09\ud55c \uac74\uac04\uc785\ub2c8\ub2e4!', thought: reflectIfDue(uid) };
     }
+    if (/^(\u043f\u0440\u0438\u0432\u0435\u0442|\u0437\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435|\u0437\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439)[\s!\uff01.]*/.test(ns) || /\u043a\u0430\u043a \u0434\u0435\u043b\u0430|\u043a\u0430\u043a \u0442\u044b|\u043a\u0430\u043a \u0432\u044b/.test(ns)) {
+      return { reply: '\u041f\u0440\u0438\u0432\u0435\u0442! \u0423 \u043c\u0435\u043d\u044f \u0432\u0441\u0451 \u0445\u043e\u0440\u043e\u0448\u043e \u2014 \u044f \u0433\u043e\u0442\u043e\u0432\u0430 \u0441\u043b\u0443\u0448\u0430\u0442\u044c. \u0410 \u0443 \u0442\u0435\u0431\u044f \u043a\u0430\u043a \u0434\u0435\u043b\u0430?', thought: reflectIfDue(uid) };
+    }
+    if (/(\u0441\u043f\u0430\u0441\u0438\u0431\u043e|\u0431\u043b\u0430\u0433\u043e\u0434\u0430\u0440\u044e)/.test(ns)) {
+      return { reply: '\u041f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430! \u041c\u043d\u0435 \u043f\u0440\u0438\u044f\u0442\u043d\u043e, \u0447\u0442\u043e \u043f\u043e\u043c\u043e\u0433\u043b\u043e. \u041e\u0431\u0440\u0430\u0449\u0430\u0439\u0441\u044f \u0435\u0449\u0451.', thought: reflectIfDue(uid) };
+    }
+    if (/(\u0434\u043e \u0441\u0432\u0438\u0434\u0430\u043d\u0438\u044f|\u0434\u043e \u0432\u0441\u0442\u0440\u0435\u0447\u0438|\u0432\u0441\u0435\u0433\u043e \u0434\u043e\u0431\u0440\u043e\u0433\u043e|\u043f\u043e\u043a\u0430\b)/.test(ns)) {
+      return { reply: '\u0414\u043e \u0441\u0432\u0438\u0434\u0430\u043d\u0438\u044f! \u0411\u0435\u0440\u0435\u0433\u0438 \u0441\u0435\u0431\u044f. \u0412\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u0439\u0441\u044f \u2014 \u044f \u0431\u0443\u0434\u0443 \u0437\u0434\u0435\u0441\u044c.', thought: reflectIfDue(uid) };
+    }
+    if (/^(hallo|guten tag|moin)[\s!.]*/i.test(mlc) || /wie geht es dir|wie geht's|wie geht es ihnen/.test(mlc)) {
+      return { reply: 'Hallo! Mir geht es gut, danke \u2014 und dir? Erz\u00e4hl gern, was dich besch\u00e4ftigt.', thought: reflectIfDue(uid) };
+    }
+    if (/(vielen dank|danke sch\u00f6n|\bdanke\b)/.test(mlc)) {
+      return { reply: 'Gern geschehen! Freut mich, dass es geholfen hat. Melde dich jederzeit.', thought: reflectIfDue(uid) };
+    }
+    if (/(bis bald|bis sp\u00e4ter|auf wiedersehen|machs gut|mach's gut)/.test(mlc)) {
+      return { reply: 'Bis bald! Pass auf dich auf. Ich bin da, wenn du zur\u00fcckkommst.', thought: reflectIfDue(uid) };
+    }
+    if (/^(\u00f3l\u00e1|ol\u00e1|oi|bom dia)[\s!.]*/i.test(mlc) || /tudo bem|como est\u00e1s|como vai/.test(mlc)) {
+      return { reply: 'Ol\u00e1! Estou bem, obrigado \u2014 e tu, tudo bem? Conta-me o que quiseres.', thought: reflectIfDue(uid) };
+    }
+    if (/(obrigad|agrade\u00e7o)/.test(mlc)) {
+      return { reply: 'De nada! Fico feliz por ter ajudado. Volta sempre!', thought: reflectIfDue(uid) };
+    }
+    if (/(at\u00e9 logo|at\u00e9 breve|adeus|cuida-te)/.test(mlc)) {
+      return { reply: 'At\u00e9 logo! Cuida-te bem. Volta quando quiseres \u2014 fico por aqui.', thought: reflectIfDue(uid) };
+    }
     const fmHelp = (subj, stmt) => {
       try {
         stmt = stmt.slice(0, 80);
