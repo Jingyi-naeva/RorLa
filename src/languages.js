@@ -13,7 +13,7 @@ const LANGUAGES = [
   { code: 'no', name: 'Norwegian', native: 'Norsk', script: 'latin', words: /(?<![\p{L}\p{N}])(hei|takk|ja|nei|hva)(?![\p{L}\p{N}])/giu },
   { code: 'pl', name: 'Polish', native: 'Polski', script: 'latin', words: /(?<![\p{L}\p{N}])(dzie\u0144 dobry|dzi\u0119kuj\u0119|polski|jak si\u0119 masz|cze\u015b\u0107)(?![\p{L}\p{N}])/giu },
   { code: 'cs', name: 'Czech', native: 'Čeština', script: 'latin', words: /(?<![\p{L}\p{N}])(\u010dau|\u010desk\u00e9|d\u011bkuji|\u010desk\u00fd den|jak se m\u00e1\u0161)(?![\p{L}\p{N}])/giu },
-  { code: 'tr', name: 'Turkish', native: 'Türkçe', script: 'latin', words: /(?<![\p{L}\p{N}])(merhaba|teşekkür|evet|hayır|nasılsın)(?![\p{L}\p{N}])/giu },
+  { code: 'tr', name: 'Turkish', native: 'Türkçe', script: 'latin', words: /(?<![\p{L}\p{N}])(merhaba|teşekkür|evet|hayır|nasılsın|öğren|adım|unut|başkent|artı|eksi|kimsin|selam|rica ederim)(?![\p{L}\p{N}])/giu },
   { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', script: 'latin', words: /(?<![\p{L}\p{N}])(xin chào|cảm ơn|là gì|không|của)(?![\p{L}\p{N}])/giu },
   { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', script: 'latin', words: /(?<![\p{L}\p{N}])(halo|terima kasih|ya|tidak|apa|mengapa)(?![\p{L}\p{N}])/giu },
   { code: 'ja', name: 'Japanese', native: '日本語', script: 'kana' },
