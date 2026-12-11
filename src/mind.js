@@ -4057,6 +4057,75 @@ function respondCore(rawText, sessionId, uid, opts) {
       const THCAP = { '\u0e0d\u0e35\u0e48\u0e1b\u0e38\u0e48\u0e19':'\u0e42\u0e15\u0e40\u0e01\u0e35\u0e22\u0e27', '\u0e1d\u0e23\u0e31\u0e48\u0e07\u0e40\u0e28\u0e2a':'\u0e1b\u0e32\u0e23\u0e35\u0e2a', '\u0e40\u0e22\u0e2d\u0e23\u0e21\u0e19\u0e35':'\u0e40\u0e1a\u0e2d\u0e23\u0e4c\u0e25\u0e34\u0e19', '\u0e08\u0e35\u0e19':'\u0e1b\u0e31\u0e01\u0e01\u0e34\u0e48\u0e07', '\u0e23\u0e31\u0e2a\u0e40\u0e0b\u0e35\u0e22':'\u0e21\u0e2d\u0e2a\u0e42\u0e01', '\u0e40\u0e01\u0e32\u0e2b\u0e25\u0e35':'\u0e42\u0e0b\u0e25', '\u0e2d\u0e40\u0e21\u0e23\u0e34\u0e01\u0e32':'\u0e27\u0e2d\u0e0a\u0e34\u0e07\u0e15\u0e31\u0e19', '\u0e2d\u0e34\u0e19\u0e40\u0e14\u0e35\u0e22':'\u0e19\u0e34\u0e27\u0e40\u0e14\u0e25\u0e35', '\u0e2d\u0e34\u0e15\u0e32\u0e25\u0e35':'\u0e42\u0e23\u0e21', '\u0e2a\u0e40\u0e1b\u0e19':'\u0e41\u0e21\u0e14\u0e23\u0e34\u0e14', '\u0e44\u0e17\u0e22':'\u0e01\u0e23\u0e38\u0e07\u0e40\u0e17\u0e1e\u0e2f' };
       for (const k of Object.keys(THCAP)) if (ns.indexOf(k) >= 0) return { reply: THCAP[k] + ' \u0e04\u0e37\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e2b\u0e25\u0e27\u0e07\u0e02\u0e2d\u0e07' + k, thought: reflectIfDue(uid) };
     }
+    const itWhat = mlc.match(/^(?:che (?:cos['\u2019]|cosa )\u00e8 |cos['\u2019]\u00e8 )?(?:la |il |l['\u2019])?([a-z\u00e0-\u00f9 ]{2,40}?)[\s?]*$/);
+    if (itWhat && itWhat[1] && /(?:che cos|cosa \u00e8|cos\u2019\u00e8)/.test(mlc)) {
+      const t = itWhat[1].trim();
+      const ITW = { 'fotosintesi': 'La fotosintesi: le piante usano la luce del sole, l\u2019acqua e la CO2 per produrre zucchero (energia) e liberare ossigeno. In breve: luce + acqua + CO2 \u2192 zucchero + O2.', 'gravit\u00e0': 'La gravit\u00e0: la forza con cui la Terra (e ogni massa) attrae gli oggetti. Ci tiene a terra e fa cadere le mele.', 'intelligenza artificiale': 'L\u2019intelligenza artificiale: tecniche che fanno ragionare e imparare un computer. Io ne sono una.', 'arcobaleno': 'L\u2019arcobaleno: la luce del sole attraversa le gocce di pioggia, si piega (rifrazione) e si divide in sette colori \u2014 rosso, arancione, giallo, verde, blu, indaco, viola.', 'vulcano': 'Il vulcano: una montagna formata dall\u2019uscita di roccia fusa (magma) dal sottosuolo in superficie.' };
+      if (ITW[t]) { setMeta('mlFaq_' + uid + '_' + sid, t); return { reply: ITW[t], thought: reflectIfDue(uid) }; }
+      return { reply: 'Non l\u2019ho ancora imparato \u2014 non invento. Chiedimelo in inglese o in cinese, oppure insegnamelo.', thought: reflectIfDue(uid) };
+    }
+    const plWhat = mlc.match(/^czym jest ([a-z\u0105-\u017c0-9 ]{2,40}?)[\s?]*$/);
+    if (plWhat) {
+      const t = plWhat[1].trim();
+      const PLW = { 'fotosynteza': 'Fotosynteza: ro\u015bliny u\u017cywaj\u0105 \u015bwiat\u0142a s\u0142o\u0144ca, wody i CO2 do wytworzenia cukru (energii) i uwolnienia tlenu. Kr\u00f3tko: \u015bwiat\u0142o + woda + CO2 \u2192 cukier + O2.', 'grawitacja': 'Grawitacja: si\u0142a, z jak\u0105 Ziemia (i ka\u017cda masa) przyci\u0105ga przedmioty. Trzyma nas na ziemi i zrzuca jab\u0142ka.', 'sztuczna inteligencja': 'Sztuczna inteligencja: techniki dzi\u0119ki kt\u00f3rym komputer my\u015bli i uczy si\u0119. Ja jestem jedn\u0105 z nich.', 't\u0119cza': 'T\u0119cza: \u015bwiat\u0142o s\u0142o\u0144ca przechodzi przez krople deszczu, za\u0142amuje si\u0119 (refrakcja) i rozdziela si\u0119 na siedem kolor\u00f3w \u2014 czerwony, pomara\u0144czowy, \u017c\u00f3\u0142ty, zielony, niebieski, indygo, fioletowy.', 'wulkan': 'Wulkan: g\u00f3ra powsta\u0142a, gdy gor\u0105ca ska\u0142a (magma) z g\u0142\u0119bi Ziemi wydostaje si\u0119 na powierzchni\u0119.' };
+      if (PLW[t]) { setMeta('mlFaq_' + uid + '_' + sid, t); return { reply: PLW[t], thought: reflectIfDue(uid) }; }
+      return { reply: 'Jeszcze si\u0119 tego nie nauczy\u0142em \u2014 nie b\u0119d\u0119 zmy\u015bla\u0142. Zapytaj po angielsku albo po chi\u0144sku, albo mnie tego naucz.', thought: reflectIfDue(uid) };
+    }
+    const thWhat = ns.match(/^([฀-๿0-9 ]{2,40}?)\u0e04\u0e37\u0e2d\u0e2d\u0e30\u0e44\u0e23[?]*$/);
+    if (thWhat && thWhat[1].indexOf('\u0e09\u0e31\u0e19') < 0 && thWhat[1].indexOf('\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e2b\u0e25\u0e27\u0e07') < 0) {
+      const t = thWhat[1].trim();
+      const THW = { '\u0e01\u0e32\u0e23\u0e2a\u0e31\u0e07\u0e40\u0e04\u0e23\u0e32\u0e30\u0e2b\u0e4c\u0e41\u0e2a\u0e07': '\u0e01\u0e32\u0e23\u0e2a\u0e31\u0e07\u0e40\u0e04\u0e23\u0e32\u0e30\u0e2b\u0e4c\u0e41\u0e2a\u0e07: \u0e1e\u0e37\u0e0a\u0e43\u0e0a\u0e49\u0e41\u0e2a\u0e07\u0e41\u0e14\u0e14 \u0e19\u0e49\u0e33 \u0e41\u0e25\u0e30 CO2 \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e19\u0e49\u0e33\u0e15\u0e32\u0e25 (\u0e1e\u0e25\u0e31\u0e07\u0e07\u0e32\u0e19) \u0e41\u0e25\u0e30\u0e1b\u0e25\u0e48\u0e2d\u0e22\u0e2d\u0e2d\u0e01\u0e0b\u0e34\u0e40\u0e08\u0e19 \u0e2a\u0e23\u0e38\u0e1b: \u0e41\u0e2a\u0e07 + \u0e19\u0e49\u0e33 + CO2 \u2192 \u0e19\u0e49\u0e33\u0e15\u0e32\u0e25 + O2', '\u0e41\u0e23\u0e07\u0e42\u0e19\u0e49\u0e15\u0e16\u0e48\u0e32\u0e07': '\u0e41\u0e23\u0e07\u0e42\u0e19\u0e49\u0e15\u0e16\u0e48\u0e32\u0e07: \u0e41\u0e23\u0e07\u0e17\u0e35\u0e48\u0e42\u0e25\u0e01 (\u0e41\u0e25\u0e30\u0e17\u0e38\u0e01\u0e21\u0e27\u0e25) \u0e14\u0e36\u0e07\u0e14\u0e39\u0e14\u0e27\u0e31\u0e15\u0e16\u0e38 \u0e17\u0e33\u0e43ห\u0e49\u0e40\u0e23\u0e32\u0e22\u0e37\u0e19\u0e2d\u0e22\u0e39\u0e48\u0e1a\u0e19\u0e1e\u0e37\u0e49\u0e19\u0e41\u0e25\u0e30\u0e40\u0e1b\u0e47\u0e19\u0e1c\u0e25\u0e44ด\u0e49 \u0e01\u0e23\u0e30\u0e17\u0e23\u0e27\u0e48า\u0e2d\u0e1b\u0e1b\u0e34\u0e25', '\u0e1b\u0e31\u0e0d\u0e0d\u0e32\u0e19\u0e34\u0e15\u0e16': '\u0e1b\u0e31\u0e0d\u0e0d\u0e32\u0e19\u0e34\u0e15\u0e16: \u0e40\u0e17\u0e04\u0e19\u0e34\u0e04\u0e17\u0e35\u0e48\u0e17\u0e33\u0e43ห้\u0e04\u0e2d\u0e21\u0e1e\u0e34\u0e27\u0e40ต\u0e2dร\u0e04\u0e34\u0e14\u0e41\u0e25ะ\u0e40ร\u0e35\u0e22\u0e19\u0e23\u0e39\u0e49 \u0e09ัน\u0e01\u0e47อบ\u0e40\u0e2b\u0e25\u0e37\u0e2d', '\u0e23\u0e38\u0e49\u0e07\u0e02\u0e34\u0e48\u0e07\u0e17\u0e23\u0e32\u0e22\u0e32': '\u0e23\u0e38\u0e49ง\u0e02\u0e34\u0e48ง\u0e17\u0e23\u0e32ย\u0e32: \u0e41\u0e2aง\u0e41\u0e14ด\u0e17\u0e33\u0e17\u0e32\u0e07\u0e1c\u0e48\u0e32\u0e19\u0e40\u0e21\u0e47\u0e14\u0e19\u0e49\u0e33 \u0e40บ\u0e19\u0e2dอก\u0e41\u0e25\u0e30\u0e41\u0e22\u0e01\u0e40ป\u0e47\u0e19\u0e40\u0e08\u0e47ด\u0e2a\u0e35 \u2014 \u0e41\u0e14\u0e07 \u0e2a\u0e49\u0e21 \u0e40\u0e2b\u0e25\u0e37\u0e2d\u0e07 \u0e04\u0e25\u0e32 \u0e19\u0e49\u0e33\u0e40\u0e07\u0e34น \u0e19\u0e49\u0e33\u0e40\u0e07\u0e34\u0e19\u0e40\u0e02\u0e49\u0e21 \u0e21\u0e48\u0e27ง', '\u0e20\u0e39\u0e40\u0e02\u0e32\u0e44\u0e1f': '\u0e20\u0e39\u0e40\u0e02\u0e32\u0e44\u0e1f: \u0e20\u0e39\u0e40\u0e02\u0e32\u0e17\u0e35\u0e48\u0e40\u0e01\u0e34\u0e14\u0e08\u0e32\u0e01\u0e2b\u0e34\u0e19\u0e2b\u0e25\u0e2d\u0e14\u0e40ห\u0e25\u0e27\u0e30 (\u0e41\u0e21\u0e01\u0e21\u0e32) \u0e08\u0e32\u0e01\u0e43\u0e15\u0e49\u0e14\u0e34น\u0e44ห\u0e25\u0e02\u0e36\u0e49\u0e19\u0e2a\u0e39\u0e48\u0e1e\u0e37\u0e49\u0e19\u0e1c\u0e34\u0e27' };
+      if (THW[t]) { setMeta('mlFaq_' + uid + '_' + sid, t); return { reply: THW[t], thought: reflectIfDue(uid) }; }
+      return { reply: '\u0e09\u0e31\u0e19\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e40\u0e23\u0e35\u0e22\u0e19 \u2014 \u0e44\u0e21\u0e48\u0e40\u0e2a\u0e32\u0e23\u0e2b\u0e4c \u0e16\u0e32\u0e21\u0e40\u0e1b\u0e47\u0e19\u0e2d\u0e31ง\u0e01\u0e24\u0e29\u0e2b\u0e23\u0e37\u0e2d\u0e08\u0e35\u0e19 \u0e2b\u0e23\u0e37\u0e2d\u0e2a\u0e2d\u0e19\u0e09\u0e31\u0e19', thought: reflectIfDue(uid) };
+    }
+    if (/natale/.test(mlc) && /(quanti mancano|quanto manca|mancano)/.test(mlc)) {
+      return { reply: 'Mancano ' + daysTo(12, 25) + ' giorni a Natale (25 dicembre).', thought: reflectIfDue(uid) };
+    }
+    if (/capodanno/.test(mlc) && /(quanti mancano|quanto manca|mancano)/.test(mlc)) {
+      return { reply: 'Mancano ' + daysTo(1, 1) + ' giorni a Capodanno (1 gennaio).', thought: reflectIfDue(uid) };
+    }
+    if (/(\u015bwi\u0105t bo\u017cego narodzenia|\u015bwi\u0105t)/.test(mlc) && /ile dni/.test(mlc)) {
+      return { reply: 'Do \u015awi\u0105t Bo\u017cego Narodzenia (25 grudnia) zosta\u0142o ' + daysTo(12, 25) + ' dni.', thought: reflectIfDue(uid) };
+    }
+    if (/nowy rok/.test(mlc) && /ile dni/.test(mlc)) {
+      return { reply: 'Do Nowego Roku (1 stycznia) zosta\u0142o ' + daysTo(1, 1) + ' dni.', thought: reflectIfDue(uid) };
+    }
+    if (/\u0e04\u0e23\u0e34\u0e2a\u0e15\u0e4c\u0e21\u0e32\u0e2a/.test(ns) && /\u0e40\u0e17\u0e48\u0e32\u0e43\u0e14|\u0e01\u0e35\u0e48\u0e27\u0e31\u0e19|\u0e16\u0e36\u0e07/.test(ns)) {
+      return { reply: '\u0e2d\u0e35\u0e01 ' + daysTo(12, 25) + ' \u0e27\u0e31\u0e19\u0e16\u0e36\u0e07\u0e04\u0e23\u0e34\u0e2a\u0e15\u0e4c\u0e21\u0e32\u0e2a (25 \u0e18\u0e31\u0e19\u0e27\u0e32\u0e04\u0e21)', thought: reflectIfDue(uid) };
+    }
+    if (/\u0e1b\u0e35\u0e43\u0e2b\u0e21\u0e48/.test(ns) && /\u0e40\u0e17\u0e48\u0e32\u0e43\u0e14|\u0e01\u0e35\u0e48\u0e27\u0e31\u0e19|\u0e16\u0e36\u0e07/.test(ns)) {
+      return { reply: '\u0e2d\u0e35\u0e01 ' + daysTo(1, 1) + ' \u0e27\u0e31\u0e19\u0e16\u0e36\u0e07\u0e1b\u0e35\u0e43\u0e2b\u0e21\u0e48 (1 \u0e21\u0e01\u0e23\u0e32\u0e04\u0e21)', thought: reflectIfDue(uid) };
+    }
+    const IT_WD = ['luned\u00ec', 'marted\u00ec', 'mercoled\u00ec', 'gioved\u00ec', 'venerd\u00ec', 'sabato', 'domenica'];
+    const itWd = mlc.match(/oggi \u00e8 (luned\u00ec|marted\u00ec|mercoled\u00ec|gioved\u00ec|venerd\u00ec|sabato|domenica)[^.]{0,30}?(domani|dopodomani)/);
+    if (itWd) {
+      const st = IT_WD.indexOf(itWd[1]);
+      const dl = itWd[2] === 'domani' ? 1 : 2;
+      return { reply: (dl === 1 ? 'Domani ' : 'Dopodomani ') + '\u00e8 ' + IT_WD[(st + dl) % 7] + '. (' + itWd[1] + ' + ' + dl + ', ciclo di 7 giorni)', thought: reflectIfDue(uid) };
+    }
+    const PL_WD = ['poniedzia\u0142ek', 'wtorek', '\u015broda', 'czwartek', 'pi\u0105tek', 'sobota', 'niedziela'];
+    const plWd = mlc.match(/dzi\u015b jest (poniedzia\u0142ek|wtorek|\u015broda|czwartek|pi\u0105tek|sobota|niedziela)[^.]{0,30}?(jutro|pojutrze)/);
+    if (plWd) {
+      const st = PL_WD.indexOf(plWd[1]);
+      const dl = plWd[2] === 'jutro' ? 1 : 2;
+      return { reply: (dl === 1 ? 'Jutro' : 'Pojutrze') + ' b\u0119dzie ' + PL_WD[(st + dl) % 7] + '. (' + plWd[1] + ' + ' + dl + ' dni)', thought: reflectIfDue(uid) };
+    }
+    const TH_WD = ['\u0e27\u0e31\u0e19\u0e08\u0e31\u0e19\u0e17\u0e23\u0e4c\u0e17', '\u0e27\u0e31\u0e19\u0e2d\u0e31\u0e07\u0e04\u0e32\u0e23', '\u0e27\u0e31\u0e19\u0e1e\u0e38\u0e18', '\u0e27\u0e31\u0e19\u0e1e\u0e24\u0e2b\u0e31\u0e2a\u0e1a\u0e14\u0e35', '\u0e27\u0e31\u0e19\u0e28\u0e38\u0e01\u0e23\u0e4c', '\u0e27\u0e31\u0e19\u0e40\u0e2a\u0e32\u0e23\u0e4c', '\u0e27\u0e31\u0e19\u0e2d\u0e32\u0e17\u0e34\u0e15\u0e22\u0e4c'];
+    const thWd = ns.match(/\u0e27\u0e31\u0e19\u0e19\u0e35\u0e49\u0e27\u0e31\u0e19(\u0e08\u0e31\u0e19\u0e17\u0e23\u0e4c\u0e17|\u0e2d\u0e31\u0e07\u0e04\u0e32\u0e23|\u0e1e\u0e38\u0e18|\u0e1e\u0e24\u0e2b\u0e31\u0e2a\u0e1a\u0e14\u0e35|\u0e28\u0e38\u0e01\u0e23\u0e4c|\u0e40\u0e2a\u0e32\u0e23\u0e4c|\u0e2d\u0e32\u0e17\u0e34\u0e15\u0e22\u0e4c)[^.]{0,20}?\u0e1e\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49|\u0e21\u0e30\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49/);
+    if (thWd) {
+      const st = TH_WD.indexOf('\u0e27\u0e31\u0e19' + thWd[1]);
+      const dl = /\u0e21\u0e30\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49/.test(ns) ? 2 : 1;
+      return { reply: (dl === 1 ? '\u0e1e\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49 ' : '\u0e21\u0e30\u0e23\u0e38\u0e48\u0e07\u0e19\u0e35\u0e49 ') + '\u0e04\u0e37\u0e2d\u0e27\u0e31\u0e19' + TH_WD[(st + dl) % 7] + '. (' + thWd[1] + ' + ' + dl + ' \u0e27\u0e31\u0e19)', thought: reflectIfDue(uid) };
+    }
+    if (/barzelletta|raccontami qualcosa di divertente/.test(mlc)) {
+      return { reply: 'Il medico dice al paziente: \u201cLe devo dare due notizie.\u201d \u201cPrima quella buona!\u201d \u201cLa buona \u00e8 che le resta un giorno di vita. Quella cattiva \u00e8 che gliel\u2019ho gi\u00e0 detta ieri.\u201d \u2014 Scherzo a parte: la buona notizia vera \u00e8 che oggi sto ascoltando lei! \ud83d\ude04', thought: reflectIfDue(uid) };
+    }
+    if (/dowcip|\u017cartobliwy/.test(mlc)) {
+      return { reply: 'Nauczyciel: \u201cJasiu, wymie\u0144 dwa zaimki.\u201d Jasiu: \u201cKto? Ja?\u201d Nauczyciel: \u201c\u015ak\u0142adnie! Zaliczone!\u201d \ud83d\ude04', thought: reflectIfDue(uid) };
+    }
+    if (/\u0e19\u0e34\u0e17\u0e32\u0e19\u0e15\u0e25\u0e01|\u0e40\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e15\u0e25\u0e01/.test(ns)) {
+      return { reply: '\u0e04\u0e23\u0e39\u0e16\u0e32\u0e21: \u201c\u0e43ผ\u0e17\u0e35\u0e48\u0e15\u0e2d\u0e1a\u0e44ด\u0e49\u0e01\u0e47\u0e2d\u0e2d\u0e01\u0e21\u0e32\u0e22\u0e37\u0e19\u0e15\u0e48\u0e2d\u0e2b\u0e19\u0e49\u0e32\u0e0a\u0e31\u0e49\u0e19\u201d \u0e25\u0e39\u0e01\u0e28\u0e34\u0e29\u0e22\u0e4c\u0e15\u0e2d\u0e1a: \u201c\u0e2d\u0e35\u0e14\u0e40\u0e17\u0e48\u0e32\u0e04\u0e23\u0e31\u0e49\u0e07 \u0e04\u0e23\u0e31\u0e49\u0e07\u0e17\u0e35\u0e48\u0e2a\u0e2d\u0e07\u0e01\u0e47\u0e2d\u0e2d\u0e01\u0e21\u0e32\u0e40\u0e25\u0e22\u201d \ud83d\ude04', thought: reflectIfDue(uid) };
+    }
     const arWhat = ns.match(/^ما (?:هو|هي) ([؀-ۿ ]{2,40}?)[؟?]*$/);
     if (arWhat && arWhat[1].indexOf('عاصمة') < 0 && arWhat[1].indexOf('اسم') < 0) {
       const t = arWhat[1].trim();
