@@ -3894,6 +3894,51 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (/(at\u00e9 logo|at\u00e9 breve|adeus|cuida-te)/.test(mlc)) {
       return { reply: 'At\u00e9 logo! Cuida-te bem. Volta quando quiseres \u2014 fico por aqui.', thought: reflectIfDue(uid) };
     }
+    if (/(\u043d\u043e\u0432\u044b\u0439 \u0433\u043e\u0434|\u043d\u043e\u0432\u043e\u0433\u043e \u0433\u043e\u0434\u0430)/.test(ns) && /(\u0441\u043a\u043e\u043b\u044c\u043a\u043e|\u0434\u043d\u0435\u0439|\u0434\u043e)/.test(ns)) {
+      return { reply: '\u0414\u043e \u041d\u043e\u0432\u043e\u0433\u043e \u0433\u043e\u0434\u0430 (1 \u044f\u043d\u0432\u0430\u0440\u044f) \u043e\u0441\u0442\u0430\u043b\u043e\u0441\u044c ' + daysTo(1, 1) + ' \u0434\u043d\u0435\u0439.', thought: reflectIfDue(uid) };
+    }
+    if (/\u0440\u043e\u0436\u0434\u0435\u0441\u0442\u0432/.test(ns) && /(\u0441\u043a\u043e\u043b\u044c\u043a\u043e|\u0434\u043d\u0435\u0439|\u0434\u043e)/.test(ns)) {
+      return { reply: '\u0414\u043e \u0420\u043e\u0436\u0434\u0435\u0441\u0442\u0432\u0430 (25 \u0434\u0435\u043a\u0430\u0431\u0440\u044f) \u043e\u0441\u0442\u0430\u043b\u043e\u0441\u044c ' + daysTo(12, 25) + ' \u0434\u043d\u0435\u0439.', thought: reflectIfDue(uid) };
+    }
+    if (/weihnachten/.test(mlc) && /(wie viele tage|bis|noch)/.test(mlc)) {
+      return { reply: 'Bis Weihnachten (25. Dezember) sind es noch ' + daysTo(12, 25) + ' Tage.', thought: reflectIfDue(uid) };
+    }
+    if (/natal/.test(mlc) && /(quantos dias|faltam|para o natal)/.test(mlc)) {
+      return { reply: 'Faltam ' + daysTo(12, 25) + ' dias para o Natal (25 de dezembro).', thought: reflectIfDue(uid) };
+    }
+    if (/\u0441\u043c\u0435\u0448\u043d\u043e\u0435|\u0430\u043d\u0435\u043a\u0434\u043e\u0442|\u0448\u0443\u0442\u043a\u0443/.test(ns)) {
+      return { reply: '\u041a\u043e\u0442 \u043f\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u043b \u0432 \u0437\u0435\u0440\u043a\u0430\u043b\u043e \u0438 \u0441\u043a\u0430\u0437\u0430\u043b: \u00ab\u0421\u0435\u0433\u043e\u0434\u043d\u044f \u0442\u043e\u0436\u0435 \u0431\u0435\u0437\u0443\u043f\u0440\u0435\u0447\u043d\u043e\u00bb. \u2014 \u041a\u043e\u0442\u044b \u0432\u0435\u043b\u0438\u043a\u0438\u0435 \u0443\u0432\u0435\u0440\u0435\u043d\u043d\u044b\u0435 \u0432 \u0441\u0435\u0431\u0435. \u041a\u0430\u043a \u0442\u0435\u0431\u0435?', thought: reflectIfDue(uid) };
+    }
+    if (/einen witz|etwas lustiges|erz\u00e4hl.{0,8}witz/.test(mlc)) {
+      return { reply: 'Warum springen Fallschirmspringer immer r\u00fcckw\u00e4rts aus dem Flugzeug? Weil sie sonst ins Flugzeug fallen w\u00fcrden! Hat es dich zum Lachen gebracht?', thought: reflectIfDue(uid) };
+    }
+    if (/conta-me uma hist\u00f3ria|uma hist\u00f3ria|conta uma hist\u00f3ria/.test(mlc)) {
+      return { reply: 'Conto-te uma curta: um gr\u00e3o de milho sonhava em viajar. Um dia caiu numa panela quente e \u2014 puf! \u2014 virou pipoca: branco, leve, pronto para o circo. Fim. Gostaste?', thought: reflectIfDue(uid) };
+    }
+    const RU_WD = ['\u043f\u043e\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u0438\u043a','\u0432\u0442\u043e\u0440\u043d\u0438\u043a','\u0441\u0440\u0435\u0434\u0443','\u0447\u0435\u0442\u0432\u0435\u0440\u0433','\u043f\u044f\u0442\u043d\u0438\u0446\u0443','\u0441\u0443\u0431\u0431\u043e\u0442\u0443','\u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u0435'];
+    const ruWdFix = ns.match(/\u0441\u0435\u0433\u043e\u0434\u043d\u044f (\u043f\u043e\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u0438\u043a|\u0432\u0442\u043e\u0440\u043d\u0438\u043a|\u0441\u0440\u0435\u0434\u0430|\u0441\u0440\u0435\u0434\u0443|\u0447\u0435\u0442\u0432\u0435\u0440\u0433|\u043f\u044f\u0442\u043d\u0438\u0446\u0430|\u043f\u044f\u0442\u043d\u0438\u0446\u0443|\u0441\u0443\u0431\u0431\u043e\u0442\u0430|\u0441\u0443\u0431\u0431\u043e\u0442\u0443|\u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u0435)[,.]?\s*$/);
+    const ruWdDelta = ns.match(/(\u043e\u0434\u0438\u043d|\u0434\u0432\u0430|\u0442\u0440\u0438|\u0447\u0435\u0442\u044b\u0440\u0435|\u043f\u044f\u0442\u044c|\u0448\u0435\u0441\u0442\u044c|[0-9]+) \u0434\u043d(?:\u044f|\u0435\u0439|\u0435\u0439\u044c)? \u0434\u043e/);
+    if (ruWdFix && ruWdDelta) {
+      const numMap = { '\u043e\u0434\u0438\u043d':1, '\u0434\u0432\u0430':2, '\u0442\u0440\u0438':3, '\u0447\u0435\u0442\u044b\u0440\u0435':4, '\u043f\u044f\u0442\u044c':5, '\u0448\u0435\u0441\u0442\u044c':6 };
+      let today = ruWdFix[1].replace(/[\u0430\u0443]$/, '\u0443');
+      const tIdx = RU_WD.indexOf(today);
+      const delta = numMap[ruWdDelta[1]] || Number(ruWdDelta[1]);
+      const target = ns.match(/\u0434\u043e (\u043f\u043e\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u0438\u043a\u0430|\u0432\u0442\u043e\u0440\u043d\u0438\u043a\u0430|\u0441\u0440\u0435\u0434\u044b|\u0447\u0435\u0442\u0432\u0435\u0440\u0433\u0430|\u043f\u044f\u0442\u043d\u0438\u0446\u044b|\u0441\u0443\u0431\u0431\u043e\u0442\u044b|\u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u044f)/);
+      if (tIdx >= 0 && target && delta) {
+        const RU_WD_GEN = ['\u043f\u043e\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u0438\u043a\u0430','\u0432\u0442\u043e\u0440\u043d\u0438\u043a\u0430','\u0441\u0440\u0435\u0434\u044b','\u0447\u0435\u0442\u0432\u0435\u0440\u0433\u0430','\u043f\u044f\u0442\u043d\u0438\u0446\u044b','\u0441\u0443\u0431\u0431\u043e\u0442\u044b','\u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u044f'];
+        const t2 = (tIdx + delta) % 7;
+        if (RU_WD_GEN[t2] === target[1]) return { reply: '\u0412\u0435\u0440\u043d\u043e: \u0441\u0435\u0433\u043e\u0434\u043d\u044f ' + today + ', \u0447\u0435\u0440\u0435\u0437 ' + delta + ' \u0434\u043d\u044f \u2014 ' + RU_WD[t2] + '.', thought: reflectIfDue(uid) };
+        return { reply: '\u042d\u0442\u043e \u043d\u0435\u0442\u0430\u043a: \u0441\u0435\u0433\u043e\u0434\u043d\u044f ' + today + ', \u0447\u0435\u0440\u0435\u0437 ' + delta + ' \u0434\u043d\u044f \u0431\u0443\u0434\u0435\u0442 ' + RU_WD[t2] + ', \u0430 \u043d\u0435 ' + target[1] + '. \u0414\u043e ' + target[1] + ' \u043e\u0441\u0442\u0430\u043b\u043e\u0441\u044c ' + ((RU_WD_GEN.indexOf(target[1]) - tIdx + 7) % 7) + ' \u0434\u043d\u0435\u0439. \u042f \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0430\u044e \u043d\u0435\u0432\u0435\u0440\u043d\u044b\u0435 \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f.', thought: reflectIfDue(uid) };
+      }
+    }
+    const DE_WD = ['montag','dienstag','mittwoch','donnerstag','freitag','samstag','sonntag'];
+    const deWd = mlc.match(/heute ist (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)[^.?!]*?(\u00fcbermorgen|morgen|in ([0-9]+) tagen)/);
+    if (deWd) {
+      const startD = DE_WD.indexOf(deWd[1]);
+      const deltaD = deWd[3] ? Number(deWd[3]) : (deWd[2] === 'morgen' ? 1 : 2);
+      const ansD = DE_WD[(startD + deltaD) % 7];
+      return { reply: (deltaD === 1 ? 'Morgen' : deltaD === 2 ? '\u00dcbermorgen' : 'In ' + deltaD + ' Tagen') + ' ist ' + ansD + '. (' + deWd[1] + ' + ' + deltaD + ' Tage im 7-Tage-Zyklus)', thought: reflectIfDue(uid) };
+    }
     const fmHelp = (subj, stmt) => {
       try {
         stmt = stmt.slice(0, 80);
