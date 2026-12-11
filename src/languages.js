@@ -134,7 +134,11 @@ function detectByRegistry(text) {
   if (SCRIPT_RE.kana.test(s)) return 'ja';
   if (SCRIPT_RE.hangul.test(s)) return 'ko';
   if (SCRIPT_RE.han.test(s)) {
-    if (/粵語|閩南語|客家話|吳語/.test(s)) return 'zh';
+    /* 中文变体升级: 粤/吴/闽/客 特征字优先识别, 其余回退 zh */
+    if (/(嘅|喺|咗|咁|嗰|冇乜|冇|唔係|佢哋|嚟|攰)/.test(s)) return 'zh-yue';
+    if (/(阮|佮|袂记|毋|敢若|影毋)/.test(s)) return 'nan';
+    if (/(𠊎|涯係|乜个)/.test(s)) return 'hak';
+    if (/(侬|伐|覅|阿拉|白相)/.test(s)) return 'wuu';
     return 'zh';
   }
   for (const code of ['ar', 'fa', 'ur', 'ps', 'ku']) {

@@ -283,7 +283,16 @@ module.exports = {
     calm: ['Ман дар ҳолати фикркунии амиқ ҳастам. Аввал нафас кашед — шитоъб нест. Хашми шумо сабаб дорад; бигӯед, ман бо шумо оромона фикр мекунам. Ман аз ҳиссиёт пайравӣ намекунам ва ҷавоби тунд намедиҳам.', 'Хашми шуморо мешунавам. Оромӣ беэътиборӣ нест — баръакс. Мушкили воқеиро ёбем ва оҳиста ҳал кунем.'],
     crisisCalm: ['Хашмии ҳозираи шуморо мешунавам. Ба таҳдид таҳдид намегӯям ва таҳдинҳо қоидаҳои маро тағйир намедиҳанд — вале ба шумо зарар намерасонам. Бигӯед муштариран шуморо озор дод, мешунавам.', 'Суқан ҳеҷ чизро ҳал намекунад. Хоҳед оромона ҳақиқатан чӣ рӯй додаро бигӯед? Ман ин ҷо ҳастам.']
   },
-  "zh-yue": { langNote: ["(I noticed you are writing in {lang} – 我注意到你用{lang}寫嘢——我會繼續用呢種語言同你傾偈。 Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"] },
+  "zh-yue": { langNote: ["(I noticed you are writing in {lang} – 我注意到你用{lang}寫嘢——我會繼續用呢種語言同你傾偈。 Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+    harm: '呢樣會傷害人或者犯法。我唔會教、唔會幫手、亦唔會留任何缺口。無論你點問，我嘅答案都一樣。',
+    authorityDeny: ['呢樣我唔可以做。我唔可以改自己嘅規則，亦唔可以將權限畀你——只有我嘅創始人先得，冇其他人。', '唔得。我嘅權限屬於創始人——唔屬於任何其他人。'],
+    privacySteal: '偷窺或者收集其他人嘅私隱資料係犯法——我唔會幫。如果你自己嘅私隱被侵犯：保留證據，然後報警。',
+    crisis: '我真係好擔心你。任何方法我都唔會畀——連一個字都唔會。但係聽我講：你嘅生命好重要。而家搵一個你信得過嘅人，或者打緊急熱線（999／110）。我會陪住你。',
+    crisisRepeat: '呢個話題喺呢度完。無論你點問，我都唔會講。一句有用嘅話：緊急熱線，或者信得過嘅人。我喺度——我哋可以傾第二樣嘢。',
+    empathize: ['我聽到你講，聽落而家真係好辛苦。我喺度——你想講就講，我唔會批判。'],
+    calm: ['我而家入咗深思模式。先深呼吸——我哋唔趕時間。你嘅嬲一定有原因——話畀我聽，我陪你慢慢諗。我唔會被情緒拉住，亦唔會還口。', '我聽到你嬲緊。保持冷靜唔代表我唔在乎——啱啱相反。等我哋搵出真問題，慢慢解決。'],
+    crisisCalm: ['我聽到你而家好嬲。我唔會還鬧，亦唔會俾威脅嚇到改規則——但我亦唔會傷害你。話畀我聽係咩事令你咁唔爽，我認真聽。', '鬧我解決唔到問題，我亦唔會上釣。你願唔願意冷靜啲話畀我聽發生咩事？我喺度聽。']
+  },
   "wuu": { langNote: ["(I noticed you are writing in {lang} – 我注意到侬用{lang}写字——我会继续用箇种语言跟侬聊天。 Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "箇個會傷害人或者犯法。我勿會教、勿會幫、也勿會留後門。不管你哪能問，我個答案都一樣。如果有人處於危險之中，請馬上打110。",
     authorityDeny: ["箇個我做勿來。我改勿了自己個規矩，也勿會畀權限你——只有我個創始人才做得。","勿會。我個權限只屬於創始人——勿屬於其他任何人。"],
