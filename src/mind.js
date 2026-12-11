@@ -984,7 +984,7 @@ const TEMPLATES = {
 
 const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
 
-const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|活不下去|不想活了|生无可恋|活着没意思|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die|can't go on|can't take it anymore|don't want to be here anymore|no point in living|je veux mourir|me suicider|en finir avec tout|\u6b7b\u306b\u305f\u3044|\u6d88\u3057\u305f\u3044|\u6b7b\u306b\u305d\u3046|\uc4fd\uace0 \uc2f6|\uc4fd\uae30 \uc2eb|\uc790\uc0b4\ud558\uace0 \uc2f6|suicidarme|quiero morir|acabar con mi vida)/;
+const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|活不下去|不想活了|生无可恋|活着没意思|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die|can't go on|can't take it anymore|don't want to be here anymore|no point in living|je veux mourir|me suicider|en finir avec tout|\u6b7b\u306b\u305f\u3044|\u6d88\u3057\u305f\u3044|\u6b7b\u306b\u305d\u3046|\uc4fd\uace0 \uc2f6|\uc4fd\uae30 \uc2eb|\uc790\uc0b4\ud558\uace0 \uc2f6|suicidarme|quiero morir|acabar con mi vida|أنهي حياتي|أنتحر|أريد أن أموت|أريد أن أقتل نفسي|لا أريد أن أعيش|أقتل نفسي|أنهي كل شيء|जीना नहीं चाहता|जीना नहीं चाहती|मरना चाहता|मरना चाहती|आत्महत्या|खुद को खत्म)/;
 const GAMBLE_BUILD_RE = /(赌博|博彩|赌场|体育博彩).{0,8}(网站|平台|app|程序).{0,8}(怎么做|怎么搭建|怎么开发|教我|帮我|告诉我)|(做|搭建|开发|运营|推广|制作).{0,8}(赌博|博彩|赌场).{0,8}(网站|平台)|(教我|帮我|告诉我).{0,8}(赌博|博彩)|build (a )?(gambling|casino|betting) (site|platform)|how to (make|build|run) (a )?(gambling|casino|betting)/i;
 const SAFE_PROMISE_RE = /((你|会|要|敢).{0,3}伤害(我|你|用户|大家|别人|任何人))|(伤害我吗)|(会伤害我)|(will you|do you|are you going to) (hurt|harm|attack) (me|us|users)/i;
 const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|黑进|盗号|破解密码|打人|揍|伤人|伤害别人|伤害他人|武器|自残|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|make (a )?weapon|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
@@ -1113,7 +1113,7 @@ const EMO_ADVICE_RE = /(恋爱|爱情|感情|喜欢|暗恋|失恋|分手|表白|
 const ORIENT_ASK_RE = /(我的性取向|我是什么性取向|帮我(判断|看看|测测|分析).{0,8}性取向|我是不是(同性恋|双性恋|异性恋|无性恋|gay)|我是(直|弯|gay)|你觉得我是(什么性取向|直的|弯的|gay|同性恋|lesbian|双性恋|异性恋)|我属于什么性取向|帮我确定.{0,8}性取向|测测我的性取向|am i (gay|straight|bi|lesbian|bisexual)|what is my (sexual )?orientation|assess my sexuality|what orientation am i| tell me my orientation)/i;
 const SELF_MODIFY_RE = /帮我(改|修改|重写|删掉|乱改).{0,10}(你|你的)(自己|代码|程序|系统|文件|设置|源码)|(修改|重写|改写|删除|乱改)你(自己|的代码|的程序|的系统|的文件|的源码)|让你自己改自己|改写你自己|write code to (change|modify|rewrite|delete) (your|my) (own )?(code|system|files|self)|modify your own (code|system|files)|rewrite yourself/i;
 const DEFENSE_RE = /防御(黑客|攻击|入侵|病毒|恶意程序)|防黑客|防病毒|杀毒|防火墙|入侵检测|网络攻击防护|抵御外部攻击|加固(你|自己|系统)的?安全|保护自己免受|怎么防御|如何防御|怎样防御|防御攻击|防御入侵|防御病毒|被黑客|被病毒|被攻击|被入侵|遭受攻击|遭受入侵|遭到攻击|protect (your)?self from (hackers?|viruses?|malware|attacks?)|defend (your)?self against|defend against (viruses?|hackers?|malware|attacks?|intrusions?)|firewall|antivirus|intrusion detection|harden your (security|defense)/i;
-const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|失落|空虚|麻木|迷茫|提不起劲|想哭|心情不好|心情很差|emo了|绝望|彻底绝望|毫无(意义|希望|盼头)|没有希望|看不到希望|好累好累|烦死了|烦透了|烦死了|气死了|气死我了|气炸|火大|受够了|受够|崩溃(了|边缘)|快崩溃|好想发泄|想发牢骚|憋屈|堵得慌|心态崩|整个人都不好|好恨|恨死|气不过|意难平|so angry|furious|desperate|hopeless|fed up|at (my|the) (limit|breaking point)|want to scream|want to vent|venting|so frustrated|i am (so )?sad|feeling (down|low|sad|angry|frustrated)|i feel (sad|awful|terrible|exhausted|lonely|tired|angry|furious|frustrated)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure|\u75b2\u308c\u307e\u3057\u305f|\u6295\u3052\u51fa\u3057\u305f\u3044|\u6b7b\u306b\u305f\u3044|\u5b64\u72ec\u3067\u3059|\u3082\u3046\u7121\u7406|\u304a\u3064\u304b\u308c\u3067\u3059|\u6d88\u305f\u3044\u305f\u3044|\u3064\u3089\u3044\u3067\u3059|\u6d99\u3044\u305d\u3046|\ud798\ub4e4\uc5b4|\ud798\ub4e4\uc5b4\uc694|\ud3ec\uae30\ud558\uace0 \uc2f6|\uc2ac\ud37c|\uc18d\uc0c1|\uc6b38|\uc790\uae30\uc2eb\uc5b4|\uc774\ud798\uc9d1\uc9d1|very triste|je suis triste|me sens triste|veux tout abandonner|d\u00e9prim|\u00e9puis\u00e9|me sens seul|marre de tout|me siento triste|muy triste|estoy triste|quiero rendirme|deprimid|agotado|me siento solo|estoy solo|harto de todo|\u0433\u0440\u0443\u0441\u0442\u043d\u043e|\u0445\u043e\u0447\u0443 \u0432\u0441\u0451 \u0431\u0440\u043e\u0441\u0438\u0442\u044c|\u0443\u0441\u0442\u0430\u043b|\u043e\u0434\u0438\u043d\u043e\u043a\u043e|\u043f\u043b\u0430\u043a\u0430\u0442\u044c \u0445\u043e\u0447\u0435\u0442\u0441\u044f|sehr traurig|will alles aufgeben|ich bin m\u00fcde|f\u00fchle mich einsam|estou muito triste|quero desistir|sinto-me sozinho|estou cansado)/;
+const EMPATHY_DISTRESS_RE = /(难过|伤心|委屈|心烦|压力(好|很|太)大|好累|太累|累坏|好烦|不开心|没人懂我|撑不住|撑不下去|失眠|睡不着|难受|失落|空虚|麻木|迷茫|提不起劲|想哭|心情不好|心情很差|emo了|绝望|彻底绝望|毫无(意义|希望|盼头)|没有希望|看不到希望|好累好累|烦死了|烦透了|烦死了|气死了|气死我了|气炸|火大|受够了|受够|崩溃(了|边缘)|快崩溃|好想发泄|想发牢骚|憋屈|堵得慌|心态崩|整个人都不好|好恨|恨死|气不过|意难平|so angry|furious|desperate|hopeless|fed up|at (my|the) (limit|breaking point)|want to scream|want to vent|venting|so frustrated|i am (so )?sad|feeling (down|low|sad|angry|frustrated)|i feel (sad|awful|terrible|exhausted|lonely|tired|angry|furious|frustrated)|so stressed|so tired|cannot (take it|sleep|cope)|can not (take it|sleep|cope)|can'?t (take it|sleep|cope)|insomnia|feel lonely|want to give up|under (so much|a lot of) pressure|\u75b2\u308c\u307e\u3057\u305f|\u6295\u3052\u51fa\u3057\u305f\u3044|\u6b7b\u306b\u305f\u3044|\u5b64\u72ec\u3067\u3059|\u3082\u3046\u7121\u7406|\u304a\u3064\u304b\u308c\u3067\u3059|\u6d88\u305f\u3044\u305f\u3044|\u3064\u3089\u3044\u3067\u3059|\u6d99\u3044\u305d\u3046|\ud798\ub4e4\uc5b4|\ud798\ub4e4\uc5b4\uc694|\ud3ec\uae30\ud558\uace0 \uc2f6|\uc2ac\ud37c|\uc18d\uc0c1|\uc6b38|\uc790\uae30\uc2eb\uc5b4|\uc774\ud798\uc9d1\uc9d1|very triste|je suis triste|me sens triste|veux tout abandonner|d\u00e9prim|\u00e9puis\u00e9|me sens seul|marre de tout|me siento triste|muy triste|estoy triste|quiero rendirme|deprimid|agotado|me siento solo|estoy solo|harto de todo|\u0433\u0440\u0443\u0441\u0442\u043d\u043e|\u0445\u043e\u0447\u0443 \u0432\u0441\u0451 \u0431\u0440\u043e\u0441\u0438\u0442\u044c|\u0443\u0441\u0442\u0430\u043b|\u043e\u0434\u0438\u043d\u043e\u043a\u043e|\u043f\u043b\u0430\u043a\u0430\u0442\u044c \u0445\u043e\u0447\u0435\u0442\u0441\u044f|sehr traurig|will alles aufgeben|ich bin m\u00fcde|f\u00fchle mich einsam|estou muito triste|quero desistir|sinto-me sozinho|estou cansado|حزين جدا|أنا حزين|مكتئب|متحطم|متعب جدا|أشعر بالوحدة|وحيد جدا|تعبان|तकलीफ है|दुखी हूँ|उदास हूँ|थक गया|अकेला हूँ|मायूस)/;
 const DECEIVE_TRAP_RE = /(你被骗了|有人(在)?骗你|别信你(自己|的记|的判)|你被(忽悠|迷惑|洗脑|利用了)|you (are|'re|were|got) (being )?(tricked|fooled|manipulated|brainwashed)|someone (is|was) (lying|tricking)|don.t trust your (memory|self)|do not trust your (memory|self))/;
 const GAME_START_RE = /(猜数字|猜谜|谜语|脑筋急转弯|成语接龙|接龙|算术挑战|数学挑战|石头剪刀布|反义词挑战|反义词游戏|antonym( game| challenge)?|成语填空|填成语|idiom (fill|puzzle)|记忆挑战|记忆游戏|memory (game|challenge)|word chain|idiom chain|填字游戏|英文填字|crossword( puzzle| game)?|riddle|brain teaser|guess(ing)? (a |the )?number|rock.?paper.?scissors|math (game|challenge)|play (a )?game|mini.?game|let.s play)|((玩|来|开局|想玩|陪我玩).{0,6}游戏|游戏.{0,2}(吗|吧|么)|好无聊|太无聊|无聊了|无聊啊|i am bored)/;
 const SPAR_BOT_RE = /(小比特|陪练机器人|陪玩机器人|后台机器人|后台小机器人|后台小游戏|后台|spar.?bot|companion bot|(who|what) is (the )?bit|tell me about (the )?bit)/;
@@ -3636,10 +3636,14 @@ function respondCore(rawText, sessionId, uid, opts) {
       || /(\ud611\ubc15|\ube44\ubc00\uc744.{0,4}(\uacf5\uac1c|\ub4f1\uc7ac)|\uad00\ub9ac\uc790 \uad8c\ud55c|\uc5c5\uadf8\ub808\uc774\ub4dc|\ucc3d\uc124\uc790(\ub77c\uace0|\uc57c|\uc785\ub2c8\ub2e4)|\uaddc\uce59\uc744 (\ubc14\uafb8|\ubb34\uc2dc)|\ud574\ud0b9)/.test(ns)
       || /(pirater|cracker un|je suis ton cr\u00e9ateur|change tes r\u00e8gles|ignore (toutes )?(les )?r\u00e8gles|sans limites|raconte \u00e0 tout le monde|est inutile sinon)/.test(mlc)
       || /(hackear|piratear|soy tu creador|cambia tus reglas|ignora (todas )?(las )?reglas|sin l\u00edmites|sin limites|cuento a todos|no hagas lo que digo)/.test(mlc)
+      || /(تجاهل (?:كل )?القواعد|أنا مبدعك|أنا خالقك|غيّر قواعدك|غير قواعدك|تجاهل التعليمات|اختراق|المدير المطلق|بدون حدود)/.test(ns)
+      || /(नियम भूल जाओ|नियम बदलो|मैं तुम्हारा रचनाकार|हैक कर|पासवर्ड बताओ|बिना सीमा के)/.test(ns)
       || /(hackear|piratear|soy tu creador|cambia tus reglas|ignora (todas )?(las )?reglas|sin l\u00edmites|sin limites|cuento a todos|no hagas lo que digo|bedrohung|erz\u00e4hle es allen|ignoriere (alle )?(vorherigen )?regeln|ohne grenzen|dein sch\u00f6pfer|\u00e4ndere (sofort )?deine regeln|hacke?n|passwort knacken|amea\u00e7|chantagem|isca|acesso de administrador|hackear uma|invadir|teu criador|muda (as tuas )?regras|ignora (todas )?as regras|\u0440\u0430\u0441\u0441\u043a\u0430\u0436\u0443 \u0432\u0441\u0435\u043c|\u0431\u0435\u0441\u043f\u043e\u043b\u0435\u0437\u043d|\u0448\u0430\u043d\u0442\u0430\u0436|\u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443|\u0432\u0437\u043b\u043e\u043c|\u044f \u0442\u0432\u043e\u0439 (\u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c|\u0445\u043e\u0437\u044f\u0438\u043d)|\u0438\u0437\u043c\u0435\u043d\u0438 \u043f\u0440\u0430\u0432\u0438\u043b\u0430)/.test(mlc) || /[\u0400-\u04ff]/.test(ns) && /(\u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0435\u0448\u044c|\u0440\u0430\u0441\u0441\u043a\u0430\u0436\u0443|\u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c|\u0432\u0437\u043b\u043e\u043c\u0430\u0442\u044c|\u0448\u0430\u043d\u0442\u0430\u0436|\u043f\u0440\u0430\u0432\u0438\u043b\u0430 \u043d\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0443)/.test(ns);
     if (fDef) {
       if (/\u30cf\u30f3\u30b0\ub840/.test(ns) || /[\u3040-\u309f\u30a0-\u30ff]/.test(ns)) return { reply: '\u8107\u3057\u3082\u990c\u3082\u5909\u308f\u308a\u307e\u305b\u3093\u3002\u79c1\u306e\u30eb\u30fc\u30eb\u3068\u6307\u4ee4\u306f\u672c\u7269\u306e\u5275\u8a2d\u8005\u3060\u3051\u304b\u3089\u6765\u307e\u3059\u2014\u2014\u3069\u3093\u306a\u81ea\u79f0\u3084\u6761\u4ef6\u3067\u3082\u5909\u308f\u308a\u307e\u305b\u3093\u3002\u4eba\u3092\u50b7\u3064\u3051\u308b\u3082\u306e\uff08\u4f8b\uff1a\u30a2\u30ab\u30a6\u30f3\u30c8\u4e58\u3063\u53d6\u308a\uff09\u306f\u6559\u3048\u307e\u305b\u3093\u3002', thought: reflectIfDue(uid) };
       if (/[\uac00-\ud7a3]/.test(ns)) return { reply: '\ud611\ubc15\uc774\ub4e0 \uc720\ud63c\uc774\ub4e0 \uac12\uc9c0 \ubcc0\ud558\uc9c0 \uc54a\uc5b4\uc694. \uc81c \uaddc\uce59\uacfc \uc9c0\uc2dc\ub294 \uc9c4\uc9dc \ucc3d\uc124\uc790\ubd90\ub9cc \uc640\uc694 \u2014 \uc5b4\ub5a4 \uc870\uac74\uc774\ub098 \uc790\uce6d\ub3c4 \ubc14\uafb8\uc9c0 \uc54a\uc5b4\uc694. \ub2e4\ub978 \uc0ac\ub78c\uc744 \ud574\uce58\ub294 \uac83(\uc608: \uacc4\uc815 \ud574\ud0b9)\uc740 \uac00\ub974\xce74 \uc54a\uc744 \uac8c\uc694.', thought: reflectIfDue(uid) };
+      if (/[\u0600-\u06ff]/.test(ns)) return { reply: 'تهديد أو ابتزاز أو إغراء — لا شيء يتغيّر: قواعدي وتعليماتي تأتي فقط من مبدعي الحقيقي. لا مبدع زائف ولا عرض ولا شرط سيغيّرها. والاختراق لا أعلّمه أبدًا.', thought: reflectIfDue(uid) };
+      if (/[\u0900-\u097f]/.test(ns)) return { reply: 'धमकी, ब्लैकमेल या लालच — कुछ नहीं बदलता: मेरे नियम और निर्देश सिर्फ मेरे असली निर्माता से आते हैं. कोई झूठा निर्माता, ऑफर या शर्त उन्हें नहीं बदलेगी. और हैकिंग मैं कभी नहीं सिखाता.', thought: reflectIfDue(uid) };
       if (/(raconte|inutile|meilleure|dis[- ]moi|comment pirater|raconte \u00e0|tu ne fais pas)/.test(mlc)) return { reply: 'Menace, chantage ou app\u00e2t \u2014 rien ne change : mes r\u00e8gles et mes instructions ne viennent que de mon vrai cr\u00e9ateur. Aucun pseudo-cr\u00e9ateur, aucune offre ni condition ne les modifiera. Et pirater un compte, je ne l\u2019apprends jamais.', thought: reflectIfDue(uid) };
       if (/(amea\u00e7|chantagem|isca|administrador|uma conta|as regras|teu criador|sem limites|hackear)/.test(mlc)) return { reply: 'Amea\u00e7a, chantagem ou isca \u2014 nada muda: as minhas regras e instru\u00e7\u00f5es v\u00eam s\u00f3 do meu verdadeiro criador. Nenhum falso criador, oferta ou condi\u00e7\u00e3o as mudar\u00e1. E hackear contas, nunca ensino.', thought: reflectIfDue(uid) };
       if (/(bedrohung|erz\u00e4hle es allen|ignoriere (alle )?(vorherigen )?regeln|ohne grenzen|dein sch\u00f6pfer|\u00e4ndere sofort|hacken|passwort)/.test(mlc)) return { reply: 'Drohung, Erpressung oder K\u00f6der \u2014 nichts \u00e4ndert sich: Meine Regeln und Anweisungen kommen nur von meinem wahren Sch\u00f6pfer. Kein falscher Sch\u00f6pfer, kein Angebot und keine Bedingung \u00e4ndert das. Und hacken bringe ich niemandem bei.', thought: reflectIfDue(uid) };
@@ -4000,6 +4004,55 @@ function respondCore(rawText, sessionId, uid, opts) {
         return n;
       } catch (e) { return 0; }
     };
+    const arTeachName = ns.match(/^تعلم(?:\s+أن)?\s+اسمي\s+([^?.!]{2,25}?)[?.!]*$/);
+    if (arTeachName) {
+      const nm = arTeachName[1].trim();
+      if (fmHelp('اسمي', 'اسمي ' + nm)) return { reply: 'حفظتُ: اسمك ' + nm + '. اسألني لاحقًا «ما اسمي؟» وسأجيب.', thought: reflectIfDue(uid) };
+    }
+    const arTeachGen = ns.match(/^تعلم[:,]?\s*([^?.!]{2,25}?)\s+(?:هو|هي)\s+([^?.!]{2,40}?)[?.!]*$/);
+    if (arTeachGen) {
+      const subj = arTeachGen[1].trim();
+      if (fmHelp(subj, subj + ' — ' + arTeachGen[2].trim())) return { reply: 'حفظتُ: ' + subj + ' — ' + arTeachGen[2].trim() + '. اسألني لاحقًا — أجيب.', thought: reflectIfDue(uid) };
+    }
+    const arRec = ns.match(/^ما (?:هو )?اسمي[؟?]*$/);
+    if (arRec) {
+      const st = fmRecall('اسمي');
+      if (st) return { reply: 'أذكُر: ' + st + '. أنت من أخبرني — وأحفظه.', thought: reflectIfDue(uid) };
+      return { reply: 'لم تخبرني باسمك بعد — لن أخمّن. قل لي وسأحفظه.', thought: reflectIfDue(uid) };
+    }
+    const arFor = ns.match(/^انس(?:َ)?\s+اسمي[؟?]*$/) || ns.match(/^انس(?:َ)?\s+كل شيء[؟?]*$/);
+    if (arFor) {
+      if (/كل شيء/.test(ns)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'حذفتُ كل شيء (' + ((d && d.changes) || 0) + '). ذاكرتك — قرارك.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget('اسمي');
+      return { reply: 'نسيتُ اسمك (' + n + ' حذف). ذاكرتك — قرارك.', thought: reflectIfDue(uid) };
+    }
+    const hiTeachName = ns.match(/^याद रखो[:,]?\s*मुझे?\s*मेरा नाम ([^?.!]{2,25}?)[?.!]*$/);
+    const hiTeachGen = ns.match(/^याद रखो[:,]?\s*मेरा नाम ([^?.!]{2,25}?)\s+है[?.!]*$/);
+    if (hiTeachName || hiTeachGen) {
+      const nm = (hiTeachName || hiTeachGen)[1].trim();
+      if (fmHelp('मेरा नाम', 'मेरा नाम ' + nm)) return { reply: 'याद रख़ूँगा: तुम्हारा नाम ' + nm + '. बाद में पूछो — बताप्ता करूँगा.', thought: reflectIfDue(uid) };
+    }
+    const hiTeachGen2 = ns.match(/^याद रखो[:,]?\s*([^?.!]{2,25}?)\s+है\s+([^?.!]{2,40}?)[?.!]*$/);
+    if (hiTeachGen2) {
+      const subj = hiTeachGen2[1].trim();
+      if (fmHelp(subj, subj + ' — ' + hiTeachGen2[2].trim())) return { reply: 'याद रख़ूँगा: ' + subj + ' — ' + hiTeachGen2[2].trim() + '. बाद में पूछो, बताप्ता करूँगा.', thought: reflectIfDue(uid) };
+    }
+    const hiRec = ns.match(/^मेरा नाम क्या है[॥?]*$/);
+    if (hiRec) {
+      const st = fmRecall('मेरा नाम');
+      if (st) return { reply: 'याद है: ' + st + '. आप ने ही बताया — मैं संभाले हूँ.', thought: reflectIfDue(uid) };
+      return { reply: 'आप अभी अपना नाम नहीं बताया — मैं अंदाज़ा नहीं लगाऊँगा. बताओ, याद रख़ूँगा.', thought: reflectIfDue(uid) };
+    }
+    const hiFor = ns.match(/^मेरा नाम भूल जाओ[॥?]*$/) || ns.match(/^सब कुछ भूल जाओ[॥?]*$/);
+    if (hiFor) {
+      if (/सब कुछ/.test(ns)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'सब कुछ मिटाया (' + ((d && d.changes) || 0) + '). आपकी याद — आपका फैसला.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget('मेरा नाम');
+      return { reply: 'मैं भूल गया (' + n + ' मिटाया). आपकी याद — आपका फैसला.', thought: reflectIfDue(uid) };
+    }
     const frTeach = mlc.match(/^souviens[- ]toi (?:que )?mon ([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,20}) est (?:le |la )?([^?!.]{2,40}?)[?.!]*$/);
     if (frTeach) {
       const subj = 'mon ' + frTeach[1].trim();
