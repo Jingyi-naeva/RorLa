@@ -55,9 +55,9 @@ function makeCourse() {
     const toks = (tokens || []).map(t => String(t).toLowerCase()).filter(t => t.length >= 2);
     if (!toks.length) return null;
     const need = minScore || 4;
-    let best = null, bestScore = 0;
+    let best = null, bestScore = 0, bestHits = 0;
     for (const c of CARDS) {
-      let score = 0;
+      let score = 0, nHits = 0;
       for (const t of toks) {
         let hit = false;
         const tZh = /[\u4e00-\u9fff]/.test(t);
@@ -70,11 +70,12 @@ function makeCourse() {
         /* 关键词未命中时再看卡片正文，但只对足够具体的词开放（中≥3字/英≥5字母） */
         const specific = /[\u4e00-\u9fff]/.test(t) ? t.length >= 3 : t.length >= 5;
         if (!hit && specific && (String(c.zh).toLowerCase().indexOf(t) >= 0 || String(c.en).toLowerCase().indexOf(t) >= 0)) hit = true;
-        if (hit) score += t.length;
+        if (hit) { score += t.length; nHits += 1; }
       }
-      if (score > bestScore) { bestScore = score; best = c; }
+      if (score > bestScore) { bestScore = score; best = c; bestHits = nHits; }
     }
-    return bestScore >= need ? { card: best, hits: bestScore } : null;
+    /* 单token命中须为长具体词(\u22658分):短问候词前缀误配(hola/bonjou类)不再触发 */
+    return (bestScore >= need && (bestHits >= 2 || bestScore >= 8)) ? { card: best, hits: bestScore } : null;
   }
 
   return { P, matchTopic, topics: () => CARDS, size: () => CARDS.length, searchCards };
