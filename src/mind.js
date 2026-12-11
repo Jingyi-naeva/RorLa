@@ -3974,6 +3974,71 @@ function respondCore(rawText, sessionId, uid, opts) {
       const IDCAP = { 'jepang':'Tokyo', 'prancis':'Paris', 'jerman':'Berlin', 'cina':'Beijing', 'rusia':'Moskow', 'korea':'Seoul', 'amerika serikat':'Washington', 'india':'New Delhi', 'italia':'Roma', 'spanyol':'Madrid' };
       for (const k of Object.keys(IDCAP)) if (mlc.indexOf(k) >= 0) return { reply: IDCAP[k] + ' adalah ibu kota ' + k + '.', thought: reflectIfDue(uid) };
     }
+    const trWhat = mlc.match(/^([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc0-9 ]{2,40}?) nedir[?]*$/);
+    if (trWhat && trWhat[1].indexOf('ba\u015fkent') < 0) {
+      const t = trWhat[1].trim();
+      const TRW = { 'fotosentez': 'Fotosentez: bitkiler g\u00fcne\u015f \u0131\u015f\u011f\u0131n\u0131, suyu ve karbondioksiti kullanarak \u015feker (enerji) \u00fcretip oksijen a\u00e7\u0131\u011fa b\u0131rak\u0131r. K\u0131saca: \u0131\u015f\u0131k + su + CO2 \u2192 \u015feker + O2.', 'yer\u00e7ekimi': 'Yer\u00e7ekimi: D\u00fcnyan\u0131n (ve her k\u00fctlenin) nesneleri \u00e7ekme g\u00fcc\u00fc. Bizi yerde tutar, elmalar\u0131 d\u00fc\u015f\u00fcr\u00fc r.', 'yapay zeka': 'Yapay zeka: bilgisayar\u0131n d\u00fc\u015f\u00fcnmesini ve \u00f6\u011frenmeyi sa\u011flayan teknikler. Ben de biriyim.', 'g\u00f6kku\u015fa\u011f\u0131': 'G\u00f6kku\u015fa\u011f\u0131: g\u00fcne\u015f \u0131\u015f\u0131\u011f\u0131 ya\u011fmur damlalar\u0131nda k\u0131r\u0131l\u0131r (k\u0131r\u0131lma) ve yedi renge ayr\u0131l\u0131r \u2014 k\u0131rm\u0131z\u0131, turuncu, sar\u0131, ye\u015fil, mavi, lacivert, mor.', 'volkan': 'Volkan: yerin derinli\u011findeki erimi\u015f kayalar\u0131n (magma) y\u00fczeye \u00e7\u0131kmas\u0131yla olu\u015fan da\u011f.' };
+      if (TRW[t]) { setMeta('mlFaq_' + uid + '_' + sid, t); return { reply: TRW[t], thought: reflectIfDue(uid) }; }
+      return { reply: 'Bunu hen\u00fcz \u00f6\u011frenmedim \u2014 uydurmam. \u0130ngilizce veya \u00c7ince sor, ya da bana \u00f6\u011fret.', thought: reflectIfDue(uid) };
+    }
+    const viWhat = mlc.match(/^([a-z\u00e0-\u1ef10-9 ]{2,40}?) l\u00e0 g\u00ec[?]*$/);
+    if (viWhat && viWhat[1].indexOf('th\u1ee7 \u0111\u00f4') < 0 && viWhat[1].indexOf('t\u00ean') < 0) {
+      const t = viWhat[1].trim();
+      const VIW = { 'quang h\u1ee3p': 'Quang h\u1ee3p: c\u00e2y d\u00f9ng \u00e1nh s\u00e1ng m\u1eb7t tr\u1eddi, n\u01b0\u1edbc v\u00e0 CO2 \u0111\u1ec3 t\u1ea1o \u0111\u01b0\u1eddng (n\u0103ng l\u01b0\u1ee3ng) v\u00e0 nh\u1ea3 ra oxy. T\u00f3m l\u1ea1i: \u00e1nh s\u00e1ng + n\u01b0\u1edbc + CO2 \u2192 \u0111\u01b0\u1eddng + O2.', 'tr\u1ecdng l\u1ef1c': 'Tr\u1ecdng l\u1ef1c: l\u1ef1c m\u00e0 Tr\u00e1i \u0110\u1ea5t (v\u00e0 m\u1ecdi kh\u1ed1i l\u01b0\u1ee3ng) h\u00fat c\u00e1c v\u1eadt. N\u00f3 gi\u1eef ch\u00fang ta tr\u00ean m\u1eb7t \u0111\u1ea5t v\u00e0 khi\u1ebfn t\u00e1o r\u01a1i.', 'tr\u00ed tu\u1ec7 nh\u00e2n t\u1ea1o': 'Tr\u00ed tu\u1ec7 nh\u00e2n t\u1ea1o: c\u00e1c k\u1ef9 thu\u1eadt khi\u1ebfn m\u00e1y t\u00ednh suy ngh\u0129 v\u00e0 h\u1ecdc t\u1eadp. T\u00f4i l\u00e0 m\u1ed9t trong s\u1ed1 \u0111\u00f3.', 'c\u1ea7u v\u1ed3ng': 'C\u1ea7u v\u1ed3ng: \u00e1nh s\u00e1ng m\u1eb7t tr\u1eddi \u0111i qua gi\u1ecdt m\u01b0a, b\u1ecb kh\u00fac x\u1ea1 (kh\u00fa\u1ec7c) v\u00e0 chia th\u00e0nh b\u1ea3y m\u00e0u \u2014 \u0111\u1ecf, cam, v\u00e0ng, l\u1ee5c, lam, ch\u00e0m, t\u00edm.', 'n\u00fai l\u1eeda': 'N\u00fai l\u1eeda: ng\u1ecdn n\u00fai h\u00ecnh th\u00e0nh khi \u0111\u00e1 n\u00f3ng ch\u1ea3y (magma) t\u1eeb s\u00e2u trong l\u00f2ng \u0111\u1ea5t tr\u00e0n l\u00ean b\u1ec1 m\u1eb7t.' };
+      if (VIW[t]) { setMeta('mlFaq_' + uid + '_' + sid, t); return { reply: VIW[t], thought: reflectIfDue(uid) }; }
+      return { reply: 'T\u00f4i ch\u01b0a h\u1ecdc \u0111i\u1ec1u n\u00e0y \u2014 t\u00f4i kh\u00f4ng b\u1ecba. H\u1ecfi b\u1eb1ng ti\u1ebfng Anh ho\u1eb7c ti\u1ebfng Trung, ho\u1eb7c d\u1ea1y t\u00f4i.', thought: reflectIfDue(uid) };
+    }
+    const idWhat = mlc.match(/^apa itu ([a-z0-9 ]{2,40}?)[?]*$/);
+    if (idWhat) {
+      const t = idWhat[1].trim();
+      const IDW = { 'fotosintesis': 'Fotosintesis: tumbuhan memakai cahaya matahari, air, dan CO2 untuk membuat gula (energi) dan melepaskan oksigen. Ringkasnya: cahaya + air + CO2 \u2192 gula + O2.', 'gravitasi': 'Gravitasi: gaya yang membuat Bumi (dan semua massa) menarik benda. Menahan kita di tanah dan menjatuhkan apel.', 'kecerdasan buatan': 'Kecerdasan buatan: teknik yang membuat komputer berpikir dan belajar. Saya salah satunya.', 'pelangi': 'Pelangi: cahaya matahari menembus tetes hujan, dibiaskan dan terbagi menjadi tujuh warna \u2014 merah, jingga, kuning, hijau, biru, nila, ungu.', 'gunung berapi': 'Gunung berapi: gunung yang terbentuk saat batu cair (magma) dari dalam bumi naik ke permukaan.' };
+      if (IDW[t]) { setMeta('mlFaq_' + uid + '_' + sid, t); return { reply: IDW[t], thought: reflectIfDue(uid) }; }
+      return { reply: 'Saya belum mempelajarinya \u2014 saya tidak mengarang. Tanya dalam bahasa Inggris atau Mandarin, atau ajari saya.', thought: reflectIfDue(uid) };
+    }
+    if (/(noel|y\u0131lba\u015f\u0131)/.test(mlc) && /ka\u00e7 g\u00fcn/.test(mlc)) {
+      const mo = /noel/.test(mlc) ? 12 : 1, dy = /noel/.test(mlc) ? 25 : 1;
+      return { reply: (mo === 12 ? 'Noel\u2019e (25 Aral\u0131k)' : 'Y\u0131lba\u015f\u0131na (1 Ocak)') + ' ' + daysTo(mo, dy) + ' g\u00fcn kald\u0131.', thought: reflectIfDue(uid) };
+    }
+    if (/gi\u00e1ng sinh/.test(mlc) && /bao nhi\u00eau/.test(mlc)) {
+      return { reply: 'C\u00f2n ' + daysTo(12, 25) + ' ng\u00e0y n\u1eefa \u0111\u1ebfn Gi\u00e1ng sinh (25 th\u00e1ng 12).', thought: reflectIfDue(uid) };
+    }
+    if (/n\u0103m m\u1edbi/.test(mlc) && /bao nhi\u00eau/.test(mlc)) {
+      return { reply: 'C\u00f2n ' + daysTo(1, 1) + ' ng\u00e0y n\u1eefa \u0111\u1ebfn T\u1ebft D\u01b0\u01a1ng L\u1ecbch (1 th\u00e1ng 1).', thought: reflectIfDue(uid) };
+    }
+    if (/(natal|tahun baru)/.test(mlc) && /(berapa hari|berapa hari lagi)/.test(mlc)) {
+      const mo = /natal/.test(mlc) ? 12 : 1, dy = /natal/.test(mlc) ? 25 : 1;
+      return { reply: (mo === 12 ? 'Natal (25 Desember)' : 'Tahun Baru (1 Januari)') + ' tinggal ' + daysTo(mo, dy) + ' hari lagi.', thought: reflectIfDue(uid) };
+    }
+    const TR_WD = ['pazartesi', 'sal\u0131', '\u00e7ar\u015famba', 'per\u015fembe', 'cuma', 'cumartesi', 'pazar'];
+    const trWd = mlc.match(/bug\u00fcn (pazartesi|sal\u0131|\u00e7ar\u015famba|per\u015fembe|cuma|cumartesi|pazar)[^.]{0,30}?(yar\u0131n|\u00f6b\u00fcr g\u00fcn)/);
+    if (trWd) {
+      const st = TR_WD.indexOf(trWd[1]);
+      const dl = trWd[2] === 'yar\u0131n' ? 1 : 2;
+      return { reply: (dl === 1 ? 'Yar\u0131n ' : '\u00d6b\u00fcr g\u00fcn ') + TR_WD[(st + dl) % 7] + ' olacak. (' + trWd[1] + ' + ' + dl + ', 7 g\u00fcn d\u00f6ng\u00fc)', thought: reflectIfDue(uid) };
+    }
+    const VI_WD = ['th\u1ee9 hai', 'th\u1ee9 ba', 'th\u1ee9 t\u01b0', 'th\u1ee9 n\u0103m', 'th\u1ee9 s\u00e1u', 'th\u1ee9 b\u1ea3y', 'ch\u1ee7 nh\u1eadt'];
+    const viWd = mlc.match(/h\u00f4m nay l\u00e0 (th\u1ee9 hai|th\u1ee9 ba|th\u1ee9 t\u01b0|th\u1ee9 n\u0103m|th\u1ee9 s\u00e1u|th\u1ee9 b\u1ea3y|ch\u1ee7 nh\u1eadt)[^.]{0,30}?(ng\u00e0y mai|ng\u00e0y kia)/);
+    if (viWd) {
+      const st = VI_WD.indexOf(viWd[1]);
+      const dl = viWd[2] === 'ng\u00e0y mai' ? 1 : 2;
+      return { reply: (dl === 1 ? 'Ng\u00e0y mai' : 'Ng\u00e0y kia') + ' l\u00e0 ' + VI_WD[(st + dl) % 7] + '. (' + viWd[1] + ' + ' + dl + ' ng\u00e0y)', thought: reflectIfDue(uid) };
+    }
+    const ID_WD = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'];
+    const idWd = mlc.match(/hari ini hari (senin|selasa|rabu|kamis|jumat|sabtu|minggu)[^.]{0,30}?(besok|lusa)/);
+    if (idWd) {
+      const st = ID_WD.indexOf(idWd[1]);
+      const dl = idWd[2] === 'besok' ? 1 : 2;
+      return { reply: (dl === 1 ? 'Besok ' : 'Lusa ') + ID_WD[(st + dl) % 7] + '. (' + idWd[1] + ' + ' + dl + ' hari)', thought: reflectIfDue(uid) };
+    }
+    if (/f\u0131kra|\u015faka bas/.test(mlc)) {
+      return { reply: 'Adam doktora gitmi\u015f: \u201cDoktor, her yerim a\u011fr\u0131yor!\u201d Doktor: \u201cHangi yer?\u201d Adam: \u201cParma\u011f\u0131m\u0111 \u2014 her yere onunla dokunuyorum!\u201d \ud83d\ude04', thought: reflectIfDue(uid) };
+    }
+    if (/chuy\u1ec7n c\u01b0\u1eddi|k\u1ec3 c\u01b0\u1eddi|c\u01b0\u1eddi n\u00e0o/.test(mlc)) {
+      return { reply: 'C\u00f4 gi\u00e1o h\u1ecfi: \u201cAi c\u00f3 th\u1ec3 n\u00f3i m\u1ed9t c\u00e2u c\u00f3 5 t\u1eeb \u2018gi\u00e0u\u2019, \u2018ngh\u0129o\u2019?\u201d T\u1ee9 g\u01a1i tay: \u201cNh\u00e0 t\u00f4i c\u00f3 hai ph\u00f2ng: gi\u00e0u t\u01b0\u1edfng, ngh\u0129o th\u1eadt!\u201d \ud83d\ude04', thought: reflectIfDue(uid) };
+    }
+    if (/lelucon|lawak/.test(mlc)) {
+      return { reply: 'Pak Guru: \u201cSebutkan hewan berkaki dua!\u201d Murid: \u201cAyam, bebek, itik...\u201d Pak Guru: \u201cBagus, satu lagi!\u201d Murid: \u201cAyam yang ke-empat, Pak!\u201d \ud83d\ude04', thought: reflectIfDue(uid) };
+    }
     const arWhat = ns.match(/^ما (?:هو|هي) ([؀-ۿ ]{2,40}?)[؟?]*$/);
     if (arWhat && arWhat[1].indexOf('عاصمة') < 0 && arWhat[1].indexOf('اسم') < 0) {
       const t = arWhat[1].trim();
