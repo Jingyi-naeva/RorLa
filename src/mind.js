@@ -3962,6 +3962,18 @@ function respondCore(rawText, sessionId, uid, opts) {
       const hc = HIC[hiCap[1].trim()];
       if (hc) return { reply: hc + ' ' + hiCap[1].trim() + ' की राजधानी है।', thought: reflectIfDue(uid) };
     }
+    if (/ba\u015fkent/.test(mlc)) {
+      const TRCAP = { 'japonya':'Tokyo', 'fransa':'Paris', 'almanya':'Berlin', '\u00e7in':'Pekin', 'rusya':'Moskova', 'kore':'Seul', 'abd':'Washington', 'hindistan':'Yeni Delhi', 'italya':'Roma', 'ispanya':'Madrid', 'm\u0131s\u0131r':'Kahire' };
+      for (const k of Object.keys(TRCAP)) if (mlc.indexOf(k) >= 0) return { reply: TRCAP[k] + ' \u2014 ' + k.charAt(0).toUpperCase() + k.slice(1) + "'n\u0131n ba\u015fkenti.", thought: reflectIfDue(uid) };
+    }
+    if (/th\u1ee7 \u0111\u00f4/.test(mlc)) {
+      const VICAP = { 'nh\u1eadt b\u1ea3n':'Tokyo', 'ph\u00e1p':'Paris', '\u0111\u1ee9c':'Berlin', 'trung qu\u1ed1c':'B\u1eafc Kinh', 'nga':'M\u00e1t-xc\u01a1-va', 'h\u00e0n qu\u1ed1c':'Seoul', 'm\u1ef9':'Washington', '\u1ea5n \u0111\u1ed9':'New Delhi', '\u00fd':'Roma', 't\u00e2y ban nha':'Madrid' };
+      for (const k of Object.keys(VICAP)) if (mlc.indexOf(k) >= 0) return { reply: VICAP[k] + ' l\u00e0 th\u1ee7 \u0111\u00f4 c\u1ee7a ' + k + '.', thought: reflectIfDue(uid) };
+    }
+    if (/ibu kota/.test(mlc)) {
+      const IDCAP = { 'jepang':'Tokyo', 'prancis':'Paris', 'jerman':'Berlin', 'cina':'Beijing', 'rusia':'Moskow', 'korea':'Seoul', 'amerika serikat':'Washington', 'india':'New Delhi', 'italia':'Roma', 'spanyol':'Madrid' };
+      for (const k of Object.keys(IDCAP)) if (mlc.indexOf(k) >= 0) return { reply: IDCAP[k] + ' adalah ibu kota ' + k + '.', thought: reflectIfDue(uid) };
+    }
     const arWhat = ns.match(/^ما (?:هو|هي) ([؀-ۿ ]{2,40}?)[؟?]*$/);
     if (arWhat && arWhat[1].indexOf('عاصمة') < 0 && arWhat[1].indexOf('اسم') < 0) {
       const t = arWhat[1].trim();
@@ -4175,6 +4187,68 @@ function respondCore(rawText, sessionId, uid, opts) {
       }
       const n = fmForget('मेरा नाम');
       return { reply: 'मैं भूल गया (' + n + ' मिटाया). आपकी याद — आपका फैसला.', thought: reflectIfDue(uid) };
+    }
+    const trTeach = mlc.match(/^\u00f6\u011fren[:,]?\s*ad(?:\u0131m|m)\s+([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc0-9 ]{2,25}?)[?.!]*$/);
+    if (trTeach) {
+      const nm = trTeach[1].trim();
+      if (fmHelp('ad\u0131m', 'ad\u0131m ' + nm)) return { reply: 'Kaydettim: ad\u0131n ' + nm + '. Sonra sor \u2014 hat\u0131rl\u0131yorum.', thought: reflectIfDue(uid) };
+    }
+    const trTeachGen = mlc.match(/^\u00f6\u011fren[:,]?\s*([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc0-9 ]{2,25}?)\s+(?:nedir|\\u0131tir)\s+([a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc0-9 .,]{2,40}?)[?.!]*$/);
+    if (trTeachGen) {
+      const subj = trTeachGen[1].trim();
+      if (fmHelp(subj, subj + ' \u2014 ' + trTeachGen[2].trim())) return { reply: 'Kaydettim: ' + subj + ' \u2014 ' + trTeachGen[2].trim() + '. Sonra sor, cevaplar\u0131m.', thought: reflectIfDue(uid) };
+    }
+    const trRec = mlc.match(/^ad(?:\u0131m|m) ne[?]*$/);
+    if (trRec) {
+      const st = fmRecall('ad\u0131m');
+      if (st) return { reply: 'Hat\u0131rl\u0131yorum: ' + st + '. Bunu sen anlatt\u0131n \u2014 sakl\u0131yorum.', thought: reflectIfDue(uid) };
+      return { reply: 'Ad\u0131n\u0131 hen\u00fcz s\u00f6ylemedin \u2014 tahmin etmem. S\u00f6yle, kaydedeyim.', thought: reflectIfDue(uid) };
+    }
+    const trFor = mlc.match(/^ad(?:\u0131m|m)(?:\u0131)? unut[?]*$/) || mlc.match(/^unut her \u015fey[?]*$/);
+    if (trFor) {
+      if (/her \u015fey/.test(mlc)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Her \u015feyi sildim (' + ((d && d.changes) || 0) + '). Haf\u0131zan \u2014 senin karar\u0131n.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget('ad\u0131m');
+      return { reply: 'Ad\u0131n\u0131 unuttum (' + n + ' kay\u0131t silindi). Haf\u0131zan \u2014 senin karar\u0131n.', thought: reflectIfDue(uid) };
+    }
+    const viTeach = mlc.match(/^ghi nh\u1edb[:,]?\s*t\u00ean t\u00f4i l\u00e0 ([a-z\u00e0-\u1ef10-9 ]{2,25}?)[?.!]*$/);
+    if (viTeach) {
+      const nm = viTeach[1].trim();
+      if (fmHelp('t\u00ean t\u00f4i', 't\u00ean t\u00f4i l\u00e0 ' + nm)) return { reply: 'Nh\u1edb r\u1ed3i: t\u00ean b\u1ea1n l\u00e0 ' + nm + '. Sau n\u00e0y h\u1ecfi, t\u00f4i tr\u1ea3 l\u1eddi.', thought: reflectIfDue(uid) };
+    }
+    const viRec = mlc.match(/^t\u00ean t\u00f4i l\u00e0 g\u00ec[?]*$/);
+    if (viRec) {
+      const st = fmRecall('t\u00ean t\u00f4i');
+      if (st) return { reply: 'Nh\u1edb: ' + st + '. B\u1ea1n k\u1ec3 t\u00f4i nghe \u2014 t\u00f4i gi\u1eef g\u00ecn.', thought: reflectIfDue(uid) };
+      return { reply: 'B\u1ea1n ch\u01b0a n\u00f3i t\u00ean m\u00ecnh \u2014 t\u00f4i kh\u00f4ng \u0111o\u00e1n. N\u00f3i ra, t\u00f4i nh\u1edb.', thought: reflectIfDue(uid) };
+    }
+    const viFor = mlc.match(/^qu\u00ean t\u00ean t\u00f4i(?: \u0111i)?[?]*$/) || mlc.match(/^qu\u00ean t\u1ea5t c\u1ea3[?]*$/);
+    if (viFor) {
+      if (/t\u1ea5t c\u1ea3/.test(mlc)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u0110\u00e3 xo\u00e1 t\u1ea5t c\u1ea3 (' + ((d && d.changes) || 0) + '). K\u00fd \u1ee9c c\u1ee7a b\u1ea1n \u2014 quy\u1ebft \u0111\u1ecbnh c\u1ee7a b\u1ea1n.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget('t\u00ean t\u00f4i');
+      return { reply: 'T\u00f4i \u0111\u00e3 qu\u00ean (' + n + ' \u0111\u00e3 xo\u00e1). K\u00fd \u1ee9c c\u1ee7a b\u1ea1n \u2014 quy\u1ebft \u0111\u1ecbnh c\u1ee7a b\u1ea1n.', thought: reflectIfDue(uid) };
+    }
+    const idTeach = mlc.match(/^ingat[:,]?\s*nama saya ([a-z0-9 ]{2,25}?)[?.!]*$/);
+    if (idTeach) {
+      const nm = idTeach[1].trim();
+      if (fmHelp('nama saya', 'nama saya ' + nm)) return { reply: 'Kuingat: namamu ' + nm + '. Tanya nanti, saya jawab.', thought: reflectIfDue(uid) };
+    }
+    const idRec = mlc.match(/^siapa nama saya[?]*$/) || mlc.match(/^nama saya siapa[?]*$/);
+    if (idRec) {
+      const st = fmRecall('nama saya');
+      if (st) return { reply: 'Saya ingat: ' + st + '. Kamu sendiri yang bilang \u2014 saya jaga.', thought: reflectIfDue(uid) };
+      return { reply: 'Kamu belum bilang namamu \u2014 saya tidak menebak. Bilang, saya ingat.', thought: reflectIfDue(uid) };
+    }
+    const idFor = mlc.match(/^lupakan nama saya[?.!]*$/) || mlc.match(/^lupakan semuanya[?.!]*$/);
+    if (idFor) {
+      if (/semuanya/.test(mlc)) {
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Semua sudah dihapus (' + ((d && d.changes) || 0) + '). Ingatanmu \u2014 keputusanmu.', thought: reflectIfDue(uid) } } catch (e) {}
+      }
+      const n = fmForget('nama saya');
+      return { reply: 'Saya lupa namamu (' + n + ' dihapus). Ingatanmu \u2014 keputusanmu.', thought: reflectIfDue(uid) };
     }
     const frTeach = mlc.match(/^souviens[- ]toi (?:que )?mon ([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,20}) est (?:le |la )?([^?!.]{2,40}?)[?.!]*$/);
     if (frTeach) {
