@@ -145,7 +145,7 @@ function detectByRegistry(text) {
   }
   if (SCRIPT_RE.arabic.test(s)) return 'ar';
   if (SCRIPT_RE.hebrew.test(s)) return 'he';
-  if (SCRIPT_RE.devanagari.test(s)) { if (/\u0930-\u097f/.test(s) && /(नमस्ते|धन्यवाद|amentals)/.test(s)) return 'hi'; return 'hi'; }
+  if (SCRIPT_RE.devanagari.test(s)) { if (/(नमस्ते|धन्यवाद|amentals)/.test(s)) return 'hi'; return 'hi'; }
   if (SCRIPT_RE.gurmukhi.test(s)) return 'pa';
   if (SCRIPT_RE.tamil.test(s)) return 'ta';
   if (SCRIPT_RE.telugu.test(s)) return 'te';
