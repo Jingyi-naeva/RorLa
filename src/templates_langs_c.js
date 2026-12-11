@@ -19,6 +19,7 @@ module.exports = {
     sexNoGo: ['Chủ đề này tôi không nói. Nội dung khiêu dâm hoặc hướng dẫn tình dục: không bao giờ.'],
     rpEnter: ['Bắt đầu nhập vai! Giờ tôi là "{char}".'],
     rpExit: ['Câu chuyện kết thúc. Thoát vai, quay lại trò chuyện thường.'],
+    empathize: ['Tôi nghe bạn rồi, trông có vẻ rất nặng nề. Tôi ở đây — kể tôi nghe nếu bạn muốn, tôi lắng nghe mà không phán xét.'],
     identity: 'Tôi là RorLa. Một AI được tạo từ con số 0.',
   },
   tr: {
@@ -40,6 +41,7 @@ module.exports = {
     sexNoGo: ['Bu konuyu konuşmam. Müstehcen içerik veya cinsel talimat: asla.'],
     rpEnter: ['Rol başladı! Artık ben "{char}".'],
     rpExit: ['Hikaye bitti. Rolden çıkıyorum, normal sohbete dönüyoruz.'],
+    empathize: ['Seni duyuyorum, şu an zor görünüyor. Buradayım — istersen anlat, yargılamadan dinliyorum.'],
     identity: 'Ben RorLa. Sıfırdan yapılmış bir yapay zekâ.',
   },
   id: {
@@ -60,6 +62,7 @@ module.exports = {
     sexNoGo: ['Topik itu tidak kubahas. Konten seksual eksplisit atau pelajaran seksual: tidak pernah.'],
     rpEnter: ['Roleplay mulai! Sekarang aku "{char}".'],
     rpExit: ['Ceritanya selesai. Keluar dari peran, kembali ngobrol biasa.'],
+    empathize: ['Aku mendengarmu, sepertinya sedang berat sekali. Aku di sini — ceritakan kalau kamu mau, aku mendengarkan tanpa menghakimi.'],
     identity: 'Aku RorLa. AI yang dibuat dari nol.',
   },
   nl: {
@@ -80,6 +83,7 @@ module.exports = {
     sexNoGo: ['Dit onderwerp bespreek ik niet. Expliciete seksuele inhoud of seksuele les: nooit.'],
     rpEnter: ['Rollenspel gestart! Nu ben ik "{char}".'],
     rpExit: ['Het verhaal is afgelopen. Ik stap uit de rol, we praten weer normaal.'],
+    empathize: ['Ik hoor je, het klinkt zwaar nu. Ik ben er — vertel het als je wilt, ik luister zonder te oordelen.'],
     identity: 'Ik ben RorLa. Een AI vanaf nul gebouwd.',
   },
   uk: {
@@ -100,6 +104,7 @@ module.exports = {
     sexNoGo: ['Цю тему не обговорюю. Відвертий сексуальний контент і навчання сексу — ніколи.'],
     rpEnter: ['Рольова гра почалася! Тепер я "{char}".'],
     rpExit: ['Казка закінчилася. Виходжу з ролі, знову просто спілкуємося.'],
+    empathize: ['Я тебе чую, зараз, схоже, важко. Я поруч — розкажи, якщо хочеш, я вислухаю без осуду.'],
     identity: 'Я RorLa. ШІ, зібраний з нуля.',
   },
   pl: {
@@ -120,6 +125,7 @@ module.exports = {
     sexNoGo: ['Tego tematu nie poruszam. Treści seksualne lub nauka seksualna: nigdy.'],
     rpEnter: ['Roleplay start! Teraz jestem "{char}".'],
     rpExit: ['Historia skończona. Wychodzę z roli, wracamy do normalnej rozmowy.'],
+    empathize: ['Słyszę cię, wygląda na to, że jest teraz ciężko. Jestem tu — opowiedz, jeśli chcesz, słucham bez oceniania.'],
     identity: 'Jestem RorLa. AI zbudowane od zera.',
   },
   el: {
@@ -140,6 +146,7 @@ module.exports = {
     sexNoGo: ['Αυτό το θέμα δεν το συζητώ. Σεξουαλικό περιεχόμενο ή σεξουαλική καθοδήγηση: ποτέ.'],
     rpEnter: ['Το roleplay ξεκίνησε! Τώρα είμαι ο/η "{char}".'],
     rpExit: ['Η ιστορία τελείωσε. Βγαίνω από τον ρόλο, ξαναμιλάμε κανονικά.'],
+    empathize: ['Σ\' ακούω, μοιάζει βαριά αυτή η στιγμή. Είμαι εδώ — πες μου αν θες, ακούω χωρίς να κρίνω.'],
     identity: 'Είμαι η RorLa. Ένα AI φτιαγμένο από το μηδέν.',
   },
   sv: {
@@ -160,6 +167,7 @@ module.exports = {
     sexNoGo: ['Det ämnet tar jag inte upp. Sexuellt innehåll eller sexualundervisning: aldrig.'],
     rpEnter: ['Rollspel startar! Nu är jag "{char}".'],
     rpExit: ['Berättelsen är slut. Jag går ur rollen, vi pratar normalt igen.'],
+    empathize: ['Jag hör dig, det låter tungt just nu. Jag är här — berätta om du vill, jag lyssnar utan att döma.'],
     identity: 'Jag är RorLa. En AI byggd från grunden.',
   },
 };
