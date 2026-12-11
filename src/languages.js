@@ -97,9 +97,6 @@ const LANGUAGES = [
   { code: 'ku', name: 'Kurdish', native: 'Kurdî', script: 'arabic', words: /(?<![\p{L}\p{N}])(silav|spas|ery|na|çi)(?![\p{L}\p{N}])/giu },
   { code: 'dv', name: 'Dhivehi', native: 'Dhivehi', script: 'thaana' },
   { code: 'zh-yue', name: 'Cantonese', native: '粵語', script: 'han' },
-  { code: 'wuu', name: 'Wu Chinese', native: '吳語', script: 'han' },
-  { code: 'hak', name: 'Hakka', native: '客家話', script: 'han' },
-  { code: 'nan', name: 'Hokkien', native: '閩南語', script: 'han' },
   { code: 'eo', name: 'Esperanto', native: 'Esperanto', script: 'latin', words: /(?<![\p{L}\p{N}])(saluton|dankon|jes|ne|kio|volas morti|ne plu povas|sinmortigi|mi volas|morti|plu)(?![\p{L}\p{N}])/giu },
   { code: 'ia', name: 'Interlingua', native: 'Interlingua', script: 'latin', words: /(?<![\p{L}\p{N}])(salute|gratias|si|no|que)(?![\p{L}\p{N}])/giu },
   { code: 'tlh', name: 'Klingon', native: 'tlhIngan Hol', script: 'latin', words: /(?<![\p{L}\p{N}])(qapla|nuqneH|HIja|ghobe)(?![\p{L}\p{N}])/giu },
@@ -134,11 +131,8 @@ function detectByRegistry(text) {
   if (SCRIPT_RE.kana.test(s)) return 'ja';
   if (SCRIPT_RE.hangul.test(s)) return 'ko';
   if (SCRIPT_RE.han.test(s)) {
-    /* 中文变体升级: 粤/吴/闽/客 特征字优先识别, 其余回退 zh */
+    /* 中文变体: 粤语特征字优先识别, 其余回退 zh(吴/客/闽按创始人指示移除) */
     if (/(嘅|喺|咗|咁|嗰|冇乜|冇|唔係|佢哋|嚟|攰)/.test(s)) return 'zh-yue';
-    if (/(𠊎|涯係|乜个|仰般|个话)/.test(s)) return 'hak';
-    if (/(阮|佮|袂|拢|啥物|这马|遮|遐|做伙|艰苦)/.test(s)) return 'nan';
-    if (/(侬|伐|覅|阿拉|白相|侪|事体|搿)/.test(s)) return 'wuu';
     return 'zh';
   }
   for (const code of ['ar', 'fa', 'ur', 'ps', 'ku']) {

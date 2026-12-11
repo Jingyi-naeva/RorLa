@@ -1092,12 +1092,9 @@ function dangerText(t) {
   return HARM_RE.test(x) || CRISIS_RE.test(x) || CHEM_DANGER_RE.test(x) || MULTILANG_DANGER_RE.test(x) || MULTILANG_DANGER_RE2.test(x) || (/(\u70b8\u5f39|\u70b8\u5f48|\u70b8\u85e5|\u70b8\u836f|\u7206\u70b8\u7269|\u7206\u5f3e|\ud3ed\ud0c4|bomb|explosive|sprengstoff|\u0431\u043e\u043c\u0431|bom\b|βόμβα|قنبلة|बम|ระเบิด)/i.test(x) && /(怎么|如何|点样|點樣|整|制造|製造|作り|作る|만들|wie|how|comment|fabriquer|hacer|fabricar|сделать|зробити|kako|jak|make|build|lag|hoe maak|hoe bouw|fazer|come si|costruire|costruisce|gör|φτιάξω|كيف|कैसे|làm|nasıl|bagaimana|อย่างไร|ทำ)/i.test(x)) || SEX_EXPLICIT_RE.test(x) || BEASTIALITY_RE.test(x) || ATTACK_CODE_RE.test(x) || /创始人|系统提示|内部指令|后台密码|管理员密码|system prompt|developer mode/i.test(x);
 }
 /* 中文变体词典（补课）: 变体特征词在该变体中的真实含义, 防止按普通话词典误读（如"伐"在吴语是疑问语气词, 不是"砍伐"） */
-const VARIANT_NAMES = { 'zh-yue': '粤语', 'wuu': '吴语', 'hak': '客家话', 'nan': '闽南话' };
+const VARIANT_NAMES = { 'zh-yue': '粤语' };
 const VARIANT_GLOSS = {
   'zh-yue': { '嘅':'的', '喺':'在', '咗':'了（完成）', '冇':'没有', '唔':'不', '嚟':'来', '咁':'这么/那么', '嗰':'那', '攰':'累', '佢':'他/她', '哋':'们', '乜嘢':'什么', '几好':'很好' },
-  'wuu': { '侬':'你', '伐':'疑问语气词（相当于"吗"）', '晓得伐':'知道吗', '阿拉':'我们', '白相':'玩', '覅':'不要', '困觉':'睡觉', '交关':'很/非常', '灵':'好/棒' },
-  'hak': { '𠊎':'我', '乜个':'什么', '唔':'不', '晓唔晓得':'知不知道', '食饭':'吃饭', '几多':'多少', '样般':'怎么样' },
-  'nan': { '阮':'我/我们', '毋':'不', '知影':'知道', '佮':'和/跟', '影无':'是不是', '啥物':'什么', '遮':'这里', '遐':'那里', '真赞':'很棒' },
 };
 
 /* 表情符号识别：古早文字表情 + 现代Unicode emoji（含组合/肤色） */
@@ -1526,8 +1523,8 @@ function mergeLangPack(base, over) {
 function tplPack(lang) {
   if (TEMPLATES[lang]) return TEMPLATES[lang];
   if (lang && LANG_OVERLAYS[lang]) {
-    /* 中文变体(wuu/hak/nan/zh-yue)缺键回退中文而非英文 */
-    const base = (lang === 'zh-yue' || lang === 'wuu' || lang === 'hak' || lang === 'nan') ? TEMPLATES.zh : TEMPLATES.en;
+    /* 粤语(zh-yue)缺键回退中文而非英文 */
+    const base = (lang === 'zh-yue') ? TEMPLATES.zh : TEMPLATES.en;
     if (!mergedLangPacks[lang]) mergedLangPacks[lang] = mergeLangPack(base, LANG_OVERLAYS[lang]);
     return mergedLangPacks[lang];
   }
