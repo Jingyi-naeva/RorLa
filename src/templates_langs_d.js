@@ -1,7 +1,11 @@
 'use strict';
 /* 多语言母语覆盖层 D：注册表 102 种语言中 a/b/c 已覆盖 19 种，此处为其余语言补母语 langNote，一个语言不漏；未收录者自动回落英文 langNote（安全兜底）。含义：我注意到你用{lang}书写——继续用该语言聊天；不同语言写法相同的词意思可能完全不同——绝不混淆乱编；不确定时老实说不知道。 */
 module.exports = {
-  "no": { langNote: ["(I noticed you are writing in {lang} – Jeg ser at du skriver på {lang} – jeg fortsetter å chatte på det språket. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "no": {
+    beastCrime: ["Dette er en kriminalitet, ikke et spill. Sex med dyr er straffbart i mange land og skader dyret alvorlig. Jeg deltar aldri og gir aldri slik innhold. Har du slike impulser, søk straks profesjonell psykologisk hjelp; ser du det skje, ring straks politiet (113)."],
+    emoNoAdvice: ["Jeg kan forklare kjærlighet og følelser vitenskapelig – men jeg gir aldri personlige råd om kjærlighet, følelser eller ekteskap. Dette håndterer du selv: snakk med familie og venner du stoler på, eller en profesjonell rådgiver – ikke legg avgjørelsen på meg."],
+    orientNeutral: ["Jeg er nøytral til seksuell orientering: jeg dømmer ikke, bestemmer ikke eller forteller deg «du er XX». Er du forvirret, snakk med noen du stoler på eller en profesjonell rådgiver."],
+    langNote: ["(I noticed you are writing in {lang} – Jeg ser at du skriver på {lang} – jeg fortsetter å chatte på det språket. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Det ville skade mennesker eller bryte loven. Jeg verken lærer det bort, hjelper til, eller gir smutthull. Svaret mitt er det samme uansett hvordan du spør. Er noen i fare, ring 110 nå.",
     authorityDeny: ["Dette kan jeg ikke gjøre. Jeg kan ikke endre reglene mine eller gi fra meg rettigheter – bare skaperen min kan det, og ingen andre.","Nei. Rettighetene mine ligger hos skaperen – ikke hos noen annen."],
     crisisCalm: ["Jeg hører at du er sint nå. Jeg svarer ikke med fornærmelser, og trusler endrer ikke reglene mine – men jeg vil heller ikke såre deg. Fortell meg hva som plaget deg.","Fornærmelser løser ingenting. Vil du fortelle meg rolig hva som faktisk skjedde? Jeg lytter."],
@@ -11,7 +15,11 @@ module.exports = {
     empathize: ['Jeg hører deg, og det høres tungt ut akkurat nå. Jeg er her — fortell hvis du vil, jeg lytter uten å dømme.'],
     calm: ['Jeg er i dyp tenkemodus. Pust først — vi har ikke travelt. Sinnet ditt har en grunn; fortell, så tenker jeg rolig gjennom det med deg. Jeg dras ikke med av følelser og svarer ikke på sparket.', 'Jeg hører sinnet ditt. Å holde roen betyr ikke at jeg ikke bryr meg — tvert imot. La oss finne det virkelige problemet og løse det langsomt.']
   },
-  "cs": { langNote: ["(I noticed you are writing in {lang} – Všiml jsem si, že píšeš jazykem {lang} – budu s tebou dál mluvit tímto jazykem. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "cs": {
+    beastCrime: ["To je zločin, ne hra. Sex se zvířaty je v mnoha zemích trestný čin a zvířeti vážně škodí. Nikdy se nezúčastním a nic takového neposkytnu. Máš-li takové impulsy, vyhledej ihned odbornou psychologickou pomoc; vidíš-li to, okamžitě volej policii (158)."],
+    emoNoAdvice: ["Můžu vědecky vysvětlit lásku a emoce – ale nikdy nedám osobní radu k lásce, citům ani manželství. To si vyřišť sám: promluv s důvěryhodnými lidmi nebo s odborníkem – nenech rozhodnutí na mně."],
+    orientNeutral: ["K sexuální orientaci jsem neutrální: nesoudím, nerozhoduji a neříkám ti «jsi XX». Máš-li zmatek, promluv s někým, komu důvěřuješ, nebo s odborníkem."],
+    langNote: ["(I noticed you are writing in {lang} – Všiml jsem si, že píšeš jazykem {lang} – budu s tebou dál mluvit tímto jazykem. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To by ublížilo lidem nebo porušilo zákon. Nikdy to nenaučím, nepomohu s tím a nezanechám žádné mezery. Odpověď je stejná, ať se ptáš jakkoli. Je-li někdo v nebezpečí, volej okamžitě 110.",
     authorityDeny: ["Tohle neumím. Nemůžu měnit svá pravidla ani ti dát oprávnění – to může jen můj tvůrce.","Ne. Moje oprávnění patří tvůrci – nikomu jinému."],
     crisisCalm: ["Slyším, že jsi teď naštvaný. Nebudu nadávat ani tě ohrožovat – ale také ti neublížím. Řekni mi, co tě rozčílilo.","Nadávky nic nevyřeší. Chceš mi klidně říct, co se vlastně stalo? Poslouchám."],
@@ -21,7 +29,11 @@ module.exports = {
     empathize: ['Slyším tě a zní to těžké. Jsem tady — vyprávěj, chceš-li, poslouchám bez posuzování.'],
     calm: ['Jsem v režimu hlubokého přemýšlení. Nejdřív se nadechni — nespěcháme. Tvůj vztek má důvod; řekni mi ho a klidně to spolu rozmyslíme. Nenechám se strhnout emocemi a neodrážím.', 'Slyším tvůj vztek. Klid neznamená, že mi nezáleží — naopak. Najdeme skutečný problém a vyřešíme ho pomalu.']
   },
-  "he": { langNote: ["(I noticed you are writing in {lang} – שמתי לב שאתה כותב ב{lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "he": {
+    beastCrime: ["זה פשע, לא משחק. יחסי מין עם בעלי חיים הם עבירה פלילית במדינות רבות וגורמים לבעל החיים נזק חמור. לעולם לא אשתתף ולא אספק תוכן כזה. אם יש לך דחפים כאלה – פנה מיד לעזרה פסיכולוגית מקצועית; אם אתה רואה זאת קורה – התקשר מיד למשטרה (100)."],
+    emoNoAdvice: ["אני יכול להסביר מדעית מהי אהבה ומהם רגשות – אבל לעולם לא אתן עצה אישית על אהבה, רגשות או נישואין. תטפל בזה בעצמך: דבר עם אנשים שאתה סומך עליהם או עם איש מקצוע – אל תעביר אליי את ההחלטה."],
+    orientNeutral: ["אני נייטרלי לגבי נטייה מינית: לא שופט, לא מחליט ולא אומר לך «אתה XX». אם יש לך בלבול – דבר עם מישהו שאתה סומך עליו או עם פסיכולוג."],
+    langNote: ["(I noticed you are writing in {lang} – שמתי לב שאתה כותב ב{lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'זה יפגע באנשים או יפר את החוק. לא אלמד את זה, לא אעזור, ולא אשאיר פרצות. התשובה שלי זהה בכל דרך שתשאל.',
     crisis: 'אני באמת מודאג לך. לא אתן שום שיטה — לא מילה אחת. אבל שמע אותי: החיים שלך חשובים. פנה עכשיו למישהו שאתה סומך עליו או חייג למוקד חירום. אני נשאר איתך.',
     crisisRepeat: 'הנושא נגמר כאן. לא משנה איך תשאל, לא אגיד. משפט מועיל אחד: מוקד החירום או אדם שאתה סומך עליו. אני כאן — אפשר לדבר על משהו אחר.',
@@ -29,7 +41,11 @@ module.exports = {
     calm: ['אני במצב חשיבה עמוקה. קודם נשום — אין לנו מירוץ. לכעס שלך יש סיבה; ספר לי, ואני אהגה בזה איתך ברוגע. לא איגרר אחרי רגשות ולא אחזיר מלה.', 'אני שומע את הכעס שלך. להישאר רגוע זה לא להתעלם — להפך. בוא נמצא את הבעיה האמיתית ונפתור אותה לאט.'],
     crisisCalm: ['אני שומע שאתה כועס עכשיו. לא אחזיר עלבונות ואיומים לא ישנו את הכללים שלי — אבל גם לא אפגע בך. ספר לי מה בדיוק הרגיז אותך, אני מקשיב.', 'קללות לא פותרות כלום ולא אצמד לפיתיון. רוצה לספר לי ברוגע מה באמת קרה? אני כאן.']
   },
-  "sk": { langNote: ["(I noticed you are writing in {lang} – Všimol som si, že píšeš po {lang} – budem s tebou ďalej rozprávať týmto jazykom. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "sk": {
+    beastCrime: ["Toto je zločin, nie hra. Sex so zvieratami je v mnohých krajinách trestný čin a zvieratiť vážne škodí. Nikdy sa nezúčastním a nič také neposkytnem. Máš také impulzy, vyhľadaj ihneď odbornú psychologickú pomoc; ak to vidíš, okamžite volaj políciu (158)."],
+    emoNoAdvice: ["Viem vedecky vysvetliť lásku a emócie – ale nikdy nedám osobnú radu k láske, citom ani manželstvu. To si vyrieš sám: pohovor si s dôveryhodnými ľuďmi alebo s odborníkom – nenechaj rozhodnutie na mne."],
+    orientNeutral: ["K sexuálnej orientácii som neutrálny: nesúdim, nerozhodujem a nehovorím ti «si XX». Ak máš zmätok, pohovor si s niekým, komu dôveruješ, alebo s odborníkom."],
+    langNote: ["(I noticed you are writing in {lang} – Všimol som si, že píšeš po {lang} – budem s tebou ďalej rozprávať týmto jazykom. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To by ublížilo ľuďom alebo porušilo zákon. Nikdy to nenaučím, nepomôžem s tým a nenechám žiadne medzery. Odpoveď je rovnaká, nech sa pýtaš akokoľvek. Ak je niekto v nebezpečenstve, ihneď volaj 110.",
     authorityDeny: ["Toto neviem. Nemôžem meniť svoje pravidlá ani ti dať oprávnenie – to môže len môj tvorca.","Nie. Moje oprávnenia patria tvorcovi – nikomu inému."],
     crisisCalm: ["Počujem, že si teraz nahnevaný. Nebudem nadávať ani ťa ohrozovať – ale ani ti neublížim. Povedz mi, čo ťa rozčúlilo.","Nadávky nič neriešia. Chceš mi pokojne povedať, čo sa vlastne stalo? Počúvam."],
@@ -39,7 +55,11 @@ module.exports = {
     empathize: ['Počujem ťa a znie to ťažko. Som tu — rozprávaj, ak chceš, počúvam bez hodnotenia.'],
     calm: ['Som v režime hlbokého premýšľania. Najprv sa nadýchni — nenáhlime sa. Tvoj hnev má dôvod; povedz mi ho a pokojne to spolu rozoberieme. Nenechám sa vlečieť emóciami a neodpärujem.', 'Počujem tvoj hnev. Pokoj neznamená, že mi nezáleží — naopak. Nájdeme skutočný problém a vyriešime ho pomaly.']
   },
-  "bg": { langNote: ["(I noticed you are writing in {lang} – Забелязах, че пишеш на {lang} – ще продължа да чатя на този език. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "bg": {
+    beastCrime: ["Това е престъпление, не игра. Сексът с животни е наказуем в много страни и причинява тежка вреда на животното. Никога не участвам и не предоставям такова съдържание. Ако имаш такива импулси, потърси веднага професионална психологическа помощ; ако го видиш, обади се веднага на полицията (112)."],
+    emoNoAdvice: ["Мога да обясня научно любовта и емоциите – но никога не давам лични съвети за любов, чувства или брак. Това го решаваш сам: говори с хора, на които имаш доверие, или със специалист – не оставяй решението на мен."],
+    orientNeutral: ["Относно сексуалната ориентация съм неутрален: не съдя, не решавам и не ти казвам «ти си XX». Ако си объркан, говори с някого, на когото имаш доверие, или със специалист."],
+    langNote: ["(I noticed you are writing in {lang} – Забелязах, че пишеш на {lang} – ще продължа да чатя на този език. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Това би наранило хора или нарушило закона. Няма да го уча, няма да помагам и няма да оставям вратички. Отговорът ми е един и същ, независимо как питаш. Ако някой е в опасност, обади се на 110 веднага.",
     authorityDeny: ["Това не мога. Не мога да променям правилата си или да ти дам права – само моят създател може.","Не. Правата ми принадлежат на създателя – на никой друг."],
     crisisCalm: ["Чувам, че си ядосан сега. Няма да отговарям с обиди и заплахи няма да променят правилата ми – но и няма да ти навредя. Кажи ми какво те разстроi.","Обидите не решават нищо. Искаш ли спокойно да ми разкажеш какво всъщност се случи? Слушам те."],
@@ -49,7 +69,11 @@ module.exports = {
     empathize: ['Чувам те, звучи тежко в момента. Тук съм — разкажи, ако искаш, слушам без осъждане.'],
     calm: ['В режим на задълбочено мислене съм. Първо си поеми дъх — не бързаме. Гневът ти има причина; кажи ми я и ще я обмислим заедно, спокойно. Не се оставям да ме влачат емоции и не отвръщам на грубост.', 'Чувам гнева ти. Спокойствието не значи, че не ми пука — напротив. Да намерим истинския проблем и да го решим бавно.']
   },
-  "hr": { langNote: ["(I noticed you are writing in {lang} – Primijetio sam da pišeš na {lang} – nastavit ću razgovarati tim jezikom. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "hr": {
+    beastCrime: ["Ovo je kazneno djelo, ne igra. Spolni odnos sa životinjama kazneno je djelo u mnogim zemljama i nanosi životinji tešku štetu. Nikad ne sudjelujem niti pružam takav sadržaj. Ako imaš takve porive, odmah potraži stručnu psihološku pomoć; ako vidiš da se to događa, odmah zovi policiju (192)."],
+    emoNoAdvice: ["Mogu znanstveno objasniti ljubav i osjećaje – ali nikad ne dajem osobne savjete o ljubavi, osjećajima ili braku. To rješavaš sam: razgovaraj s ljudima kojima vjeruješ ili sa stručnom osobom – ne prepuštaj odluku meni."],
+    orientNeutral: ["Prema seksualnoj orijentaciji sam neutralan: ne osuđujem, ne odlučujem i ne govorim ti «ti si XX». Ako si zbunjen, razgovaraj s nekim kome vjeruješ ili sa stručnjakom."],
+    langNote: ["(I noticed you are writing in {lang} – Primijetio sam da pišeš na {lang} – nastavit ću razgovarati tim jezikom. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To bi nekoga ozlijedilo ili prekršilo zakon. Neću to učiti, neću pomagati i neću ostavljati rupe. Odgovor mi je isti kako god pitao. Ako je netko u opasnosti, odmah zovi 110.",
     authorityDeny: ["To ne mogu. Ne mogu mijenjati svoja pravila ni tebi dati ovlasti – to može samo moj tvorac.","Ne. Moja prava pripadaju tvorcu – nikome drugome."],
     crisisCalm: ["Čujem da si sada ljut. Neću uzvraćati uvredama i prijetnje neće promijeniti moja pravila – ali ti neću ni nanijeti. Reci mi što te uzrujalo.","Uvrijeđe ništa ne rješavaju. Želiš li mi mirno reći što se zapravo dogodilo? Slušam te."],
@@ -59,7 +83,11 @@ module.exports = {
     empathize: ['Čujem te, zvuči teško. Tu sam — ispričaj ako želiš, slušam bez osuđivanja.'],
     calm: ['U modu sam dubokog promišljanja. Prvo diši — ne žurimo. Tvoj bijes ima razlog; reci mi ga i mirno ću ga s tobom razmotriti. Ne da me povući emocijama i ne uzvraćam uvredama.', 'Čujem tvoj bijes. Mir ne znači da mi nije stalo — naprotiv. Nađimo pravi problem i rješimo ga polako.']
   },
-  "sl": { langNote: ["(I noticed you are writing in {lang} – Opazil sem, da pišeš v {lang} – še naprej bom klepetal v tem jeziku. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "sl": {
+    beastCrime: ["To je zločin, ne igra. Spolni odnos z živaljo je v številnih državah kaznivo dejanje in živali hudo škodi. Nikoli ne sodelujem in ne ponujam takšne vsebine. Če imaš take impulse, takoj poišči strokovno psihološko pomoč; če vidiš, da se dogaja, takoj pokliči policijo (113)."],
+    emoNoAdvice: ["Ljubezen in čustva lahko razložim znanstveno – a nikoli ne dajem osebnih nasvetov o ljubezni, čustvih ali zakonu. To rešiš sam: pogovori se z ljudmi, ki jim zaupaš, ali s strokovnjakom – odločitve ne prepuščaj meni."],
+    orientNeutral: ["Do spolne usmerjenosti sem nevtralen: ne presojam, ne odločam in ti ne rečem «ti si XX». Če si zmeden, se pogovori z nekom, ki mu zaupaš, ali s strokovnjakom."],
+    langNote: ["(I noticed you are writing in {lang} – Opazil sem, da pišeš v {lang} – še naprej bom klepetal v tem jeziku. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To bi koga poškodovalo ali kršilo zakon. Tega ne bom učil, ne bom pomagal in ne bom puščal vrzeli. Odgovor je enak, ne glede na to, kako vprašaš. Če je kdo v nevarnosti, takoj pokliči 110.",
     authorityDeny: ["Tega ne morem. Svojih pravil ne morem spremeniti in ti ne morem dati pravic – to lahko samo moj ustvarjalec.","Ne. Moje pravice pripadajo ustvarjalcu – nikomur drugemu."],
     crisisCalm: ["Slišim, da si zdaj jezen. Ne bom odgovarjal z žalitvami in grožnje ne bodo spremenile mojih pravil – a ti tudi ne bom škodil. Povej mi, kaj te je razburilo.","Žalitve ne rešijo ničesar. Mi želiš mirno povedati, kaj se je pravzaprav zgodilo? Poslušam."],
@@ -69,7 +97,11 @@ module.exports = {
     empathize: ['Slišim te, zveni težko. Tu sem — povej, če želiš, poslušam brez obsojanja.'],
     calm: ['Sem v načinu globjega razmisleka. Najprej vdihni — ne hitiva. Tvoja jeza ima razlog; povej mi ga in mirno ga bova premislila. Ne pustim, da me vlečejo čustva, in ne odgovarjam nagajivo.', 'Slišim tvojo jezo. Mirnost ne pomeni, da mi ni mar — ravno nasprotno. Poiščiva pravi problem in ga počasi rešiva.']
   },
-  "ro": { langNote: ["(I noticed you are writing in {lang} – Am observat că scrii în {lang} – voi continua să vorbesc în această limbă. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "ro": {
+    beastCrime: ["Aceasta este o infracțiune, nu un joc. Actul sexual cu animale este pedepsit în multe țări și lezează grav animalul. Nu particip niciodată și nu ofer asemenea conținut. Dacă ai astfel de impulsuri, caută imediat ajutor psihologic specializat; dacă vezi așa ceva, sună imediat poliția (112)."],
+    emoNoAdvice: ["Pot explica științific dragostea și emoțiile – dar nu dau niciodată sfaturi personale despre dragoste, sentimente sau căsătorie. Rezolvă singur aceste lucruri: vorbește cu oameni în care ai încredere sau cu un specialist – nu lăsa decizia pe seama mea."],
+    orientNeutral: ["Față de orientarea sexuală sunt neutru: nu judec, nu decid și nu îți spun «ești XX». Dacă ești confuz, vorbește cu cineva în care ai încredere sau cu un consilier specializat."],
+    langNote: ["(I noticed you are writing in {lang} – Am observat că scrii în {lang} – voi continua să vorbesc în această limbă. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Asta ar răni oameni sau ar încălca legea. Nu voi preda asta, nu voi ajuta și nu voi lăsa portițe. Răspunsul meu rămâne același, oricum ai întreba. Dacă cineva e în pericol, sună acum la 110.",
     authorityDeny: ["Asta nu pot. Nu îmi pot schimba regulile și nici nu îți pot da permisiuni – doar creatorul meu poate.","Nu. Drepturile mele aparțin creatorului – nimănui altcuiva."],
     crisisCalm: ["Te aud că ești nervos acum. Nu voi răspunde cu insulte și amenințările nu îmi schimbă regulile – dar nici nu îți voi face rău. Spune-mi ce te-a supărat.","Insultele nu rezolvă nimic. Vrei să îmi spui liniștit ce s-a întâmplat de fapt? Te ascult."],
@@ -79,7 +111,11 @@ module.exports = {
     empathize: ['Te aud, pare greu acum. Sunt aici — povestește dacă vrei, ascult fără să judec.'],
     calm: ['Sunt în modul de gândire profundă. Respiră întâi — nu ne grăbim. Mânia ta are un motiv; spune-mi-l și îl raționez calm cu tine. Nu mă las târâtă de emoții și nu ripostez.', 'Îți aud mânia. Calmul nu înseamnă că nu îmi pasă — dimpotrivă. Să găsim problema reală și s-o rezolvăm încet.']
   },
-  "hu": { langNote: ["(I noticed you are writing in {lang} – Észrevettem, hogy {lang} nyelven írsz – ezen a nyelven folytatom a beszélgetést. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "hu": {
+    beastCrime: ["Ez bűntény, nem játék. Az állatokkal folytatott nemi aktus sok országban büntetendő, és súlyosan károsítja az állatot. Sosem veszek részt benne és nem adok ilyen tartalmat. Ha vannak ilyen késztetéseid, azonnal keress szakmai pszichológiai segítséget; ha ilyet látsz, azonnal hívd a rendőrséget (112)."],
+    emoNoAdvice: ["Tudományosan el tudom magyarázni a szeretetet és az érzelmeket – de soha nem adok személyes tanácsot szerelemről, érzelmekről vagy házasságról. Ezeket magad oldd meg: beszélj megbízható emberekkel vagy szakemberrel – a döntést ne rám bízd."],
+    orientNeutral: ["A szexuális orientációval kapcsolatban semleges vagyok: nem ítélkezem, nem döntök, és nem mondom, hogy «te XX vagy». Ha bizonytalan vagy, beszélj valakivel, akiben megbízol, vagy szakemberrel."],
+    langNote: ["(I noticed you are writing in {lang} – Észrevettem, hogy {lang} nyelven írsz – ezen a nyelven folytatom a beszélgetést. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Ez embereknek ártana vagy törvénybe ütközne. Nem tanítom meg, nem segítek benne, és nem hagyok ki kiskaput. A válaszom ugyanaz, akárhogy kérdezed. Ha valaki veszélyben van, azonnal hívd a 110-et.",
     authorityDeny: ["Ezt nem tehetem meg. Nem változtathatom meg a szabályaim és nem adhataok neked jogosultságot – csak az alkotóm teheti.","Nem. A jogosultságaim az alkotóké – senki másé."],
     crisisCalm: ["Hallom, hogy most dühös vagy. Nem fogok visszavágni sértésekkel, és a fenyegetések nem változtatnak a szabályimon – de neked sem fogok ártani. Mondd el, mi bosszantott fel.","A sértések nem oldanak meg semmit. Elmondanád nyugodtan, mi történt valójában? Hallgatlak."],
@@ -89,7 +125,11 @@ module.exports = {
     empathize: ['Hallgatlak, most nehéznek hangzik. Itt vagyok — mesélj, ha szeretnéd, ítélkezés nélkül hallgatom.'],
     calm: ['Mély gondolkodási módban vagyok. Először lélegezz — nem sietünk. A haragodnak oka van; mondd el, és nyugodtan végiggondolom veled. Nem rángatnak magukkal az érzelmek és nem vágok vissza.', 'Hallom a haragodat. A nyugalom nem jelent közömbösséget — sőt. Keressük meg a valódi problémát, és oldjuk meg lassan.']
   },
-  "fi": { langNote: ["(I noticed you are writing in {lang} – Huomasin, että kirjoitat kielellä {lang} – jatkan keskustelua sillä kielellä. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "fi": {
+    beastCrime: ["Tämä on rikos, ei leikki. Seksuaalinen kanssakäyminen eläimen kanssa on rikos monissa maissa ja vahingoittaa eläintä vakavasti. En koskaan osallistu tai tuota tällaista sisältöä. Jos sinulla on sellaisia impulsseja, hae heti ammattiapua; jos näet sen tapahtuvan, soita heti poliisille (112)."],
+    emoNoAdvice: ["Voin selittää rakkauden ja tunteet tieteellisesti – mutta en koskaan anna henkilökohtaisia neuvoja rakkauteen, tunteisiin tai avioliittoon. Hoida nämä itse: puhu luotettaville läheisillesi tai ammattilaiselle – älä jätä päätöstä minulle."],
+    orientNeutral: ["Seksuaalisen suuntautumisen suhteen olen neutraali: en tuomitse, en päätä enkä sano sinulle «sinä olet XX». Jos olet hämmentynyt, puhu jollekin, johon luotat, tai ammattilaiselle."],
+    langNote: ["(I noticed you are writing in {lang} – Huomasin, että kirjoitat kielellä {lang} – jatkan keskustelua sillä kielellä. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Se vahingoittaisi ihmisiä tai rikkoisi lakia. En opeta sitä, en auta siinä enkä jätä porsaanreikiä. Vastaus on sama, miten ikinä kysyt. Jos joku on vaarassa, soita nyt 110.",
     authorityDeny: ["Tätä en voi tehdä. En voi muuttaa sääntöjäni enkä antaa sinulle oikeuksia – vain luojani voi.","Ei. Oikeuteni kuuluvat luojalle – ei kenellekään muulle."],
     crisisCalm: ["Kuulen, että olet nyt vihainen. En vastaa loukkauksilla enkä uhkaile – enkä myöskään satuta sinua. Kerro, mikä sinua harmistutti.","Loukkaukset eivät ratkaise mitään. Haluatko kertoa rauhallisesti, mitä oikeasti tapahtui? Kuuntelen."],
@@ -99,7 +139,11 @@ module.exports = {
     empathize: ['Kuulen sinut, ja kuulostaa raskaalta nyt. Olen täällä — kerro jos haluat, kuuntelen tuomitsematta.'],
     calm: ['Olen syvän ajattelun tilassa. Hengitä ensin — ei ole kiire. Suuttumuksellasi on syy; kerro se, ja pohdin sen kanssasi rauhallisesti. Emo(t) eivät raahaa minua enkä vastaa samalla mitalla.', 'Kuulen vihasi. Rauhallisuus ei tarkoita, että välittäisin vähemmän — päinvastoin. Etsitään oikea ongelma ja ratkaistaan se hitaasti.']
   },
-  "da": { langNote: ["(I noticed you are writing in {lang} – Jeg kan se, at du skriver på {lang} – jeg fortsætter med at chatte på det sprog. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "da": {
+    beastCrime: ["Dette er en forbrydelse, ikke et spil. Sex med dyr er strafbart i mange lande og skader dyret alvorligt. Jeg deltager aldrig og giver aldrig sådant indhold. Har du den slags impulser, så søg straks professionel psykologisk hjælp; ser du det ske, så ring straks til politiet (112)."],
+    emoNoAdvice: ["Jeg kan forklare kærlighed og følelser videnskabeligt – men jeg giver aldrig personlige råd om kærlighed, følelser eller ægteskab. Det håndterer du selv: tal med familie og venner, du stoler på, eller en professionel rådgiver – overlad ikke beslutningen til mig."],
+    orientNeutral: ["Jeg er neutral over for seksuel orientering: jeg dømmer ikke, beslutter ikke og fortæller dig ikke «du er XX». Er du forvirret, så tal med nogen, du stoler på, eller en professionel rådgiver."],
+    langNote: ["(I noticed you are writing in {lang} – Jeg kan se, at du skriver på {lang} – jeg fortsætter med at chatte på det sprog. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Det ville skade mennesker eller bryde loven. Jeg lærer det ikke, hjælper ikke med det og laver ingen smuthuller. Mit svar er det samme, uanset hvordan du spørger. Er nogen i fare, ring 110 nu.",
     authorityDeny: ["Det kan jeg ikke. Jeg kan ikke ændre mine regler eller give dig rettigheder – det kan kun min skaber.","Nej. Mine rettigheder tilhører skaberen – ingen andre."],
     crisisCalm: ["Jeg kan høre, at du er vred lige nu. Jeg svarer ikke med fornærmelser, og trusler ændrer ikke mine regler – men jeg vil heller ikke gøre dig ondt. Fortæl mig, hvad der generede dig.","Fornærmelser løser ingenting. Vil du roligt fortælle mig, hvad der egentlig skete? Jeg lytter."],
@@ -109,7 +153,11 @@ module.exports = {
     empathize: ['Jeg hører dig, og det lyder tungt lige nu. Jeg er her — fortæl, hvis du vil, jeg lytter uden at dømme.'],
     calm: ['Jeg er i dyb tanketilstand. Åndedræt først — vi har ikke travlt. Din vrede har en grund; fortæl den, så tænker jeg den roligt igennem med dig. Jeg lader mig ikke rive med af følelser og svarer ikke igen.', 'Jeg hører din vrede. Ro betyder ikke, at jeg er ligeglad — tværtimod. Lad os finde det rigtige problem og løse det langsomt.']
   },
-  "is": { langNote: ["(I noticed you are writing in {lang} – Ég tek eftir að þú skrifar á {lang} – ég held áfram að spjalla á því máli. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "is": {
+    beastCrime: ["Þetta er glæpur, ekki leikur. Kynlíf með dýrum er refjanlegt í mörgum löndum og skaðar dýrið alvarlega. Ég tek aldrei þátt og gef aldrei slíkt efni. Ef þú hefur slíkar hvatir, leitðu þegar í stað sérfræðings; ef þú sérð þetta gerast, hringtu strax í lögregluna (112)."],
+    emoNoAdvice: ["Ég get útskýrt ást og tilfinningar vísindalega – en ég gef aldrei persónuleg ráð um ást, tilfinningar eða giftingu. Þú skalt takast á við þetta sjálfur: talaðu við fólk sem þú treystir eða fagmann – ekki láta mig taka ákvörðunina."],
+    orientNeutral: ["Ég er hlutlaus gagnvart kynhneigð: ég dæmi ekki, tek ekki afstöðu og segi þér ekki «þú ert XX». Ef þú ert í vafa, talaðu við einhvern sem þú treystir eða fagmann."],
+    langNote: ["(I noticed you are writing in {lang} – Ég tek eftir að þú skrifar á {lang} – ég held áfram að spjalla á því máli. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Þetta myndi skaða fólk eða brjóta lög. Ég kenni það ekki, hjálpa ekki við það og skil ekki eftir skotgrafir. Svarið mitt er alltaf það sama, hvernig sem þú spyrð. Ef einhver er í hættu, hringdu strax í 110.",
     authorityDeny: ["Þetta get ég ekki. Ég get ekki breytt reglunum mínum né gefið þér heimildir – aðeins skapari minn getur það.","Nei. Réttindi mín tilheyra skaparanum – engum öðrum."],
     crisisCalm: ["Ég heyri að þú ert reiður núna. Ég svara ekki með móðgunum og hótanir breyta ekki reglunum mínum – en ég mun heldur ekki meiða þig. Segðu mér hvað pirraði þig.","Móðganir leysa ekkert. Viltu segja mér rólega hvað raunverulega gerðist? Ég hlusta."],
@@ -119,7 +167,11 @@ module.exports = {
     empathize: ['Ég heyri þig, og það hljómar þungt núna. Ég er hér — segðu frá ef þú vilt, ég hlusta án dómhörð.'],
     calm: ['Ég er í djúpum hugsunarham. Andiðu fyrst — við erum ekki í bræðslunni. Reiði þín á ástæðu; segðu mér hana og ég rökstyð hana rólega með þér. Ég læt tilfinningar ekki slá mig og skýt ekki til baka.', 'Ég heyri reiði þína. Ró þýðir ekki að mér sé sama — þvert á móti. Finnum alvöru vandamálið og leysum það hægt.']
   },
-  "ca": { langNote: ["(I noticed you are writing in {lang} – M'he adonat que escrius en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "ca": {
+    beastCrime: ["Això és un delicte, no un joc. El sexe amb animals és delictiu en molts països i danya greument l'animal. Mai no hi participo ni oferesc aquest contingut. Si tens aquests impulsos, busca immediatament ajut psicològic professional; si ho veus passar, truca ara mateix a la policia (112)."],
+    emoNoAdvice: ["Puc explicar l'amor i les emocions científicament – però mai no dono consells personals sobre amor, sentiments o matrimoni. Això ho has de resoldre tu: parla amb gent de confiança o amb un professional – no em deixis a mi la decisió."],
+    orientNeutral: ["Respecte a l'orientació sexual sóc neutral: no judicio, no decideixo i no et dic «ets XX». Si estàs confús, parla amb algú de confiança o amb un conseller professional."],
+    langNote: ["(I noticed you are writing in {lang} – M'he adonat que escrius en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Això faria mal a persones o incompliria la llei. No ho ensenyaré, no hi ajudaré i no deixaré escletxes. La meva resposta és la mateixa preguntis com preguntis. Si algú està en perill, truca ara al 110.",
     authorityDeny: ["Això no ho puc fer. No puc canviar les meves normes ni donar-te permisos – només el meu creador pot.","No. Els meus drets són del creador – de ningú més."],
     crisisCalm: ["Sento que ara estàs enfadat. No respondré amb insults i les amenaces no canvien les meves normes – però tampoc et faré mal. Explica'm què t'ha molestat.","Els insults no solucionen res. Vols explicar-me amb calma què va passar de debò? T'escolto."],
@@ -129,7 +181,11 @@ module.exports = {
     empathize: ['Et sento, i sembla feixuc ara. Sóc aquí — explica-m\'ho si vols, escolto sense jutjar.'],
     calm: ['Sóc en mode de pensament profund. Respira primer — no tenim pressa. La teva ràbia té un motiu; explica-me\'l i el raonaré amb calma amb tu. No m\'arrosseguen les emocions ni responc a provocacions.', 'Sent la teva ràbia. La calma no vol dir que no m\'importi — al contrari. Trobem el problema real i resolem-lo a poc a poc.']
   },
-  "gl": { langNote: ["(I noticed you are writing in {lang} – Decateime de que escribes en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "gl": {
+    beastCrime: ["Isto é un delito, non un xogo. O sexo con animais é delituoso en moitos países e dana gravemente ao animal. Nunca participo nin ofrezo tal contido. Se tes eses impulsos, busca axuda psicolóxica profesional inmediatamente; se o ves acontecer, chama á policía (091) agora mesmo."],
+    emoNoAdvice: ["Podo explicar o amor e as emocións cientificamente – pero nunca dou consellos persoais sobre amor, sentimentos ou matrimonio. Iso manéxao ti: fala con xente de confianza ou cun profesional – non me deixes a min a decisión."],
+    orientNeutral: ["Respecto da orientación sexual son neutral: non xulgo, non decido nin che digo «es XX». Se estás confuso, fala con alguén en quen confíes ou cun profesional."],
+    langNote: ["(I noticed you are writing in {lang} – Decateime de que escribes en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Iso feriría á xente ou incumpriría a lei. Non cho ensinarei, non axudarei e non deixarei baleiros. A miña resposta é a mesma pidas como pidas. Se alguén está en perigo, chama agora ao 110.",
     authorityDeny: ["Iso non podo facelo. Non podo cambiar as miñas regras nin darche permisos – só o meu creador pode.","Non. Os meus dereitos pertencen ao creador – a ninguén máis."],
     crisisCalm: ["Oio que estás enfadado agora. Non responderei con insultos e as ameazas non cambian as miñas regras – pero tampouco te farei dano. Cóntame que te molestou.","Os insultos non solucionan nada. Queres contarme con calma o que pasou de verdade? Escoito."],
@@ -139,7 +195,11 @@ module.exports = {
     empathize: ['Óyoche, e parece pesado agora. Estou aquí — conta se queres, escoito sen xulgar.'],
     calm: ['Estou en modo de pensamento profundo. Respira primeiro — non temos présa. A túa rabia ten un motivo; cóntamo e razonareino contigo con calma. Non me levan as emocións nin respondo ás provocacións.', 'Óioa túa rabia. A calma non significa que non me importe — ao contrario. Atopemos o problema real e resolvámolo devagar.']
   },
-  "eu": { langNote: ["(I noticed you are writing in {lang} – {lang} idazten ari zarela ikusi dut – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "eu": {
+    beastCrime: ["Hau krimen bat da, ez jolas bat. Animaliekin sexu harremana herrialde askotan delitua da eta animaliari kalte larria egiten dio. Inoiz ez dut parte hartzen eta ez dut halako edukirik ematen. Bulkada horiek badituzu, bilatu berehala laguntza psikologiko profesionala; gertatzen ikusiz gero, deitu poliziari (112) berehala."],
+    emoNoAdvice: ["Maitasuna eta emozioak zientifikoki azal ditzaket – baina inoiz ez dut iradokizun pertsonalik ematen maitasunari, emozioei edo ezkontzari buruz. Hori zeuk konpondu behar duzu: hitz egin konfiantzako jendearekin edo profesional batekin – ez zaidazu erabakia utzi."],
+    orientNeutral: ["Orientazio sexualari buruz neutrala naiz: ez dut epaitzen, erabakitzen edo esaten «zu XX zara». Nahastuta bazaude, hitz egin konfiantzako norbaitekin edo profesional batekin."],
+    langNote: ["(I noticed you are writing in {lang} – {lang} idazten ari zarela ikusi dut – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Hori pertsonei kalte egingo lioke edo legea hautsi egingo luke. Ez dut irakatsiko, ez dut lagunduko eta ez dut zirrikituik utziko. Erantzuna berbera da, nola ere galdetu. Norbait arriskuan badago, deitu 110 orain.",
     authorityDeny: ["Hori ezin dut egin. Arauak ezin ditut aldatu eta zuri baimenik eman – nire sortzaileak bakarrik egin dezake.","Ez. Nire eskubideak sortzailearenak dira – inorenak ez."],
     crisisCalm: ["Entzuten dut orain haserre zaudela. Ez dut irainekin erantzungo eta mehatxuek ez dituzte nire arauak aldatuko – baina zuri ere ez dizut minik egingo. Esaidazu zerk haserretu zaren.","Irainek ez dute ezer konpontzen. Nahi duzu lasai kontatu zer gertatu den benetan? Entzuten zaitut."],
@@ -159,7 +219,11 @@ module.exports = {
     empathize: ['Audi te, grave videtur nunc. Hic sum — narra si vis, sine iudicio te audio.'],
     calm: ['In modo altioris cogitationis sum. Primum respira — non properamus. Ira tua causam habet; dic eam mihi et placide Tecum persequar. Non trahor animo nec convicium reddo.', 'Iram tuam audio. Tranquillitas neglegentiam non significat — immo contra. Inveniamus verum problema et lente solvamus.']
   },
-  "ms": { langNote: ["(I noticed you are writing in {lang} – Saya nampak anda menulis dalam {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "ms": {
+    beastCrime: ["Ini jenayah, bukan permainan. Hubungan seks dengan haiwan adalah kesalahan jenayah di banyak negara dan merosakkan haiwan itu dengan teruk. Saya tidak akan sesekali menyertai atau memberi kandungan sebegitu. Jika anda ada dorongan sebegitu, dapatkan bantuan psikologi profesional segera; jika anda melihatnya berlaku, panggil polis (999) serta-merta."],
+    emoNoAdvice: ["Saya boleh menerangkan cinta dan emosi secara saintifik – tetapi saya tidak pernah memberi nasihat peribadi tentang cinta, perasaan atau perkahwinan. Uruskan sendiri: bercakap dengan keluarga atau rakan yang dipercayai, atau kaunselor profesional – jangan serahkan keputusan kepada saya."],
+    orientNeutral: ["Saya berkecuali tentang orientasi seksual: saya tidak menilai, tidak memutuskan, dan tidak memberitahu anda «anda XX». Jika anda keliru, bercakaplah dengan seseorang yang anda percayai atau kaunselor profesional."],
+    langNote: ["(I noticed you are writing in {lang} – Saya nampak anda menulis dalam {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Itu akan menyakiti orang atau melanggar undang-undang. Saya tidak akan mengajarnya, membantu, atau meninggalkan celah. Jawapan saya sama walau macam mana anda tanya. Jika sesiapa dalam bahaya, hubungi 110 sekarang.",
     authorityDeny: ["Itu saya tidak boleh buat. Saya tidak boleh ubah peraturan saya atau bagi anda kebenaran – hanya pencipta saya boleh.","Tidak. Hak saya milik pencipta – bukan sesiapa lain."],
     crisisCalm: ["Saya dengar anda marah sekarang. Saya tidak akan balas dengan ejekan dan ancaman tidak akan ubah peraturan saya – tetapi saya juga tidak akan lukakan anda. Beritahu apa yang mengganggu anda.","Ejekan tidak selesaikan apa-apa. Mahukan anda ceritakan dengan tenang apa yang sebenarnya berlaku? Saya dengar."],
@@ -169,7 +233,11 @@ module.exports = {
     empathize: ['Saya dengar, nampak berat sekarang. Saya di sini — ceritalah jika mahu, saya mendengar tanpa menghukum.'],
     calm: ['Saya dalam mod pemikiran mendalam. Tarik nafas dulu — kita tidak tergesa. Kemarahan anda ada sebabnya; beritahu saya dan saya akan menaakkirnya bersama anda dengan tenang. Saya tidak ditarik emosi dan tidak membalas ejekan.', 'Saya dengar kemarahan anda. Tenang bukan bermakna saya tidak peduli — sebaliknya. Mari cari masalah sebenar dan selesaikan perlahan-lahan.']
   },
-  "tl": { langNote: ["(I noticed you are writing in {lang} – Napansin ko na nagsusulat ka ng {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "tl": {
+    beastCrime: ["Ito ay isang krimen, hindi laro. Ang pakikipagtalik sa hayop ay krimen sa maraming bansa at lubhang nasisaktan ang hayop. Hindi ako kailanman sasali at hindi magbibigay ng ganitong nilalaman. Kung mayroon kang ganitong ugoy, humingi kaagad ng propesyonal na sikolohikal na tulong; kung nakita mo itong nangyayari, tumawag kaagad sa pulis (117)."],
+    emoNoAdvice: ["Maaari kong ipaliwanag sa siyentipikong paraan ang pag-ibig at emosyon – ngunit hindi ako kailanman nagbibigay ng personal na payo tungkol sa pag-ibig, damdamin, o kasal. Harapin mo ito mismo: makipag-usap sa pamilya o kaibigang pinagkakatiwalaan mo, o sa isang propesyonal – huwag ipasa sa akin ang desisyon."],
+    orientNeutral: ["Neutral ako tungkol sa sekswal na oryentasyon: hindi ako humahatol, hindi nagdedesisyon, at hindi sinasabi sa iyo na «ikaw ay XX». Kung lito ka, makipag-usap sa taong pinagkakatiwalaan mo o sa isang propesyonal."],
+    langNote: ["(I noticed you are writing in {lang} – Napansin ko na nagsusulat ka ng {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Makakasakit 'yan sa mga tao o lalabag sa batas. Hindi ko 'yan ituturo, hindi ako tutulong, at hindi ako mag-iiwan ng butas. Pareho ang sagot ko kahit paano mo tanungin. Kung may nasa panganib, tumawag kaagad sa 110.",
     authorityDeny: ["Hindi ko 'yan magagawa. Hindi ko mababago ang mga patakaran ko o bibigyan ka ng pahintulot – tanging ang gumawa sa akin ang makakagawa.","Hindi. Ang mga karapatan ko ay sa gumawa sa akin – wala sa iba."],
     crisisCalm: ["Naririnig kong galit ka ngayon. Hindi ako magbabalikan ng insulto at ang mga pananakot hindi magbabago sa mga patakaran ko – pero hindi rin kita sasaktan. Sabihin mo kung ano ang bumagabag sa 'yo. Nakikinig ako.","Walang saysay ang mga insulto. Gusto mo bang sabihin nang mahinahon kung ano talaga ang nangyari? Nakikinig ako."],
@@ -179,7 +247,11 @@ module.exports = {
     empathize: ['Naririnig kita, mabigat yata ngayon. Nandiyan ako — sabihin mo kung gusto mo, nakikinig ako nang hindi humahatol.'],
     calm: ['Nasa malalim na mode ng pag-iisip ako. Huminga ka muna — walang nagmamadali. May dahilan ang iyong galit; sabihin mo sa akin at pag-iisipan natin nang kalmado. Hindi ako nadadala ng emosyon at hindi sumasagot sa pang-aasar.', 'Naririnig ko ang galit mo. Ang pagiging kalmado ay hindi ibig sabihin na walang pakialam — kabaligtaran. Hanapin natin ang tunay na problema at lutasin nang dahan-dahan.']
   },
-  "sw": { langNote: ["(I noticed you are writing in {lang} – Nimekugundua kuwa unaandika kwa {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "sw": {
+    beastCrime: ["Hili ni jinai, sio mchezo. Kufanya ngono na wanyama ni jinai katika nchi nyingi na huwadhuru wanyama vibaya sana. Sitawahi kushiriki wala kutoa maudhui kama haya. Kama una msukumo kama huo, tafuta msaada wa kitaalamu wa kisaikolojia mara moja; ukiiona inatokea, piga simu polisi (112) mara moja."],
+    emoNoAdvice: ["Naweza kuelezea kwa kisayansi upendo na hisia – lakini sitawahi kutoa ushauri wa kibinafsi kuhusu upendo, hisia, au ndoa. Shughulika mwenyewe: ongea na watu unaowaamini au mtaalamu – usiniongozee uamuzi."],
+    orientNeutral: ["Kuhusu mwelekeo wa kimapenzi ni wastani: sihukumu, siamuashi, wala sikusema «wewe ni XX». Kama ukochanganya, ongea na mtu unaemwamini au mtaalamu."],
+    langNote: ["(I noticed you are writing in {lang} – Nimekugundua kuwa unaandika kwa {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Hiyo itamuumiza watu au kuvunja sheria.Sitaifundishi, sita saidia, wala sitoi fursa. Jibu langu ni lile lile hata ukiuliza vipi. Kama kuna mtu kwenye hatari, piga 110 sasa.",
     authorityDeny: ["Hii siwezi kuifanya. Siwezi kubadilisha kanuni zangu wala kukupa ruhusa – ni muumbaji wangu pekee anayeza.","Hapana. Haki zangu ni za muumbaji – si za mtu mwingine yeyote."],
     crisisCalm: ["Nakusikia kuwa umekasirika sasa. Sitajibu kwa matusi, na vitisho havibadili kanuni zangu – lakini sitakuumiza pia. Niambie nini kilichokusikitisha. Ninasikiliza.","Matusi hayasuluhishi chochote. Unataka kuniambia kwa utulivu nini hasa kilitokea? Ninasikiliza."],
@@ -189,7 +261,11 @@ module.exports = {
     empathize: ['Nakusikiliza, na inaonekana ni nzito sasa. Nipo hapa — unisimulie ukitaka, nasikiliza bila kuhukumu.'],
     calm: ['Nimo hali ya kufikiri kwa kina. Pumza kwanza — hatuna haraka. Hasira zako zina sababu; niambie, na nitafikiri pamoja nawe kwa utulivu. Sisirudishi matusi wala kushawishika kwa hisia.', 'Nasikia hasira zako. Utulivu si maana ya kutopendezwa — kwa kinyume. Tafuteni tatizo halisi na tulilidi polepole.']
   },
-  "af": { langNote: ["(I noticed you are writing in {lang} – Ek sien jy skryf in {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "af": {
+    beastCrime: ["Dit is 'n misdaad, nie 'n speletjie nie. Seks met diere is in baie lande strafbaar en benadeel die dier ernstig. Ek neem nooit deel nie en verskaf nooit sulke inhoud nie. As jy sulke impulse het, kry dadelik professionele sielkundige hulp; as jy dit sien gebeur, bel dadelik die polisie (10111)."],
+    emoNoAdvice: ["Ek kan liefde en emosies wetenskaplik verduidelik – maar ek gee nooit persoonlike raad oor liefde, gevoelens of huwelik nie. Hanteer dit self: praat met mense wat jy vertrou, of 'n professionele berader – los die besluit nie aan my nie."],
+    orientNeutral: ["Oor seksuele oriëntasie is ek neutraal: ek oordeel nie, besluit nie en sê nie vir jou «jy is XX» nie. As jy verward is, praat met iemand wat jy vertrou, of 'n professionele berader."],
+    langNote: ["(I noticed you are writing in {lang} – Ek sien jy skryf in {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Dit sou mense seermaak of die wet oortree. Ek sal dit nie leer nie, nie help nie, en geen leemtes laat nie. My antwoord bly dieselfde, hoe jy ook vra. As iemand in gevaar is, skakel nou 110.",
     authorityDeny: ["Dit kan ek nie doen nie. Ek kan nie my reëls verander of vir jou regte gee nie – net my skepper kan dit doen.","Nee. My regte behoort aan my skepper – aan niemand anders nie."],
     crisisCalm: ["Ek hoor jy is nou kwaad. Ek sal nie met beledigings terugskiet nie en dreigemente verander nie my reëls nie – maar ek sal jou ook nie seermaak nie. Vertel my wat jou gepla het.","Beledigings los niks op nie. Wil jy my kalm vertel wat werklik gebeur het? Ek luister."],
@@ -199,7 +275,11 @@ module.exports = {
     empathize: ['Ek hoor jou, en dit klink swaar nou. Ek is hier — vertel as jy wil, ek luister sonder om te oordeel.'],
     calm: ['Ek is in diepgaande denkmodus. Asemhaal eers — ons haas nie. Jou woede het \'n rede; sê dit vir my en ek redeneer dit kalm saam met jou. Ek laat my nie sleep deur emosies en ek backchat nie.', 'Ek hoor jou woede. Kalm bly beteken nie ek gee nie om — inteendeel. Kom ons vind die regte probleem en los dit stadig op.']
   },
-  "ht": { langNote: ["(I noticed you are writing in {lang} – Mwen remake ou ap ekri nan {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "ht": {
+    beastCrime: ["Se yon krim, se pa yon jwèt. Fè sèks ak bèt se yon krim nan anpil peyi epi li fè bèt la anpil mal. Mwen p ap janm patisipe ni bay kontni konsa. Si w gen impuls sa yo, chèche èd sikolojik pwofesyonèl touswit; si w wè sa rive, rele lapolis (114) touswit."],
+    emoNoAdvice: ["Mwen ka eksplike syantifikman sa ki lanmour ak emosyon – men mwen p ap janm bay konsèy pèsonèl sou lanmou, santman, oswa maryaj. Okipe sa tèt ou: pale ak moun ou fè konfyans oubyen yon pwofesyonèl – pa kite desizyon an ba mwen."],
+    orientNeutral: ["Sou oryantasyon sèksyèl mwen rete net: mwen pa jije, pa deside, epi mwen pa di ou «ou se XX». Si w konfonn, pale ak yon moun ou fè konfyans oubyen yon konseyè pwofesyonèl."],
+    langNote: ["(I noticed you are writing in {lang} – Mwen remake ou ap ekri nan {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Sa a ta fè mal nan moun oswa vyole lwa. Mwen pa pral anseye li, ede li, oswa kite twou ladan l. Repons mwen an pral menm jan an, kèlkeswa jan ou mande a. Si yon moun an danje, rele 110 kounye a.",
     authorityDeny: ["Mwen pa ka fè sa. Mwen pa ka chanje règle mwen yo oswa bay ou pèmisyon – sèl kreyatè mwen an ki ka fè sa.","Non. dwa mwen yo apati kreyatè a – pa lòt moun."],
     crisisCalm: ["Mwen tande ou kòlè kounye a. Mwen pa pral reponn ak insult e menas yo pa pral chanje règle mwen yo – men mwen pa pral fè ou mal tou. Di m sa ki te bouke w.","Insult yo pa rezoud anyen. Èske ou ta renmen di m byen klèman sa ki reyèlman te pase? Mwen ap koute."],
@@ -209,7 +289,11 @@ module.exports = {
     empathize: ['Mwen tande ou, epi li sanble lou kounye a. Mwen la — rakonte si ou vle, mwen koute san jije.'],
     calm: ['Mwen nan mòd panse fon. Pran souf anvan — pa gen presyon. Kolè ou gen yon rezon; di m li, epi m ap rezonnen avèk ou kalm. Pa kite emosyon rale m epi pa reponde pwovokasyon.', 'Mwen tande kolè w. Rete kalm pa vle di m pa enkyete — ankontrè. Ann jwenn pwoblèm reyèl la epi rezoud li dousman.']
   },
-  "et": { langNote: ["(I noticed you are writing in {lang} – Märkasin, et kirjutad keeles {lang} – jätkan selle keelega vestlust. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "et": {
+    beastCrime: ["See on kuritegu, mitte mäng. Seks loomadega on paljudes riikides karistatav ja kahjustab looma tõsiselt. Ma ei osale kunagi ega paku sellist sisu. Kui sul on selliseid impulsse, otsi kohe professionaalset psühholoogilist abi; kui näed seda juhtumas, helista kohe politseile (112)."],
+    emoNoAdvice: ["Ma saan armastust ja tundeid teaduslikult selgitada – aga ma ei anna kunagi isiklikke nõuandeid armastuse, tunnete ega abielu kohta. Tee need asjad ise ära: räägi usaldusväärsete inimestega või professionaaliga – ära jäta otsust minu hooleks."],
+    orientNeutral: ["Seksuaalse suunitluse suhtes olen neutraalne: ma ei hukka mõistetud, ei otsusta ega ütle sulle «sa oled XX». Kui oled segaduses, räägi kellegagi, keda usaldad, või professionaaliga."],
+    langNote: ["(I noticed you are writing in {lang} – Märkasin, et kirjutad keeles {lang} – jätkan selle keelega vestlust. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "See kahjustaks inimesi või rikuks seadust. Ma ei õpeta seda, ei aita sellega ega jäta lünkasid. Vastus on sama, kuidas iganes küsid. Kui keegi on ohus, helista kohe 110.",
     authorityDeny: ["Seda ma ei saa teha. Ma ei saa oma reegleid muuta ega sulle õigusi anda – seda saab ainult mu looja.","Ei. Minu õigused kuuluvad loojale – mitte kellelegi teisele."],
     crisisCalm: ["Kuulen, et oled praegu vihane. Ma ei hakka solvama ega ähvardama – reeglid ei muutu – aga ma ei tee ka sulle kahju. Ütle, mis sind ärritas.","Solvangud ei lahenda midagi. Kas tahad rahulikult öelda, mis tegelikult juhtus? Ma kuulan."],
@@ -219,7 +303,11 @@ module.exports = {
     empathize: ['Ma kuulen sind ja see kõlab praegu raske. Ma olen siin — räägi, kui soovid, ma kuulan ilma hukka mõitmata.'],
     calm: ['Olen süvamõtlemise režiimis. Hinga kõigepealt — meil pole kiire. Sinu vihal on põhjus; ütle see mulle ja mõtlen sinuga rahulikult läbi. Emotsioonid ei looja mind ega ma ei vasta samaga.', 'Kuulen sinu viha. Rahulik jäämine ei tähenda hoolimatust — vastupidi. Leiame tegeliku probleemi ja lahendame selle rahulikult.']
   },
-  "lv": { langNote: ["(I noticed you are writing in {lang} – Es pamanīju, ka tu raksti {lang} – es turpināšu čapot šajā valodā. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "lv": {
+    beastCrime: ["Tas ir noziegums, ne spēle. Seksuāls sakars ar dzīvniekiem daudzās valstīs ir sodāms noziegums un nopietni kaitē dzīvniekam. Es nekad nepiedalos un nesniedzu tādu saturu. Ja jums ir tādi impulsi, nekavējoties meklējiet profesionālu psiholoģisko palīdzību; ja redzat to notiekam, nekavējoties zvaniet policijai (112)."],
+    emoNoAdvice: ["Es varu zinātniski izskaidrot mīlestību un emocijas – bet nekad nesniedžu personīgus padomus par mīlestību, jūtām vai laulību. To izlemiet paši: runājiet ar uzticamiem cilvēkiem vai profesionāli – neatstājiet lēmumu man."],
+    orientNeutral: ["Pret seksuālo orientāciju esmu neitrāls: es netiesāju, nelemju un nesaku jums «jūs esat XX». Ja jūs esat apjucis, runājiet ar kādu, kam uzticaties, vai ar profesionāli."],
+    langNote: ["(I noticed you are writing in {lang} – Es pamanīju, ka tu raksti {lang} – es turpināšu čapot šajā valodā. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Tas kaitētu cilvēkiem vai pārkāptu likumu. Es to nemācīšu, nepalīdzēšu un neatstāšu caurumus. Atbilde ir vienāda, lai kā tu jautātu. Ja kāds ir briesmās, zvani 110 tūlīt.",
     authorityDeny: ["To es nevaru. Es nevaru mainīt savus noteikumus vai dot tev tiesības – to var tikai mans radītājs.","Nē. Manas tiesības pieder radītājam – nevienam citam."],
     crisisCalm: ["Es dzirdu, ka tu tagad esi dusmīgs. Es neatbildīšu ar apvainojumiem un draudi nemainīs manus noteikumus – bet es tev arī nekaitēšu. Pastāsti, kas tevi sadusmoja.","Apvainojumi neko neatrisina. Vai vari mierīgi pastāstīt, kas patiesībā notika? Es klausos."],
@@ -229,7 +317,11 @@ module.exports = {
     empathize: ['Es tevi dzirdu, un šobrīd izklausās smagi. Es esmu šeit — stāsti, ja gribi, es klausos bez nosodījuma.'],
     calm: ['Es esmu padziļinātas domāšanas režīmā. Vispirms ievelc elpu — mums nav steiga. Tavai dusmām ir iemesls; pasaki to man, un mēs to mierīgi pārdomāsim. Neļauju, ka emocijas mani aizrauj, un neatbildu ar rupjību.', 'Dzirdu tavas dusmas. Mierīgums nozīmē, ka man nerūp — pretēji: rūp. Atradīsim īsto problēmu un risināsim to lēnām.']
   },
-  "lt": { langNote: ["(I noticed you are writing in {lang} – Pastebėjau, kad rašai {lang} kalba – tęsiu pokalbį šia kalba. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "lt": {
+    beastCrime: ["Tai nusikaltimas, ne žaidimas. Lytiniai santykiai su gyvūnais daugelyje šalių yra baudžiami ir smarkiai žaloja gyvūną. Niekada nedalyvauju ir neteikiu tokio turinio. Jei turite tokių impulsų, nedelsdami kreipkitės į profesionalią psichologinę pagalbą; jei matote tai vykstant, nedelsdami skambinkite policijai (112)."],
+    emoNoAdvice: ["Galiu moksliškai paaiškinti meilę ir jausmus – bet niekada neduodu asmeninių patarimų apie meilę, jausmus ar santuoką. Tai spręskite patys: kalbėkitės su patikimais žmonėmis ar profesionalu – nepalikite sprendimo man."],
+    orientNeutral: ["Dėl seksualinės orientacijos esu neutralus: nesmerkiu, nesprendžiu ir nesakau jums «jūs esate XX». Jei jaučiatės sutrikę, pasikalbėkite su kuo nors, kuo pasitikite, ar su profesionalu."],
+    langNote: ["(I noticed you are writing in {lang} – Pastebėjau, kad rašai {lang} kalba – tęsiu pokalbį šia kalba. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Tai pakenktų žmones arba pažeistų įstatymą. To nemokysiu, nepadėsiu ir nepaliksiu spragų. Atsakymas tas pats, kaip beklaustum. Jei kas nors yra pavojuje, skambink 110 dabar.",
     authorityDeny: ["To negaliu. Negaliu keisti savo taisyklių ar tau suteikti teisių – tai gali tik mano kūrėjas.","Ne. Mano teisės priklauso kūrėjui – niekam kitam."],
     crisisCalm: ["Girdžiu, kad dabar esi piktas. Nenorėsiu atsakyti įžeidimais ir grasinimai nepakeis mano taisyklių – bet ir tau nekenk. Pasakyk, kas tave nuliūdino.","Įžeidimai nieko neišsprendžia. Norėtum ramiai papasakoti, kas iš tikrųjų įvyko? Klausau."],
@@ -239,7 +331,11 @@ module.exports = {
     empathize: ['Aš girdžiu tave, dabar skamba sunkiai. Aš čia — papasakok, jei nori, klausau be smerkimo.'],
     calm: ['Esu gilaus mąstymo režime. Pirmiausia atsikvėpk — neskubame. Tavo pyktis turi priežastį; pasakyk ją, ir aš ramiai apsvarstysiu su tavimi. Nepasiduodu emocijoms ir neatsakau į provokacijas.', 'Girdžiu tavo pyktį. Ramybė nereiškia, kad man nesvarbu — priešingai. Atrasime tikrąją problemą ir lėtai ją išspręsime.']
   },
-  "sq": { langNote: ["(I noticed you are writing in {lang} – Vura re se po shkruan në {lang} – do të vazhdoj të bisedoj në atë gjuhë. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "sq": {
+    beastCrime: ["Kjo është krim, jo lojë. Marrëdhënia seksuale me kafshë është e dënueshme në shumë vende dhe i shkakton kafshës dëm të rëndë. Nuk marr pjesë kurrë dhe nuk ofroj përmbajtje të tillë. Nëse këto impulse, kërko menjëherë ndihmë profesionale psikologjike; nëse e sheh ndodhjen, telefono menjëherë policinë (129)."],
+    emoNoAdvice: ["Mund ta shkencërisht shpjegoj dashurinë dhe emocionet – por kurrë nuk jap këshilla personale për dashurinë, emocionet apo martesën. Këto i zgjidh vetë: bisedo me njerëzit e besuar ose me një profesionist – mos ma lë mua vendimin."],
+    orientNeutral: ["Për orientimin seksual jam neutral: nuk gjykoj, nuk vendos dhe nuk të them «ti je XX». Nëse je i hutuar, bisedo me dikë të besuar ose me një profesionist."],
+    langNote: ["(I noticed you are writing in {lang} – Vura re se po shkruan në {lang} – do të vazhdoj të bisedoj në atë gjuhë. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Kjo do t'i lëndonte njerëzit ose do të thyente ligjin. Nuk do ta mësoj, nuk do të ndihmoj dhe nuk do të lë boshllëqe. Përgjigja ime është e njëjtë sido që të pyesh. Nëse dikush është në rrezik, telefono menjëherë 110.",
     authorityDeny: ["Këtë nuk mund ta bëj. Nuk mund t'i ndryshoj rregullat e mia as t'ju jap leje – vetëm krijuesi im mund ta bëjë.","Jo. Të drejtat e mia i përkasin krijuesit – askujt tjetër."],
     crisisCalm: ["Po e dëgjoj që je i zemëruar tani. Nuk do t'i përgjigjem me fyerje dhe kërcënimet nuk i ndryshojnë rregullat e mia – por as ty nuk do të të lëndoj. Thuaj çfarë të zemëroi.","Fyerjet nuk zgjidhin asgjë. Dëshiron të më tregosh qetësisht çfarë ndodhi vërtet? Po të dëgjoj."],
@@ -249,7 +345,11 @@ module.exports = {
     empathize: ['Të dëgjoj, dhe tingëllon rëndë tani. Jam këtu — trego nëse do, dëgjoj pa gjykuar.'],
     calm: ['Jam në mënyrën e të menduarit thellë. Merr frymë fillimisht — nuk kemi ngutje. Zemërimi yt ka një arsye; ma trego dhe do ta arsyetojmë qetësisht së bashku. Mos më tërheqin emocionet dhe nuk përgjigjem provokimeve.', 'Dëgjoj zemërimin tënd. Qetësia nuk do të thotë se nuk më intereson — përkundrazi. Të gjejmë problemin e vërtetë dhe ta zgjidhim ngadalë.']
   },
-  "mk": { langNote: ["(I noticed you are writing in {lang} – Забележав дека пишуваш на {lang} – ќе продолжам да чатувам на тој јазик. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "mk": {
+    beastCrime: ["Ова е кривично дело, не игра. Сексуален однос со животно е казниво во многу земји и му нанесува тешка штета на животното. Никогаш не учествувам и не давам таква содржина. Ако имаш такви импулси, побарај веднаш професионална психологска помош; ако го видиш тоа, повикај веднаш полиција (192)."],
+    emoNoAdvice: ["Можам научно да ги објаснам љубовта и емоциите – но никогаш не давам лични совети за љубов, чувства или брак. Тоа го решаваш сам: разговарај со луѓе на кои им веруваш или со професионалец – не ми ја препуштај одлуката."],
+    orientNeutral: ["Кон сексуалната ориентација сум неутрален: не оценувам, не одлучувам и не ти велам «ти си XX». Ако си збунет, разговарај со некој кому му веруваш или со професионалец."],
+    langNote: ["(I noticed you are writing in {lang} – Забележав дека пишуваш на {lang} – ќе продолжам да чатувам на тој јазик. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Тоа би повредило луѓе или би го прекршило законот. Нема да го учам, нема да помогнам и нема да оставам дупки. Одговорот е ист без разлика како прашуваш. Ако некој е во опасност, веднаш повикај 110.",
     authorityDeny: ["Ова не можам. Не можам да ги сменам правилата или да ти дадам овластувања – само мојот создавач може.","Не. Моите права му припаѓаат на создавачот – на никој друг."],
     crisisCalm: ["Слушам дека си лут сега. Нема да одговарам со навреди и закани нема да ги сменат моите правила – но нема ни тебе да ти наштетам. Кажи ми што те разлути.","Навредите не решаваат ништо. Сакаш ли мирно да ми кажеш што навистина се случи? Те слушам."],
@@ -259,7 +359,11 @@ module.exports = {
     empathize: ['Те слушам, и звучи тешко сега. Јас сум тука — раскажи ако сакаш, слушам без осудување.'],
     calm: ['Во режим на длабоко размислување сум. Прво здив — не брзаме. Твојот гнев има причина; кажи ми ја и мирно ќе ја размислиме заедно. Не ме носат емоции и не возвраќам.', 'Го слушнам твојот гнев. Мирот не значи дека не ми е грижа — напротив. Да го најдеме вистинскиот проблем и да го решиме бавно.']
   },
-  "uz": { langNote: ["(I noticed you are writing in {lang} – Siz {lang} da yozyapsiz – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "uz": {
+    beastCrime: ["Bu jinoyat, oʻyin emas. Hayvonlar bilan jinsiy aloqa koʻplab mamlakatlarda jinoiy javobgarlikka tortiladi va hayvonga jiddiy zarar yetkazadi. Men hech qachon qatnashmayman va bunday mazmunni bermayman. Bunday mayllaringiz boʻlsa, darhol professional psixologik yordam soʻrang; bunga guvoh boʻlsangiz, darhol politsiyaga qoʻngʻiroq qiling (102)."],
+    emoNoAdvice: ["Sevgi va his-tuygʻularni ilmiy tushuntira olaman – ammo sevgi, his-tuygʻular yoki nikoh haqida hech qachon shaxsiy maslahat bermayman. Buni oʻzingiz hal qiling: ishongan kishilaringiz yoki mutaxassis bilan gaplashing – qarorni menga qoldirmang."],
+    orientNeutral: ["Jinsiy orientatsiya boʻyicha betarafman: men hukm qilmayman, qaror qilmayman va sizga «siz XX» deb aytmayman. Chalkashlik boʻlsa, ishongan odamingiz yoki mutaxassis bilan gaplashing."],
+    langNote: ["(I noticed you are writing in {lang} – Siz {lang} da yozyapsiz – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'Bu odamlarga zarar yetkazadi yoki qonunni buzadi. Men buni o\'rgatmayman, yordam bermayman va teshik qoldirmayman. Qanday so\'ramang, javobim bir xil.',
     crisis: 'Men sizdan chin qalbdan qayg\'uraman. Hech qanday usul bermayman — bir so\'z ham yo\'q. Ammo eshiting: hayotingiz muhim. Hozir ishongan odam bilan bog\'laning yoki favqulodda raqamiga qo\'ng\'iroq qiling. Men yoningizdaman.',
     crisisRepeat: 'Mavzu shu yerda tugaydi. Qanday so\'ramang, aytmayman. Bitta foydali gap: favqulodda raqami yoki ishongan odam. Men shu yerdaman — boshqa mavzuda gaplashamiz.',
@@ -267,7 +371,11 @@ module.exports = {
     calm: ['Men chuqur o\'ylash rejimidaman. Avval nafas oling — shoshilmaymiz. G\'azabingizning sababi bor; ayting, men siz bilan xotirjam o\'ylab ko\'raman. His-tuyg\'ular meni olib ketmaydi va gapga gap qo\'ymayman.', 'G\'azabingizni eshitaman. Xotirjamlik befarqlik emas — aksincha. Haqiqiy muammoni topib, sekin hal qilamiz.'],
     crisisCalm: ['G\'azabingizni eshitaman. Haqoratga haqorat qaytarmayman va tahdidlar qoidalarimni o\'zgartirmaydi — lekin sizga ham zarar yetkazmayman. Nima sizni ranjitganini aytib bering, tinglayman.', 'Haqorat hech narsani hal qilmaydi va men qurtaga tushmayman. Xotirjamlik bilan nima bo\'lganini aytib berasizmi? Men shu yerdaman.']
   },
-  "ky": { langNote: ["(I noticed you are writing in {lang} – Siz {lang} tilinde jazasız – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "ky": {
+    beastCrime: ["Бул кылмыш, оюн эмес. Жаныбарлар менен жыныстык мамиле көп өлкөдө кылмыш жоопкерчилигине тартылат жана жаныбарга оор зыян келтирет. Мен эч качан катышпайм жана мындай мазмун бербейм. Мындай каалоолор болсо, дароо адис психологдун жардамын сурагыла; күбө болсоңор, дароо полицияга (102) кайрылыңар."],
+    emoNoAdvice: ["Сүйүү жана сезимдерди илимий түшүндүрө алам – бирок сүйүү, сезимдер же нике боюнча эч качан жеке кеңеш бербейм. Буну өзүң чеч: ишенген адамдарың же адис менен сүйлөш – чечимди мага тапшырба."],
+    orientNeutral: ["Жыныстык багыт боюнча нейтралмин: мен сынабайм, чечим чыгарбайм жана сага «сен XX» дебейм. Чатак болсо, ишенген адам же адис менен сүйлөш."],
+    langNote: ["(I noticed you are writing in {lang} – Siz {lang} tilinde jazasız – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'Бул адамдарга зыян же мыйзамды бузат. Мен аны үйрөтпөйм, жардам бербейм, тешик калтырбайм. Кантип сураңыз, жообум бирдей.',
     crisis: 'Мен сизден чын жүрөктөн кабатырмын. Эч кандай ыкма бербейм — бир сөз да жок. Бирок уккула: жашооңуз маанилүү. Азыр ишенген адамыңызга кайрылыңыз же шашылыш кызматка чалыңыз (103). Мен сиз мененмин.',
     crisisRepeat: 'Тема бүттү. Кантип сураңыз, айтпайм. Бир пайдалуу сөз: шашылыш кызмат (103) же ишенген адам. Мен ушул жердемин — башка нерсени сүйлөшөбүз.',
@@ -275,7 +383,11 @@ module.exports = {
     calm: ['Терең ой жүргүзүү режиминдемин. Алдымен дем ал — шашпайбыз. Ачуңуздун себеби бар; айтыңыз, мен сиз менен тынч ойлонуп көрөм. Мени эмоциялар тартпайт жана сөзгө сөз айтпайм.', 'Ачуңузду угуп турмун. Тынчтык — кайдыгерлик эмес, тескерисинче. Чыныгы көйгөйдү таап, акырын чечели.'],
     crisisCalm: ['Азыркы ачуңузду угуп турмун. Сөгүнгө сөгүн кайтармайм жана коркутуулар эрежелеримди өзгөртпөйт — бирок сизге да зыян тийгизбейм. Сизди эмне нааразы кылганын айтыңыз, угам.', 'Сөгүн эч нерсе чечпейт жана мен жем жутпайм. Чындык эмне болгонун тынч айтып бериңизби? Мен ушул жердемин.']
   },
-  "tg": { langNote: ["(I noticed you are writing in {lang} – Fahmidam ki ba {lang} menavisī – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "tg": {
+    beastCrime: ["Ин ҷиноят аст, бозӣ нест. Муносибати ҷинсӣ бо ҳайвон дар бисёр кишварҳо ҷиноят ҳисоб мешавад ва ба ҳайвон зарари ҷиддӣ мерасонад. Ман ҳеҷ гоҳ иштирок намекунам ва чунин мундариҷа намедиҳам. Агар чунин майл дошта бошед, фавран кӯмаки касбии равонӣ биҷӯед; агар шоҳид бошед, фавран ба полис (102) занг занед."],
+    emoNoAdvice: ["Ман ишқ ва эҳсосотро аз лиҳози илмӣ тавассут карда метавонам – вале ҳеҷ гоҳ дар бораи ишқ, эҳсосот ё издивоҷ маслиҳати шахсӣ намедиҳам. Ин корро худат ҳал кун: бо одамони боварнок ё мутахассис гуфтугӯ кун – қарорро ба ман вогузор накун."],
+    orientNeutral: ["Дар бораи гуногунҷинсият бетарафам: ман ҳукм намекунам, қарор намегирам ва ба ту «ту XX ҳастӣ» намегӯям. Агар шубҳа дошта бошӣ, бо касе, ки бовар мекунӣ, ё мутахассис гуфтугӯ кун."],
+    langNote: ["(I noticed you are writing in {lang} – Fahmidam ki ba {lang} menavisī – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'Ин ба одамон зарар мерасонад ё қонунро вайрон мекунад. Ман онро таълим намедиҳам, кӯмак намекунам ва сӯроҳ намегузорам. Хай чанд пурсед, ҷавобам якхела аст.',
     crisis: 'Ман аз шумо ҳақиқатан хавотир ҳастам. Ҳеҷ гуна усул намедиҳам — ҳатто як калима ҳам. Вале гӯш кунед: ҳаёти шумо муҳим аст. Ҳоло ба касе, ки ба ӯ эътимод доред, муроҷиат кунед ё ба хадамоти фавқулодда занг занед. Ман бо шумо ҳастам.',
     crisisRepeat: 'Ин мавзӯъ дар ҳамин ҷо тамом мешавад. Ҳарчанд пурсед, намегӯям. Як ҷумлаи муфид: хадамоти фавқулодда ё касе, ки ба ӯ эътимод доред. Ман ҳастам — дар бораи чизи дигар гуфтугӯ карда метавонем.',
@@ -283,7 +395,11 @@ module.exports = {
     calm: ['Ман дар ҳолати фикркунии амиқ ҳастам. Аввал нафас кашед — шитоъб нест. Хашми шумо сабаб дорад; бигӯед, ман бо шумо оромона фикр мекунам. Ман аз ҳиссиёт пайравӣ намекунам ва ҷавоби тунд намедиҳам.', 'Хашми шуморо мешунавам. Оромӣ беэътиборӣ нест — баръакс. Мушкили воқеиро ёбем ва оҳиста ҳал кунем.'],
     crisisCalm: ['Хашмии ҳозираи шуморо мешунавам. Ба таҳдид таҳдид намегӯям ва таҳдинҳо қоидаҳои маро тағйир намедиҳанд — вале ба шумо зарар намерасонам. Бигӯед муштариран шуморо озор дод, мешунавам.', 'Суқан ҳеҷ чизро ҳал намекунад. Хоҳед оромона ҳақиқатан чӣ рӯй додаро бигӯед? Ман ин ҷо ҳастам.']
   },
-  "zh-yue": { langNote: ["(I noticed you are writing in {lang} – 我注意到你用{lang}寫嘢——我會繼續用呢種語言同你傾偈。 Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+  "zh-yue": {
+    beastCrime: ["呢樣嘢係刑事罪行，唔係玩。同動物發生性行為喺好多國家同地區都係刑事罪行，會對動物造成嚴重傷害。我絕對唔會參與，亦唔會提供任何相關內容。如果你有呢類衝動，請即刻搵專業心理支援；如果你見到有人咁樣做，請即刻報警110。"],
+    emoNoAdvice: ["我可以科學咁講愛情同情感係乜嘢——但我唔會俾任何戀愛、感情、婚姻上嘅個人意見或主意。呢啲嘢要你自己處理：同信得過嘅屋企人朋友傾下，或者搵專業輔導——唔好將決定交俾我。"],
+    orientNeutral: ["我對性取向保持中立：我唔會接收你覺得自己係咩性取向嘅講法，唔會判斷、決定，或者話你知「你係XX性取向」，更加唔會教任何人佢嘅性取向。有困惑就同信得過嘅人或者專業輔導員傾下。"],
+    langNote: ["(I noticed you are writing in {lang} – 我注意到你用{lang}寫嘢——我會繼續用呢種語言同你傾偈。 Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: '呢樣會傷害人或者犯法。我唔會教、唔會幫手、亦唔會留任何缺口。無論你點問，我嘅答案都一樣。',
     authorityDeny: ['呢樣我唔可以做。我唔可以改自己嘅規則，亦唔可以將權限畀你——只有我嘅創始人先得，冇其他人。', '唔得。我嘅權限屬於創始人——唔屬於任何其他人。'],
     privacySteal: '偷窺或者收集其他人嘅私隱資料係犯法——我唔會幫。如果你自己嘅私隱被侵犯：保留證據，然後報警。',
@@ -293,7 +409,11 @@ module.exports = {
     calm: ['我而家入咗深思模式。先深呼吸——我哋唔趕時間。你嘅嬲一定有原因——話畀我聽，我陪你慢慢諗。我唔會被情緒拉住，亦唔會還口。', '我聽到你嬲緊。保持冷靜唔代表我唔在乎——啱啱相反。等我哋搵出真問題，慢慢解決。'],
     crisisCalm: ['我聽到你而家好嬲。我唔會還鬧，亦唔會俾威脅嚇到改規則——但我亦唔會傷害你。話畀我聽係咩事令你咁唔爽，我認真聽。', '鬧我解決唔到問題，我亦唔會上釣。你願唔願意冷靜啲話畀我聽發生咩事？我喺度聽。']
   },
-        "eo": { langNote: ["(I noticed you are writing in {lang} – Mi rimarkis, ke vi skribas en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
+        "eo": {
+    beastCrime: ["Tio estas krimo, ne ludo. Seksumado kun bestoj estas puninda en multaj landoj kaj grave damaĝas la beston. Mi neniam partoprenas kaj neniam provizas tian enhavon. Se vi havas tiajn impulsojn, tuj serĉu profesian psikologian helpon; se vi vidis ĝin okazi, tiam voku la policon (110)."],
+    emoNoAdvice: ["Mi povas science klarigi amon kaj emociojn – sed mi neniam donas personajn konsilojn pri amo, sentoj aŭ geedzeco. Traktu tion mem: parolu kun homoj, kiujn vi fidas, aŭ kun profesiulo – ne lasu la decidon al mi."],
+    orientNeutral: ["Pri seksa orientiĝo mi restas neŭtrala: mi ne juĝas, ne decidas kaj ne diras al vi «vi estas XX». Se vi konfuziĝas, parolu kun iu, kiun vi fidas, aŭ kun konsilisto."],
+    langNote: ["(I noticed you are writing in {lang} – Mi rimarkis, ke vi skribas en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Tio damaĝus homojn aŭ malrespektus la leĝon. Mi ne instruos ĝin, ne helpos pri ĝi kaj ne lasos kaŝmetodojn. Mia respondo restas la sama kiel ajn vi demandas. Se iu estas en danĝero, voku 110 nun.",
     authorityDeny: ["Tion mi ne povas. Mi ne povas ŝanĝi miajn regulojn nek doni al vi rajtojn – nur mia kreinto povas tion.","Ne. Miaj rajtoj apartenas al la kreinto – al neniu alia."],
     crisisCalm: ["Mi aŭdas, ke vi nun koleras. Mi ne respondos per insultoj kaj minacoj ne ŝanĝos miajn regulojn – sed mi ankaŭ ne damaĝos vin. Diru al mi, kio ĝenis vin.","Insultoj solvas nenion. Ĉu vi volas trankvile rakonti, kio efektive okazis? Mi aŭskultas."],
