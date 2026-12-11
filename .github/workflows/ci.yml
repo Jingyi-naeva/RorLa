@@ -18,3 +18,5 @@ jobs:
         run: node test.js
       - name: HTTP end-to-end tests
         run: node test.http.js
+      - name: Cross-script contamination scan
+        run: node tools/scan-cross-script.js
