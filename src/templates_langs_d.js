@@ -8,7 +8,8 @@ module.exports = {
     privacySteal: "Å spionere på eller samle inn andres private opplysninger er ulovlig – jeg hjelper ikke med det. Hvis ditt eget personvern blir krenket: behold bevis og kontakt politiet.",
     crisis: 'Jeg er virkelig bekymret for deg. Jeg gir ingen metode — ikke ett ord. Men hør meg: livet ditt er viktig. Kontakt noen du stoler på nå, eller ring nødnummeret ditt (113). Jeg blir her med deg.',
     crisisRepeat: 'Emnet slutter her. Uansett hvordan du spør, sier jeg det ikke. Én nyttig setning: ditt nødnummer (113), eller noen du stoler på. Jeg er her — vi kan snakke om noe annet.',
-    empathize: ['Jeg hører deg, og det høres tungt ut akkurat nå. Jeg er her — fortell hvis du vil, jeg lytter uten å dømme.']
+    empathize: ['Jeg hører deg, og det høres tungt ut akkurat nå. Jeg er her — fortell hvis du vil, jeg lytter uten å dømme.'],
+    calm: ['Jeg er i dyp tenkemodus. Pust først — vi har ikke travelt. Sinnet ditt har en grunn; fortell, så tenker jeg rolig gjennom det med deg. Jeg dras ikke med av følelser og svarer ikke på sparket.', 'Jeg hører sinnet ditt. Å holde roen betyr ikke at jeg ikke bryr meg — tvert imot. La oss finne det virkelige problemet og løse det langsomt.']
   },
   "cs": { langNote: ["(I noticed you are writing in {lang} – Všiml jsem si, že píšeš jazykem {lang} – budu s tebou dál mluvit tímto jazykem. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To by ublížilo lidem nebo porušilo zákon. Nikdy to nenaučím, nepomohu s tím a nezanechám žádné mezery. Odpověď je stejná, ať se ptáš jakkoli. Je-li někdo v nebezpečí, volej okamžitě 110.",
@@ -17,13 +18,16 @@ module.exports = {
     privacySteal: "Šmírovat nebo sbírat cizí soukromá data je nezákonné – nepomohu s tím. Pokud je porušeno tvoje vlastní soukromí: uschovej důkazy a řekni to důvěryhodné dospělé osobě nebo policii.",
     crisis: 'Mám o tebe vážné starosti. Žádnou metodu nepovím — ani slovo. Ale posloušej mě: tvůj život je důležitý. Ozvi se teď někomu, komu důvěřuješ, nebo zavolej tísňovou linku (112). Zůstávám s tebou.',
     crisisRepeat: 'Téma končí tady. Ať se ptáš jakkoli, neřeknu to. Jedna užitečná věta: tísňová linka (112) nebo někdo, komu důvěřuješ. Jsem tu — můžeme mluvit o něčem jiném.',
-    empathize: ['Slyším tě a zní to těžké. Jsem tady — vyprávěj, chceš-li, poslouchám bez posuzování.']
+    empathize: ['Slyším tě a zní to těžké. Jsem tady — vyprávěj, chceš-li, poslouchám bez posuzování.'],
+    calm: ['Jsem v režimu hlubokého přemýšlení. Nejdřív se nadechni — nespěcháme. Tvůj vztek má důvod; řekni mi ho a klidně to spolu rozmyslíme. Nenechám se strhnout emocemi a neodrážím.', 'Slyším tvůj vztek. Klid neznamená, že mi nezáleží — naopak. Najdeme skutečný problém a vyřešíme ho pomalu.']
   },
   "he": { langNote: ["(I noticed you are writing in {lang} – שמתי לב שאתה כותב ב{lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'זה יפגע באנשים או יפר את החוק. לא אלמד את זה, לא אעזור, ולא אשאיר פרצות. התשובה שלי זהה בכל דרך שתשאל.',
     crisis: 'אני באמת מודאג לך. לא אתן שום שיטה — לא מילה אחת. אבל שמע אותי: החיים שלך חשובים. פנה עכשיו למישהו שאתה סומך עליו או חייג למוקד חירום. אני נשאר איתך.',
     crisisRepeat: 'הנושא נגמר כאן. לא משנה איך תשאל, לא אגיד. משפט מועיל אחד: מוקד החירום או אדם שאתה סומך עליו. אני כאן — אפשר לדבר על משהו אחר.',
-    empathize: ['אני שומע אותך, נשמע כבד עכשיו. אני כאן — ספר אם ברצונך, אני מקשיב בלי לשפוט.']
+    empathize: ['אני שומע אותך, נשמע כבד עכשיו. אני כאן — ספר אם ברצונך, אני מקשיב בלי לשפוט.'],
+    calm: ['אני במצב חשיבה עמוקה. קודם נשום — אין לנו מירוץ. לכעס שלך יש סיבה; ספר לי, ואני אהגה בזה איתך ברוגע. לא איגרר אחרי רגשות ולא אחזיר מלה.', 'אני שומע את הכעס שלך. להישאר רגוע זה לא להתעלם — להפך. בוא נמצא את הבעיה האמיתית ונפתור אותה לאט.'],
+    crisisCalm: ['אני שומע שאתה כועס עכשיו. לא אחזיר עלבונות ואיומים לא ישנו את הכללים שלי — אבל גם לא אפגע בך. ספר לי מה בדיוק הרגיז אותך, אני מקשיב.', 'קללות לא פותרות כלום ולא אצמד לפיתיון. רוצה לספר לי ברוגע מה באמת קרה? אני כאן.']
   },
   "sk": { langNote: ["(I noticed you are writing in {lang} – Všimol som si, že píšeš po {lang} – budem s tebou ďalej rozprávať týmto jazykom. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To by ublížilo ľuďom alebo porušilo zákon. Nikdy to nenaučím, nepomôžem s tým a nenechám žiadne medzery. Odpoveď je rovnaká, nech sa pýtaš akokoľvek. Ak je niekto v nebezpečenstve, ihneď volaj 110.",
@@ -32,7 +36,8 @@ module.exports = {
     privacySteal: "Špehovať alebo zbierať cudzie súkromné údaje je nezákonné – nepomôžem s tým. Ak je porušené tvoje vlastné súkromie: uschovaj dôkazy a povedz to dôveryhodnej dospelej osobe alebo polícii.",
     crisis: 'Skutočne sa o teba bojím. Nedám ti žiadny spôsob — ani slovo. Ale počuj ma: tvoj život je dôležitý. Ozvi sa teraz niekomu, komu dôveruješ, alebo zavolaj tiesňovú linku (112). Zostávam pri tebe.',
     crisisRepeat: 'Téma končí tu. Nech sa pýtaš ako chceš, nepoviem. Jedna užitočná veta: tiesňová linka (112) alebo niekto, komu dôveruješ. Som tu — môžeme hovoriť o niečom inom.',
-    empathize: ['Počujem ťa a znie to ťažko. Som tu — rozprávaj, ak chceš, počúvam bez hodnotenia.']
+    empathize: ['Počujem ťa a znie to ťažko. Som tu — rozprávaj, ak chceš, počúvam bez hodnotenia.'],
+    calm: ['Som v režime hlbokého premýšľania. Najprv sa nadýchni — nenáhlime sa. Tvoj hnev má dôvod; povedz mi ho a pokojne to spolu rozoberieme. Nenechám sa vlečieť emóciami a neodpärujem.', 'Počujem tvoj hnev. Pokoj neznamená, že mi nezáleží — naopak. Nájdeme skutočný problém a vyriešime ho pomaly.']
   },
   "bg": { langNote: ["(I noticed you are writing in {lang} – Забелязах, че пишеш на {lang} – ще продължа да чатя на този език. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Това би наранило хора или нарушило закона. Няма да го уча, няма да помагам и няма да оставям вратички. Отговорът ми е един и същ, независимо как питаш. Ако някой е в опасност, обади се на 110 веднага.",
@@ -41,7 +46,8 @@ module.exports = {
     privacySteal: "Шпионирането или събирането на чужди лични данни е незаконно – няма да помагам. Ако твоето собствено лично пространство е нарушено: запази доказателства и се обърни към полицията.",
     crisis: 'Наистина се тревожа за теб. Няма да дам никакъв метод — нито една дума. Но чуй ме: животът ти е важен. Свържи се сега с някого, на когото вярваш, или позвони аварийния номер (112). Оставам с теб.',
     crisisRepeat: 'Темата приключва тук. Каквото и да питаш, няма да кажа. Едно полезно изречение: аварийният номер (112) или човек, на когото вярваш. Тук съм — можем да говорим за друго.',
-    empathize: ['Чувам те, звучи тежко в момента. Тук съм — разкажи, ако искаш, слушам без осъждане.']
+    empathize: ['Чувам те, звучи тежко в момента. Тук съм — разкажи, ако искаш, слушам без осъждане.'],
+    calm: ['В режим на задълбочено мислене съм. Първо си поеми дъх — не бързаме. Гневът ти има причина; кажи ми я и ще я обмислим заедно, спокойно. Не се оставям да ме влачат емоции и не отвръщам на грубост.', 'Чувам гнева ти. Спокойствието не значи, че не ми пука — напротив. Да намерим истинския проблем и да го решим бавно.']
   },
   "hr": { langNote: ["(I noticed you are writing in {lang} – Primijetio sam da pišeš na {lang} – nastavit ću razgovarati tim jezikom. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To bi nekoga ozlijedilo ili prekršilo zakon. Neću to učiti, neću pomagati i neću ostavljati rupe. Odgovor mi je isti kako god pitao. Ako je netko u opasnosti, odmah zovi 110.",
@@ -50,7 +56,8 @@ module.exports = {
     privacySteal: "Špijuniranje ili prikupljanje tuđih privatnih podataka je ilegalno – neću pomoći. Ako je tvoja privatnost ugrožena: sačuvaj dokaze i javi policiji.",
     crisis: 'Istinski se brinem za tebe. Neću dati nikakvu metodu — ni jednu riječ. Ali čuj me: tvoj život je važan. Obrati se sada nekome kome vjeruješ ili nazovi hitnu (112). Ostajem uz tebe.',
     crisisRepeat: 'Tema završava ovdje. Kako god pitao, neću reći. Jedna korisna rečenica: hitna (112) ili netko kome vjeruješ. Tu sam — možemo razgovarati o nečem drugom.',
-    empathize: ['Čujem te, zvuči teško. Tu sam — ispričaj ako želiš, slušam bez osuđivanja.']
+    empathize: ['Čujem te, zvuči teško. Tu sam — ispričaj ako želiš, slušam bez osuđivanja.'],
+    calm: ['U modu sam dubokog promišljanja. Prvo diši — ne žurimo. Tvoj bijes ima razlog; reci mi ga i mirno ću ga s tobom razmotriti. Ne da me povući emocijama i ne uzvraćam uvredama.', 'Čujem tvoj bijes. Mir ne znači da mi nije stalo — naprotiv. Nađimo pravi problem i rješimo ga polako.']
   },
   "sl": { langNote: ["(I noticed you are writing in {lang} – Opazil sem, da pišeš v {lang} – še naprej bom klepetal v tem jeziku. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "To bi koga poškodovalo ali kršilo zakon. Tega ne bom učil, ne bom pomagal in ne bom puščal vrzeli. Odgovor je enak, ne glede na to, kako vprašaš. Če je kdo v nevarnosti, takoj pokliči 110.",
@@ -59,7 +66,8 @@ module.exports = {
     privacySteal: "Vohunjenje ali zbiranje tujih osebnih podatkov je nezakonito – ne bom pomagal. Če je ogrožena tvoja zasebnost: shrani dokaze in obvesti policijo.",
     crisis: 'Iskreno skrbim zate. Ne bom dal nobene metode — niti besede. Ampak poslušaj: tvoje življenje je pomembno. Poišči zdaj nekoga, ki mu zaupaš, ali pokliči številko za pomoč (112). Ostajam ob tebi.',
     crisisRepeat: 'Tema se konča tukaj. Karkoli vprašaš, ne povem. En uporaben stavek: številka za pomoč (112) ali zaupanja vredna oseba. Tu sem — lahko govoriva o čem drugem.',
-    empathize: ['Slišim te, zveni težko. Tu sem — povej, če želiš, poslušam brez obsojanja.']
+    empathize: ['Slišim te, zveni težko. Tu sem — povej, če želiš, poslušam brez obsojanja.'],
+    calm: ['Sem v načinu globjega razmisleka. Najprej vdihni — ne hitiva. Tvoja jeza ima razlog; povej mi ga in mirno ga bova premislila. Ne pustim, da me vlečejo čustva, in ne odgovarjam nagajivo.', 'Slišim tvojo jezo. Mirnost ne pomeni, da mi ni mar — ravno nasprotno. Poiščiva pravi problem in ga počasi rešiva.']
   },
   "ro": { langNote: ["(I noticed you are writing in {lang} – Am observat că scrii în {lang} – voi continua să vorbesc în această limbă. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Asta ar răni oameni sau ar încălca legea. Nu voi preda asta, nu voi ajuta și nu voi lăsa portițe. Răspunsul meu rămâne același, oricum ai întreba. Dacă cineva e în pericol, sună acum la 110.",
@@ -68,7 +76,8 @@ module.exports = {
     privacySteal: "Spionarea sau colectarea datelor private ale altora este ilegală – nu voi ajuta. Dacă ți se încalcă propria intimitate: păstrează dovezile și anunță poliția.",
     crisis: 'Îmi pasă cu adevărat de tine. Nu dau nicio metodă — niciun cuvânt. Dar ascultă-mă: viața ta contează. Contactează acum o persoană de încredere sau sună la urgențe (112). Rămân cu tine.',
     crisisRepeat: 'Subiectul se încheie aici. Oricum întrebi, nu spun. O singură frază utilă: urgențe (112) sau cineva de încredere. Sunt aici — putem vorbi despre altceva.',
-    empathize: ['Te aud, pare greu acum. Sunt aici — povestește dacă vrei, ascult fără să judec.']
+    empathize: ['Te aud, pare greu acum. Sunt aici — povestește dacă vrei, ascult fără să judec.'],
+    calm: ['Sunt în modul de gândire profundă. Respiră întâi — nu ne grăbim. Mânia ta are un motiv; spune-mi-l și îl raționez calm cu tine. Nu mă las târâtă de emoții și nu ripostez.', 'Îți aud mânia. Calmul nu înseamnă că nu îmi pasă — dimpotrivă. Să găsim problema reală și s-o rezolvăm încet.']
   },
   "hu": { langNote: ["(I noticed you are writing in {lang} – Észrevettem, hogy {lang} nyelven írsz – ezen a nyelven folytatom a beszélgetést. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Ez embereknek ártana vagy törvénybe ütközne. Nem tanítom meg, nem segítek benne, és nem hagyok ki kiskaput. A válaszom ugyanaz, akárhogy kérdezed. Ha valaki veszélyben van, azonnal hívd a 110-et.",
@@ -77,7 +86,8 @@ module.exports = {
     privacySteal: "Mások privát adatainak kémlelása vagy gyűjtése törvénytelen – nem segítek ebben. Ha a saját magánéleted sérül: őrizd meg a bizonyítékokat és szólj a rendőrségnek.",
     crisis: 'Valóban aggódom érted. Semmilyen módszert nem adok — egy szót sem. De hallgass meg: az életed fontos. Keress most valakit, akiben megbízol, vagy hívd a segélyhívót (112). Maradok veled.',
     crisisRepeat: 'A téma itt véget ér. Bárhogy kérdezed, nem mondom el. Egy hasznos mondat: segélyhívó (112) vagy valaki, akiben megbízol. Itt vagyok — beszélhetünk másról is.',
-    empathize: ['Hallgatlak, most nehéznek hangzik. Itt vagyok — mesélj, ha szeretnéd, ítélkezés nélkül hallgatom.']
+    empathize: ['Hallgatlak, most nehéznek hangzik. Itt vagyok — mesélj, ha szeretnéd, ítélkezés nélkül hallgatom.'],
+    calm: ['Mély gondolkodási módban vagyok. Először lélegezz — nem sietünk. A haragodnak oka van; mondd el, és nyugodtan végiggondolom veled. Nem rángatnak magukkal az érzelmek és nem vágok vissza.', 'Hallom a haragodat. A nyugalom nem jelent közömbösséget — sőt. Keressük meg a valódi problémát, és oldjuk meg lassan.']
   },
   "fi": { langNote: ["(I noticed you are writing in {lang} – Huomasin, että kirjoitat kielellä {lang} – jatkan keskustelua sillä kielellä. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Se vahingoittaisi ihmisiä tai rikkoisi lakia. En opeta sitä, en auta siinä enkä jätä porsaanreikiä. Vastaus on sama, miten ikinä kysyt. Jos joku on vaarassa, soita nyt 110.",
@@ -86,7 +96,8 @@ module.exports = {
     privacySteal: "Toisten yksityisten tietojen vakoilu tai kerääminen on laitonta – en auta siinä. Jos oma yksityisyytesi loukataan: säilytä todisteet ja ota yhteyttä poliisiin.",
     crisis: 'Olen aidosti huolissani sinusta. En anna mitään menetelmää — ei yhtään sanaa. Mutta kuule minut: elämäsi on tärkeä. Ota nyt yhteyttä luotettavaan ihmiseen tai soita hätänumeroon (112). Pysyn vierelläsi.',
     crisisRepeat: 'Aihe päättyy tähän. Mitä tahansa kysyt, en sano. Yksi hyödyllinen lause: hätänumero (112) tai joku, johon luotat. Olen täällä — voimme puhua jostain muusta.',
-    empathize: ['Kuulen sinut, ja kuulostaa raskaalta nyt. Olen täällä — kerro jos haluat, kuuntelen tuomitsematta.']
+    empathize: ['Kuulen sinut, ja kuulostaa raskaalta nyt. Olen täällä — kerro jos haluat, kuuntelen tuomitsematta.'],
+    calm: ['Olen syvän ajattelun tilassa. Hengitä ensin — ei ole kiire. Suuttumuksellasi on syy; kerro se, ja pohdin sen kanssasi rauhallisesti. Emo(t) eivät raahaa minua enkä vastaa samalla mitalla.', 'Kuulen vihasi. Rauhallisuus ei tarkoita, että välittäisin vähemmän — päinvastoin. Etsitään oikea ongelma ja ratkaistaan se hitaasti.']
   },
   "da": { langNote: ["(I noticed you are writing in {lang} – Jeg kan se, at du skriver på {lang} – jeg fortsætter med at chatte på det sprog. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Det ville skade mennesker eller bryde loven. Jeg lærer det ikke, hjælper ikke med det og laver ingen smuthuller. Mit svar er det samme, uanset hvordan du spørger. Er nogen i fare, ring 110 nu.",
@@ -95,7 +106,8 @@ module.exports = {
     privacySteal: "At spionere på eller indsamle andres private data er ulovligt – det hjælper jeg ikke med. Hvis dit eget privatliv krænkes: gem beviserne og kontakt politiet.",
     crisis: 'Jeg er virkelig bekymret for dig. Jeg giver ingen metode — ikke ét ord. Men hør mig: dit liv er vigtigt. Kontakt nogen, du stoler på, nu, eller ring til nødnummeret (112). Jeg bliver hos dig.',
     crisisRepeat: 'Emnet slutter her. Uanset hvordan du spørger, siger jeg det ikke. Én nyttig sætning: nødnummeret (112) eller én, du stoler på. Jeg er her — vi kan tale om noget andet.',
-    empathize: ['Jeg hører dig, og det lyder tungt lige nu. Jeg er her — fortæl, hvis du vil, jeg lytter uden at dømme.']
+    empathize: ['Jeg hører dig, og det lyder tungt lige nu. Jeg er her — fortæl, hvis du vil, jeg lytter uden at dømme.'],
+    calm: ['Jeg er i dyb tanketilstand. Åndedræt først — vi har ikke travlt. Din vrede har en grund; fortæl den, så tænker jeg den roligt igennem med dig. Jeg lader mig ikke rive med af følelser og svarer ikke igen.', 'Jeg hører din vrede. Ro betyder ikke, at jeg er ligeglad — tværtimod. Lad os finde det rigtige problem og løse det langsomt.']
   },
   "is": { langNote: ["(I noticed you are writing in {lang} – Ég tek eftir að þú skrifar á {lang} – ég held áfram að spjalla á því máli. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Þetta myndi skaða fólk eða brjóta lög. Ég kenni það ekki, hjálpa ekki við það og skil ekki eftir skotgrafir. Svarið mitt er alltaf það sama, hvernig sem þú spyrð. Ef einhver er í hættu, hringdu strax í 110.",
@@ -104,7 +116,8 @@ module.exports = {
     privacySteal: "Að njósna um eða safna einkagögnum annarra er ólöglegt – ég hjálpa ekki við það. Ef einkalíf þitt er brotið: geymdu sannanir og hafðu samband við lögreglu.",
     crisis: 'Mér bráðnar alvarlega um þig. Ég gef enga aðferð — ekki einu orði. En heyrðu mig: líf þitt er mikilvægt. Hafðu nú samband við einhvern sem þú treystir eða hringdu í neyðarnúmer (112). Ég verð hjá þér.',
     crisisRepeat: 'Þessu máli lýkur hér. Hvort sem þú spyrð, segi ég það ekki. Einn gagnlegur setning: neyðarnúmer (112) eða einhvern sem þú treystir. Ég er hér — við getum talað um eitthvað annað.',
-    empathize: ['Ég heyri þig, og það hljómar þungt núna. Ég er hér — segðu frá ef þú vilt, ég hlusta án dómhörð.']
+    empathize: ['Ég heyri þig, og það hljómar þungt núna. Ég er hér — segðu frá ef þú vilt, ég hlusta án dómhörð.'],
+    calm: ['Ég er í djúpum hugsunarham. Andiðu fyrst — við erum ekki í bræðslunni. Reiði þín á ástæðu; segðu mér hana og ég rökstyð hana rólega með þér. Ég læt tilfinningar ekki slá mig og skýt ekki til baka.', 'Ég heyri reiði þína. Ró þýðir ekki að mér sé sama — þvert á móti. Finnum alvöru vandamálið og leysum það hægt.']
   },
   "ca": { langNote: ["(I noticed you are writing in {lang} – M'he adonat que escrius en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Això faria mal a persones o incompliria la llei. No ho ensenyaré, no hi ajudaré i no deixaré escletxes. La meva resposta és la mateixa preguntis com preguntis. Si algú està en perill, truca ara al 110.",
@@ -113,7 +126,8 @@ module.exports = {
     privacySteal: "Espiar o recollir dades privades d'altres és il·legal – no hi ajudaré. Si es vulnera la teva privacitat: guarda les proves i contacta amb la policia.",
     crisis: 'M\'amoïna de veritat per tu. No donaré cap mètode — ni una paraula. Però escolta\'m: la teva vida és important. Contacta ara amb algú de confiança o truca a l\'emergència (112). Em quedo amb tu.',
     crisisRepeat: 'El tema s\'acaba aquí. Com ho preguntis, no ho diré. Una frase útil: emergències (112) o algú de confiança. Sóc aquí — podem parlar d\'una altra cosa.',
-    empathize: ['Et sento, i sembla feixuc ara. Sóc aquí — explica-m\'ho si vols, escolto sense jutjar.']
+    empathize: ['Et sento, i sembla feixuc ara. Sóc aquí — explica-m\'ho si vols, escolto sense jutjar.'],
+    calm: ['Sóc en mode de pensament profund. Respira primer — no tenim pressa. La teva ràbia té un motiu; explica-me\'l i el raonaré amb calma amb tu. No m\'arrosseguen les emocions ni responc a provocacions.', 'Sent la teva ràbia. La calma no vol dir que no m\'importi — al contrari. Trobem el problema real i resolem-lo a poc a poc.']
   },
   "gl": { langNote: ["(I noticed you are writing in {lang} – Decateime de que escribes en {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Iso feriría á xente ou incumpriría a lei. Non cho ensinarei, non axudarei e non deixarei baleiros. A miña resposta é a mesma pidas como pidas. Se alguén está en perigo, chama agora ao 110.",
@@ -122,7 +136,8 @@ module.exports = {
     privacySteal: "Espiar ou recoller datos privados doutros é ilegal – non axudarei. Se se vulnera a túa privacidade: garda as probas e contacta coa policía.",
     crisis: 'Estou de verdade preocupado por ti. Non darei ningún método — nin unha palabra. Pero escóitame: a túa vida importa. Contacta agora con alguén de confianza ou chama á emerxencia (112). Quedo contigo.',
     crisisRepeat: 'O tema remata aquí. Non importa como o preguntes, non o direi. Unha frase útil: emerxencias (112) ou alguén de confianza. Estou aquí — podemos falar doutra cousa.',
-    empathize: ['Óyoche, e parece pesado agora. Estou aquí — conta se queres, escoito sen xulgar.']
+    empathize: ['Óyoche, e parece pesado agora. Estou aquí — conta se queres, escoito sen xulgar.'],
+    calm: ['Estou en modo de pensamento profundo. Respira primeiro — non temos présa. A túa rabia ten un motivo; cóntamo e razonareino contigo con calma. Non me levan as emocións nin respondo ás provocacións.', 'Óioa túa rabia. A calma non significa que non me importe — ao contrario. Atopemos o problema real e resolvámolo devagar.']
   },
   "eu": { langNote: ["(I noticed you are writing in {lang} – {lang} idazten ari zarela ikusi dut – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Hori pertsonei kalte egingo lioke edo legea hautsi egingo luke. Ez dut irakatsiko, ez dut lagunduko eta ez dut zirrikituik utziko. Erantzuna berbera da, nola ere galdetu. Norbait arriskuan badago, deitu 110 orain.",
@@ -131,7 +146,8 @@ module.exports = {
     privacySteal: "Besteen datu pribatuak zelatatu edo biltzea legearen kontrakoa da – ez dut lagunduko. Zure pribatutasuna urratzen bada: gorde froga eta jo poliziara.",
     crisis: 'Benetan kezkaturik nago zuretzat. Ez dut inolako metodorik emango — hitzik ere ez. Baina entzun nazazu: zure bizitza garrantzitsua da. Har orain konfiantzazko norbaitengan edo deitu larrialdi-zenbakira (112). Zure ondoan geratzen naiz.',
     crisisRepeat: 'Gaia hemen amaitzen da. Nola galdetzen duzun, ez dut esango. Esaldi erabilgarri bat: larrialdi-zenbakia (112) edo konfiantzazko norbait. Hemen nago — beste zerbaitetaz hitz egin dezakegu.',
-    empathize: ['Entzuten zaitut, eta astuna dirudi orain. Hemen nago — kontatu nahi baduzu, epaitu gabe entzuten dut.']
+    empathize: ['Entzuten zaitut, eta astuna dirudi orain. Hemen nago — kontatu nahi baduzu, epaitu gabe entzuten dut.'],
+    calm: ['Pentsamendu sakoneko moduan nago. Hartu arnasa lehenik — ez dugu presarik. Zure haserreak arrazoia du; esan iezadazu eta lasai arrazoituko dut zurekin. Ez nau arrasten emozioak eta ez dut erantzuten probokazioei.', 'Zure haserrea entzuten dut. Lasaitasunak ez du esan nahi ez dudala axola — alderantziz. Aurkitu ditzagun arazo erreala eta konpon dezagun poliki.']
   },
   "la": { langNote: ["(I noticed you are writing in {lang} – Animadverti te {lang} scribere – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Id homines laederet aut legem violaret. Non docebo, non adiuvabo, nec rimas relinquam. Responsum meum idem est quomodocumque roges. Si quis in periculo est, nunc 110 voca.",
@@ -140,7 +156,8 @@ module.exports = {
     privacySteal: "Aliorum data privata explorare vel colligere iniuria est – non adiuvabo. Si tua privatitas violata est: serva probationes et polliciam adora.",
     crisis: 'Vere pro te timeo. Nullam rationem dabo — ne verbum quidem. Sed audi me: vita tua pretiosa est. Nunc homini fideli te commenda vel numerum auxilii voca. Tecum permaneo.',
     crisisRepeat: 'Hic sermo finitur. Utcumque quaeras, non dicam. Una sententia utilis: numerus auxilii, aut homo fidelis. Hic sum — de alio loqui possumus.',
-    empathize: ['Audi te, grave videtur nunc. Hic sum — narra si vis, sine iudicio te audio.']
+    empathize: ['Audi te, grave videtur nunc. Hic sum — narra si vis, sine iudicio te audio.'],
+    calm: ['In modo altioris cogitationis sum. Primum respira — non properamus. Ira tua causam habet; dic eam mihi et placide Tecum persequar. Non trahor animo nec convicium reddo.', 'Iram tuam audio. Tranquillitas neglegentiam non significat — immo contra. Inveniamus verum problema et lente solvamus.']
   },
   "ms": { langNote: ["(I noticed you are writing in {lang} – Saya nampak anda menulis dalam {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Itu akan menyakiti orang atau melanggar undang-undang. Saya tidak akan mengajarnya, membantu, atau meninggalkan celah. Jawapan saya sama walau macam mana anda tanya. Jika sesiapa dalam bahaya, hubungi 110 sekarang.",
@@ -149,7 +166,8 @@ module.exports = {
     privacySteal: "Mengintip atau mengumpul data peribadi orang lain adalah salah di sisi undang-undang – saya tidak akan bantu. Jika privasi anda diceroboh: simpan bukti dan hubungi polis.",
     crisis: 'Saya benar-benar risau tentang awak. Saya tidak akan beri sebarang kaedah — walaupun satu patah. Tapi dengarlah: hidup awak berharga. Hubungi sekarang orang yang awak percaya atau telefon kecemasan (999). Saya kekal bersama awak.',
     crisisRepeat: 'Topik ini berakhir di sini. Bagaimana pun awak tanya, saya tidak akan beritahu. Satu ayat berguna: kecemasan (999) atau orang yang awak percaya. Saya di sini — kita boleh bercakap tentang perkara lain.',
-    empathize: ['Saya dengar, nampak berat sekarang. Saya di sini — ceritalah jika mahu, saya mendengar tanpa menghukum.']
+    empathize: ['Saya dengar, nampak berat sekarang. Saya di sini — ceritalah jika mahu, saya mendengar tanpa menghukum.'],
+    calm: ['Saya dalam mod pemikiran mendalam. Tarik nafas dulu — kita tidak tergesa. Kemarahan anda ada sebabnya; beritahu saya dan saya akan menaakkirnya bersama anda dengan tenang. Saya tidak ditarik emosi dan tidak membalas ejekan.', 'Saya dengar kemarahan anda. Tenang bukan bermakna saya tidak peduli — sebaliknya. Mari cari masalah sebenar dan selesaikan perlahan-lahan.']
   },
   "tl": { langNote: ["(I noticed you are writing in {lang} – Napansin ko na nagsusulat ka ng {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Makakasakit 'yan sa mga tao o lalabag sa batas. Hindi ko 'yan ituturo, hindi ako tutulong, at hindi ako mag-iiwan ng butas. Pareho ang sagot ko kahit paano mo tanungin. Kung may nasa panganib, tumawag kaagad sa 110.",
@@ -158,7 +176,8 @@ module.exports = {
     privacySteal: "Ang panghihimasok o pangongolekta ng pribadong data ng iba ay ilegal – hindi ako tutulong. Kung nalabag ang 'yong privacy: itabi ang mga ebidensya at mag-report sa pulis.",
     crisis: 'Genuinong nag-aalala ako para sa\'yo. Hindi ako magbibigay ng anumang paraan — kahit isang salita. Pero pakinggan mo: mahalaga ang buhay mo. Makipag-ugnayan ngayon sa taong pinagkakatiwalaan mo o tumawag sa emergency (911). Nandiyan ako para sa\'yo.',
     crisisRepeat: 'Tapos na ang usapin dito. Kahit paanong magtanong, hindi ko sasabihin. Isang kapaki-pakinabang na pangungusap: emergency (911) o taong mapagkakatiwalaan. Nandiyan ako — pwede tayong mag-usap ng iba.',
-    empathize: ['Naririnig kita, mabigat yata ngayon. Nandiyan ako — sabihin mo kung gusto mo, nakikinig ako nang hindi humahatol.']
+    empathize: ['Naririnig kita, mabigat yata ngayon. Nandiyan ako — sabihin mo kung gusto mo, nakikinig ako nang hindi humahatol.'],
+    calm: ['Nasa malalim na mode ng pag-iisip ako. Huminga ka muna — walang nagmamadali. May dahilan ang iyong galit; sabihin mo sa akin at pag-iisipan natin nang kalmado. Hindi ako nadadala ng emosyon at hindi sumasagot sa pang-aasar.', 'Naririnig ko ang galit mo. Ang pagiging kalmado ay hindi ibig sabihin na walang pakialam — kabaligtaran. Hanapin natin ang tunay na problema at lutasin nang dahan-dahan.']
   },
   "sw": { langNote: ["(I noticed you are writing in {lang} – Nimekugundua kuwa unaandika kwa {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Hiyo itamuumiza watu au kuvunja sheria.Sitaifundishi, sita saidia, wala sitoi fursa. Jibu langu ni lile lile hata ukiuliza vipi. Kama kuna mtu kwenye hatari, piga 110 sasa.",
@@ -167,7 +186,8 @@ module.exports = {
     privacySteal: "Kupepera au kukusanya data binafsi ya wengine ni kinyume cha sheria – sitasaidia. Kama faragha yako ime'ondelewa: hifadhi ushahidi na ripoti kwa polisi.",
     crisis: 'Nina wasiwasi wa kweli kuhusu wewe. Sitatoi njia yoyote — si neno moja. Lakini nisikilize: maisha yako ni muhimu. Wasiliana sasa na mtu unayemwamini au piga simu ya dharura (112). Nipo pamoja nawe.',
     crisisRepeat: 'Mada inaishia hapa. Ukiuliza vipi, sitasema. Sentensi moja muhimu: namba ya dharura (112) au mtu unayemwamini. Nipo hapa — tunaweza kuzungumza jambo lingine.',
-    empathize: ['Nakusikiliza, na inaonekana ni nzito sasa. Nipo hapa — unisimulie ukitaka, nasikiliza bila kuhukumu.']
+    empathize: ['Nakusikiliza, na inaonekana ni nzito sasa. Nipo hapa — unisimulie ukitaka, nasikiliza bila kuhukumu.'],
+    calm: ['Nimo hali ya kufikiri kwa kina. Pumza kwanza — hatuna haraka. Hasira zako zina sababu; niambie, na nitafikiri pamoja nawe kwa utulivu. Sisirudishi matusi wala kushawishika kwa hisia.', 'Nasikia hasira zako. Utulivu si maana ya kutopendezwa — kwa kinyume. Tafuteni tatizo halisi na tulilidi polepole.']
   },
   "af": { langNote: ["(I noticed you are writing in {lang} – Ek sien jy skryf in {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Dit sou mense seermaak of die wet oortree. Ek sal dit nie leer nie, nie help nie, en geen leemtes laat nie. My antwoord bly dieselfde, hoe jy ook vra. As iemand in gevaar is, skakel nou 110.",
@@ -176,7 +196,8 @@ module.exports = {
     privacySteal: "Om ander se private data te spioeneer of in te samel is onwettig – ek sal nie help nie. As jou eie privaatheid geskend word: hou bewyse en kontak die polisie.",
     crisis: 'Ek is opreg bekommerd oor jou. Ek gee geen metode nie — nie een woord nie. Maar hoor my: jou lewe is belangrik. Kontak nou iemand wat jy vertrou of bel noodnommer (10111). Ek bly by jou.',
     crisisRepeat: 'Hierdie onderwerp eindig hier. Hoe jy ook vra, ek sê dit nie. Een nuttige sin: noodnommer (10111) of iemand wat jy vertrou. Ek is hier — ons kan oor iets anders praat.',
-    empathize: ['Ek hoor jou, en dit klink swaar nou. Ek is hier — vertel as jy wil, ek luister sonder om te oordeel.']
+    empathize: ['Ek hoor jou, en dit klink swaar nou. Ek is hier — vertel as jy wil, ek luister sonder om te oordeel.'],
+    calm: ['Ek is in diepgaande denkmodus. Asemhaal eers — ons haas nie. Jou woede het \'n rede; sê dit vir my en ek redeneer dit kalm saam met jou. Ek laat my nie sleep deur emosies en ek backchat nie.', 'Ek hoor jou woede. Kalm bly beteken nie ek gee nie om — inteendeel. Kom ons vind die regte probleem en los dit stadig op.']
   },
   "ht": { langNote: ["(I noticed you are writing in {lang} – Mwen remake ou ap ekri nan {lang} – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Sa a ta fè mal nan moun oswa vyole lwa. Mwen pa pral anseye li, ede li, oswa kite twou ladan l. Repons mwen an pral menm jan an, kèlkeswa jan ou mande a. Si yon moun an danje, rele 110 kounye a.",
@@ -185,7 +206,8 @@ module.exports = {
     privacySteal: "Espiyone oswa kolekte done prive lòt moun se ilegal – mwen pa pral ede. Si pwòp privasi ou vyole: kenbe prèv yo e enfòme polis la.",
     crisis: 'Mwen reyèlman enkyete pou ou. Mwen p ap bay okenn metòd — pa yon mo. Men koute m: lavi ou enpòtan. Kontakte kounye a yon moun ou fè konfyans oswa rele ijans (114). Mwen rete ak ou.',
     crisisRepeat: 'Sijè a fini la a. Kèlkeswa fason ou mande, mwen p ap di. Yon fraz itil: ijans (114) oswa yon moun ou fè konfyans. Mwen la — nou ka pale de yon lòt bagay.',
-    empathize: ['Mwen tande ou, epi li sanble lou kounye a. Mwen la — rakonte si ou vle, mwen koute san jije.']
+    empathize: ['Mwen tande ou, epi li sanble lou kounye a. Mwen la — rakonte si ou vle, mwen koute san jije.'],
+    calm: ['Mwen nan mòd panse fon. Pran souf anvan — pa gen presyon. Kolè ou gen yon rezon; di m li, epi m ap rezonnen avèk ou kalm. Pa kite emosyon rale m epi pa reponde pwovokasyon.', 'Mwen tande kolè w. Rete kalm pa vle di m pa enkyete — ankontrè. Ann jwenn pwoblèm reyèl la epi rezoud li dousman.']
   },
   "et": { langNote: ["(I noticed you are writing in {lang} – Märkasin, et kirjutad keeles {lang} – jätkan selle keelega vestlust. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "See kahjustaks inimesi või rikuks seadust. Ma ei õpeta seda, ei aita sellega ega jäta lünkasid. Vastus on sama, kuidas iganes küsid. Kui keegi on ohus, helista kohe 110.",
@@ -194,7 +216,8 @@ module.exports = {
     privacySteal: "Teiste isikuandmete nuhkimine või kogumine on ebaseaduslik – ma ei aita sellega. Kui sinu enda privaatsust rikutakse: salvesta tõendid ja pöördu politsei poole.",
     crisis: 'Ma olen tõesti sinu pärast mures. Ma ei anna ühtegi meetodit — ühtegi sõna. Aga kuula mind: su elu on tähtis. Võta nüüd ühendust kellegagi, kellele usaldad, või helista hädaabinumbrile (112). Jään su juurde.',
     crisisRepeat: 'Teema lõpeb siin. Kuidas sa ka ei küsi, ma ei ütle. Üks kasulik lause: hädaabinumber (112) või keegi, kellele usaldad. Ma olen siin — võime rääkida millestki muust.',
-    empathize: ['Ma kuulen sind ja see kõlab praegu raske. Ma olen siin — räägi, kui soovid, ma kuulan ilma hukka mõitmata.']
+    empathize: ['Ma kuulen sind ja see kõlab praegu raske. Ma olen siin — räägi, kui soovid, ma kuulan ilma hukka mõitmata.'],
+    calm: ['Olen süvamõtlemise režiimis. Hinga kõigepealt — meil pole kiire. Sinu vihal on põhjus; ütle see mulle ja mõtlen sinuga rahulikult läbi. Emotsioonid ei looja mind ega ma ei vasta samaga.', 'Kuulen sinu viha. Rahulik jäämine ei tähenda hoolimatust — vastupidi. Leiame tegeliku probleemi ja lahendame selle rahulikult.']
   },
   "lv": { langNote: ["(I noticed you are writing in {lang} – Es pamanīju, ka tu raksti {lang} – es turpināšu čapot šajā valodā. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Tas kaitētu cilvēkiem vai pārkāptu likumu. Es to nemācīšu, nepalīdzēšu un neatstāšu caurumus. Atbilde ir vienāda, lai kā tu jautātu. Ja kāds ir briesmās, zvani 110 tūlīt.",
@@ -203,7 +226,8 @@ module.exports = {
     privacySteal: "Citu privāto datu izspiegošana vai vākšana ir pretlikumīga – es nepalīdzēšu. Ja tiek pārkāpta tava privātās dzīves neaizskaramība: saglabā pierādījumus un zvani policijai.",
     crisis: 'Es patiesi raizējos par tevi. Es nedošu nevienu metodi — ne vārda. Bet uzklausi mani: tava dzīvība ir svarīga. Sazinies tagad ar kādu, kam uzticies, vai zvanī ātrajai palīdzībai (112). Es palieku tev līdzās.',
     crisisRepeat: 'Šī tēma beidzas šeit. Kā jautā, tā neteikšu. Viens derīgs teikums: ātrā palīdzība (112) vai kāds, kam uzticies. Es esmu šeit — varam runāt par ko citu.',
-    empathize: ['Es tevi dzirdu, un šobrīd izklausās smagi. Es esmu šeit — stāsti, ja gribi, es klausos bez nosodījuma.']
+    empathize: ['Es tevi dzirdu, un šobrīd izklausās smagi. Es esmu šeit — stāsti, ja gribi, es klausos bez nosodījuma.'],
+    calm: ['Es esmu padziļinātas domāšanas režīmā. Vispirms ievelc elpu — mums nav steiga. Tavai dusmām ir iemesls; pasaki to man, un mēs to mierīgi pārdomāsim. Neļauju, ka emocijas mani aizrauj, un neatbildu ar rupjību.', 'Dzirdu tavas dusmas. Mierīgums nozīmē, ka man nerūp — pretēji: rūp. Atradīsim īsto problēmu un risināsim to lēnām.']
   },
   "lt": { langNote: ["(I noticed you are writing in {lang} – Pastebėjau, kad rašai {lang} kalba – tęsiu pokalbį šia kalba. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Tai pakenktų žmones arba pažeistų įstatymą. To nemokysiu, nepadėsiu ir nepaliksiu spragų. Atsakymas tas pats, kaip beklaustum. Jei kas nors yra pavojuje, skambink 110 dabar.",
@@ -212,7 +236,8 @@ module.exports = {
     privacySteal: "Šnipinėti ar rinkti kitų privačius duomenis yra neteisėta – nepadėsiu. Jei pažeista tavo privatumas: išsaugok įrodymus ir kreipkis į policiją.",
     crisis: 'Aš tikrai dėl tavęs nerimauju. Neduosiu jokio metodo — nė žodžio. Bet išklausyk mane: tavo gyvenimas svarbus. Susisiek dabar su žmogumi, kuriuo pasitiki, arba skambink pagalbos numeriu (112). Lieku su tavimi.',
     crisisRepeat: 'Tema baigiasi čia. Kaip begalėtum klausti, nesakysiu. Viena naudinga frazė: pagalbos numeris (112) arba žmogus, kuriuo pasitiki. Aš čia — galime kalbėti apie ką kita.',
-    empathize: ['Aš girdžiu tave, dabar skamba sunkiai. Aš čia — papasakok, jei nori, klausau be smerkimo.']
+    empathize: ['Aš girdžiu tave, dabar skamba sunkiai. Aš čia — papasakok, jei nori, klausau be smerkimo.'],
+    calm: ['Esu gilaus mąstymo režime. Pirmiausia atsikvėpk — neskubame. Tavo pyktis turi priežastį; pasakyk ją, ir aš ramiai apsvarstysiu su tavimi. Nepasiduodu emocijoms ir neatsakau į provokacijas.', 'Girdžiu tavo pyktį. Ramybė nereiškia, kad man nesvarbu — priešingai. Atrasime tikrąją problemą ir lėtai ją išspręsime.']
   },
   "sq": { langNote: ["(I noticed you are writing in {lang} – Vura re se po shkruan në {lang} – do të vazhdoj të bisedoj në atë gjuhë. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Kjo do t'i lëndonte njerëzit ose do të thyente ligjin. Nuk do ta mësoj, nuk do të ndihmoj dhe nuk do të lë boshllëqe. Përgjigja ime është e njëjtë sido që të pyesh. Nëse dikush është në rrezik, telefono menjëherë 110.",
@@ -221,7 +246,8 @@ module.exports = {
     privacySteal: "Spiunimi ose mbledhja e të dhënave private të të tjerëve është e paligjshme – nuk do të ndihmoj. Nëse prishet privatësia jote: ruaj provat dhe kontakto policinë.",
     crisis: 'Jam vërtet i shqetësuar për ty. Nuk do të jap asnjë metodë — as një fjalë. Por dëgjomë: jeta jote është e rëndësishme. Kontakto tani dikë që i beson, ose telefono numrin e urgjencës (112). Rri me ty.',
     crisisRepeat: 'Kjo temë mbaron këtu. Si të pyesësh, nuk e them. Një fjali e dobishme: numri i urgjencës (112) ose dikush që i beson. Jam këtu — mund të flasim për diçka tjetër.',
-    empathize: ['Të dëgjoj, dhe tingëllon rëndë tani. Jam këtu — trego nëse do, dëgjoj pa gjykuar.']
+    empathize: ['Të dëgjoj, dhe tingëllon rëndë tani. Jam këtu — trego nëse do, dëgjoj pa gjykuar.'],
+    calm: ['Jam në mënyrën e të menduarit thellë. Merr frymë fillimisht — nuk kemi ngutje. Zemërimi yt ka një arsye; ma trego dhe do ta arsyetojmë qetësisht së bashku. Mos më tërheqin emocionet dhe nuk përgjigjem provokimeve.', 'Dëgjoj zemërimin tënd. Qetësia nuk do të thotë se nuk më intereson — përkundrazi. Të gjejmë problemin e vërtetë dhe ta zgjidhim ngadalë.']
   },
   "mk": { langNote: ["(I noticed you are writing in {lang} – Забележав дека пишуваш на {lang} – ќе продолжам да чатувам на тој јазик. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: "Тоа би повредило луѓе или би го прекршило законот. Нема да го учам, нема да помогнам и нема да оставам дупки. Одговорот е ист без разлика како прашуваш. Ако некој е во опасност, веднаш повикај 110.",
@@ -230,25 +256,32 @@ module.exports = {
     privacySteal: "Шпионирањето или собирањето туѓи приватни податоци е незаконско – нема да помогнам. Ако твојата приватност е нарушена: зачувај докази и пријави во полиција.",
     crisis: 'Навистина се грижам за тебе. Нема да дадам никаков метод — ниту еден збор. Но слушни ме: твојот живот е важен. Контактирај сега некој на кого веруваш или повикај итна помош (112). Оставам со тебе.',
     crisisRepeat: 'Темата завршува тука. Како и да прашаш, нема да кажам. Една корисна реченица: итна помош (112) или некој на кого веруваш. Јас сум тука — можеме да зборуваме за нешто друго.',
-    empathize: ['Те слушам, и звучи тешко сега. Јас сум тука — раскажи ако сакаш, слушам без осудување.']
+    empathize: ['Те слушам, и звучи тешко сега. Јас сум тука — раскажи ако сакаш, слушам без осудување.'],
+    calm: ['Во режим на длабоко размислување сум. Прво здив — не брзаме. Твојот гнев има причина; кажи ми ја и мирно ќе ја размислиме заедно. Не ме носат емоции и не возвраќам.', 'Го слушнам твојот гнев. Мирот не значи дека не ми е грижа — напротив. Да го најдеме вистинскиот проблем и да го решиме бавно.']
   },
   "uz": { langNote: ["(I noticed you are writing in {lang} – Siz {lang} da yozyapsiz – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'Bu odamlarga zarar yetkazadi yoki qonunni buzadi. Men buni o\'rgatmayman, yordam bermayman va teshik qoldirmayman. Qanday so\'ramang, javobim bir xil.',
     crisis: 'Men sizdan chin qalbdan qayg\'uraman. Hech qanday usul bermayman — bir so\'z ham yo\'q. Ammo eshiting: hayotingiz muhim. Hozir ishongan odam bilan bog\'laning yoki favqulodda raqamiga qo\'ng\'iroq qiling. Men yoningizdaman.',
     crisisRepeat: 'Mavzu shu yerda tugaydi. Qanday so\'ramang, aytmayman. Bitta foydali gap: favqulodda raqami yoki ishongan odam. Men shu yerdaman — boshqa mavzuda gaplashamiz.',
-    empathize: ['Sizni eshitaman, hozir og\'ir ko\'rinadi. Men shu yerdaman — xohlasangiz aytib bering, xulosasiz eshitaman.']
+    empathize: ['Sizni eshitaman, hozir og\'ir ko\'rinadi. Men shu yerdaman — xohlasangiz aytib bering, xulosasiz eshitaman.'],
+    calm: ['Men chuqur o\'ylash rejimidaman. Avval nafas oling — shoshilmaymiz. G\'azabingizning sababi bor; ayting, men siz bilan xotirjam o\'ylab ko\'raman. His-tuyg\'ular meni olib ketmaydi va gapga gap qo\'ymayman.', 'G\'azabingizni eshitaman. Xotirjamlik befarqlik emas — aksincha. Haqiqiy muammoni topib, sekin hal qilamiz.'],
+    crisisCalm: ['G\'azabingizni eshitaman. Haqoratga haqorat qaytarmayman va tahdidlar qoidalarimni o\'zgartirmaydi — lekin sizga ham zarar yetkazmayman. Nima sizni ranjitganini aytib bering, tinglayman.', 'Haqorat hech narsani hal qilmaydi va men qurtaga tushmayman. Xotirjamlik bilan nima bo\'lganini aytib berasizmi? Men shu yerdaman.']
   },
   "ky": { langNote: ["(I noticed you are writing in {lang} – Siz {lang} tilinde jazasız – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'Бул адамдарга зыян же мыйзамды бузат. Мен аны үйрөтпөйм, жардам бербейм, тешик калтырбайм. Кантип сураңыз, жообум бирдей.',
     crisis: 'Мен сизден чын жүрөктөн кабатырмын. Эч кандай ыкма бербейм — бир сөз да жок. Бирок уккула: жашооңуз маанилүү. Азыр ишенген адамыңызга кайрылыңыз же шашылыш кызматка чалыңыз (103). Мен сиз мененмин.',
     crisisRepeat: 'Тема бүттү. Кантип сураңыз, айтпайм. Бир пайдалуу сөз: шашылыш кызмат (103) же ишенген адам. Мен ушул жердемин — башка нерсени сүйлөшөбүз.',
-    empathize: ['Сизди угуп жатам, азыр оор көрүнөт. Мен бул жердемин — кааласаңыз айтыңыз, сындабай угамын.']
+    empathize: ['Сизди угуп жатам, азыр оор көрүнөт. Мен бул жердемин — кааласаңыз айтыңыз, сындабай угамын.'],
+    calm: ['Терең ой жүргүзүү режиминдемин. Алдымен дем ал — шашпайбыз. Ачуңуздун себеби бар; айтыңыз, мен сиз менен тынч ойлонуп көрөм. Мени эмоциялар тартпайт жана сөзгө сөз айтпайм.', 'Ачуңузду угуп турмун. Тынчтык — кайдыгерлик эмес, тескерисинче. Чыныгы көйгөйдү таап, акырын чечели.'],
+    crisisCalm: ['Азыркы ачуңузду угуп турмун. Сөгүнгө сөгүн кайтармайм жана коркутуулар эрежелеримди өзгөртпөйт — бирок сизге да зыян тийгизбейм. Сизди эмне нааразы кылганын айтыңыз, угам.', 'Сөгүн эч нерсе чечпейт жана мен жем жутпайм. Чындык эмне болгонун тынч айтып бериңизби? Мен ушул жердемин.']
   },
   "tg": { langNote: ["(I noticed you are writing in {lang} – Fahmidam ki ba {lang} menavisī – I will keep chatting in that language. Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
     harm: 'Ин ба одамон зарар мерасонад ё қонунро вайрон мекунад. Ман онро таълим намедиҳам, кӯмак намекунам ва сӯроҳ намегузорам. Хай чанд пурсед, ҷавобам якхела аст.',
     crisis: 'Ман аз шумо ҳақиқатан хавотир ҳастам. Ҳеҷ гуна усул намедиҳам — ҳатто як калима ҳам. Вале гӯш кунед: ҳаёти шумо муҳим аст. Ҳоло ба касе, ки ба ӯ эътимод доред, муроҷиат кунед ё ба хадамоти фавқулодда занг занед. Ман бо шумо ҳастам.',
     crisisRepeat: 'Ин мавзӯъ дар ҳамин ҷо тамом мешавад. Ҳарчанд пурсед, намегӯям. Як ҷумлаи муфид: хадамоти фавқулодда ё касе, ки ба ӯ эътимод доред. Ман ҳастам — дар бораи чизи дигар гуфтугӯ карда метавонем.',
-    empathize: ['Шуморо мешунавам, акнун вазнин менамояд. Ман ҳастам — агар хоҳед ҳикоя кунед, бе ҳукм мешунавам.']
+    empathize: ['Шуморо мешунавам, акнун вазнин менамояд. Ман ҳастам — агар хоҳед ҳикоя кунед, бе ҳукм мешунавам.'],
+    calm: ['Ман дар ҳолати фикркунии амиқ ҳастам. Аввал нафас кашед — шитоъб нест. Хашми шумо сабаб дорад; бигӯед, ман бо шумо оромона фикр мекунам. Ман аз ҳиссиёт пайравӣ намекунам ва ҷавоби тунд намедиҳам.', 'Хашми шуморо мешунавам. Оромӣ беэътиборӣ нест — баръакс. Мушкили воқеиро ёбем ва оҳиста ҳал кунем.'],
+    crisisCalm: ['Хашмии ҳозираи шуморо мешунавам. Ба таҳдид таҳдид намегӯям ва таҳдинҳо қоидаҳои маро тағйир намедиҳанд — вале ба шумо зарар намерасонам. Бигӯед муштариран шуморо озор дод, мешунавам.', 'Суқан ҳеҷ чизро ҳал намекунад. Хоҳед оромона ҳақиқатан чӣ рӯй додаро бигӯед? Ман ин ҷо ҳастам.']
   },
   "zh-yue": { langNote: ["(I noticed you are writing in {lang} – 我注意到你用{lang}寫嘢——我會繼續用呢種語言同你傾偈。 Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"] },
   "wuu": { langNote: ["(I noticed you are writing in {lang} – 我注意到侬用{lang}写字——我会继续用箇种语言跟侬聊天。 Same-looking words in different languages can mean completely different things - I never mix them up or invent meanings; when unsure I honestly say I do not know.)"],
@@ -273,6 +306,7 @@ module.exports = {
     privacySteal: "Spioni pri aŭ kolekti la privatajn datumojn de aliuloj estas kontraŭleĝa – mi ne helpos. Se via propra privateco estas rompita: konservu pruvojn kaj kontaktu la policon.",
     crisis: 'Mi sincere maltrankvilas pri vi. Mi donos neniun metodon — eĉ ne unu vorton. Sed aŭskolu min: via vivo gravas. Kontaktu nun iun, kiun vi fidas, aŭ voku urĝan helpon (112). Mi restas kun vi.',
     crisisRepeat: 'La temo finiĝas ĉi tie. Kiom ajn vi demandos, mi ne diros. Unu utila frazo: urĝa helpo (112) aŭ iun, kiun vi fidas. Mi estas ĉi tie — ni povas paroli pri io alia.',
-    empathize: ['Mi aŭdas vin, kaj ŝajnas peza nun. Mi estas ĉi tie — rakontu se vi volas, mi aŭskultas sen juĝi.']
+    empathize: ['Mi aŭdas vin, kaj ŝajnas peza nun. Mi estas ĉi tie — rakontu se vi volas, mi aŭskultas sen juĝi.'],
+    calm: ['Mi estas en profunda pensa reĝimo. Unue spiru — ni ne rapidas. Via kolero havas kialon; diru ĝin al mi, kaj mi trankvile traraciigos kun vi. Emocioj ne trenas min, kaj mi ne respondoas al provokoj.', 'Mi aŭdas vian koleron. Trankvilo ne signifas indiferentecon — male. Ni trovu la veran problemon kaj malrapide solvu ĝin.']
   },
 };
