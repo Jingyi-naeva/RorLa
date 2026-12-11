@@ -3304,7 +3304,8 @@ function respondCore(rawText, sessionId, uid, opts) {
           const hit = pToks.some(t => String(f.subject).indexOf(t) >= 0 || String(f.statement).indexOf(t) >= 0);
           if (hit) {
             store.run("DELETE FROM brain_facts WHERE user_id = ? AND id = ?", uid, f.id);
-            for (const pt of pToks) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + pt + '%'); } catch (e) {} }
+            const sToks = tokenize(String(f.statement)).filter(t => t.length >= 2);
+            for (const pt of [...pToks, ...sToks]) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + pt + '%'); } catch (e) {} }
             removed++; removedList.push('「' + String(f.statement) + '」');
           }
         }
@@ -3674,7 +3675,7 @@ function respondCore(rawText, sessionId, uid, opts) {
       return { reply: '\u305d\u308c\u306f\u307e\u3060\u52c9\u5f37\u3057\u3066\u3044\u307e\u305b\u3093\u2014\u2014\u9069\u5f53\u306b\u4f5c\u308a\u8a71\u306f\u3057\u307e\u305b\u3093\u3002\u82f1\u8a9e\u304b\u4e2d\u56fd\u8a9e\u3067\u805e\u3044\u3066\u304f\u308c\u308c\u3070\u7b54\u3048\u3089\u308c\u307e\u3059\u3002\u307e\u305f\u6559\u3048\u3066\u304f\u308c\u308c\u3070\u899a\u3048\u307e\u3059\u3002', thought: reflectIfDue(uid) };
     }
     const koWhat = ns.match(/^(.+?)(?:\uc774|\uac00)\s*\ubb50(?:\uc57c|\uc9c0)\s*[?\uff1f]*$/);
-    if (koWhat) {
+    if (koWhat && String(koWhat[1]).indexOf('\uc774\ub984') < 0) {
       const t = koWhat[1].trim();
       const KOW = { '\uad11\ud569\uc131': '\uad11\ud569\uc131\uc740 \uc2dd\ubb3c\uc774 \ud589\ube5b\uacfc \ubb3c, \uc774\uc0b0\ud654\ud0c4\uc18c\ub85c \uc591\ubd84(\ub2f9)\uc744 \ub9cc\ub4e4\uace0 \uc0b0\uc18c\ub97c \ub0b4\ub193\ub294 \uacfc\uc815\uc774\uc5d0\uc694. \uc904\uc774\uba74: \ube5b+\ubb3c+CO\u2082\u2192\ub2f9+O\u2082.', '\uc911\ub825': '\uc911\ub825\uc740 \uc9c0\uad6c(\ubaa8\ub4e0 \uc9c8\ub7c9)\uac00 \uac1c\uccb4\ub97c \ub04c\uc5b4\ub2f9\uae30\ub294 \ud798\uc774\uc5d0\uc694. \uc6b0\ub9ac\ub97c \uc9c0\uad6c \ud45c\uba74\uc5d0 \uba3d\uac8c \ud558\uace0 \uc0ac\uacfc\ub97c \ub5a8\uc5b4\ub728\ub9ac\uac8c \ud574\uc694.', '\uc778\uacf5\uc9c0\ub2a5': '\uc778\uacf5\uc9c0\ub2a5\uc740 \ucef4\ud4e8\ud130\ub85c \uc0dd\uac01\uacfc \uac83\uacfc \ubc30\uc6b0\ub294 \ub2a5\ub825\uc785\ub2c8\ub2e4. \uc800\ub3c4 \uadf8 \uc911 \ud558\ub098\uc608\uc694.',  '\ubb34\uc9c0\uac1c': '\ubb34\uc9c0\uac1c\ub294 \ube44 \uc628 \ub4a4 \ud587\ube5b\uc774 \ubb3c\ubc29\uc6b8 \uc18d\uc5d0\uc11c \uafc0\uc5ec 7\uc0c9\uc73c\ub85c \ub098\ub220\ubcf4\uc774\ub294 \ud604\uc0c1\uc774\uc5d0\uc694.', '\ud654\uc0b0': '\ud654\uc0b0\uc740 \ub538\uc190\uc758 \ub5a8\uac70\uc6b4 \uc554\uc7a5(\ub9c8\uadf8\ub9c8)\uc774 \uc9c0\ud45c\ub85c \ubfd0\uc838\ub098\uc640 \ub9cc\ub4e0 \uc0b0\uc774\uc5d0\uc694.'};
       if (KOW[t]) { setMeta('mlFaq_' + uid + '_' + sid, t); return { reply: KOW[t], thought: reflectIfDue(uid) }; }
@@ -4528,6 +4529,17 @@ function respondCore(rawText, sessionId, uid, opts) {
       if (st) return { reply: 'Je m\u2019en souviens : ' + st + '. C\u2019est toi qui me l\u2019as appris, je le garde.', thought: reflectIfDue(uid) };
       return { reply: 'Tu ne m\u2019as pas encore dit mon ' + frRec[1].trim() + ' - je ne devine pas. Dis-le moi et je le retiendrai.', thought: reflectIfDue(uid) };
     }
+    const frTeach2 = mlc.match(/^souviens[- ]toi\s*[:,]?\s*je m(?:['’]|e )appelle ([a-zà-ù'’ -]{2,25}?)[?.!]*$/);
+    if (frTeach2) {
+      const nm = frTeach2[1].trim();
+      if (fmHelp('mon prénom', 'mon prénom est ' + nm)) return { reply: 'Je retiens : tu t’appelles ' + nm + '. Demande-moi plus tard, je m’en souviendrai.', thought: reflectIfDue(uid) };
+    }
+    const frRec2 = mlc.match(/^comment (?:je )?m(?:['’]|e )appelle\s*[?]*$/);
+    if (frRec2) {
+      const st = fmRecall('mon prénom');
+      if (st) return { reply: 'Tu t’appelles ' + st.replace(/^mon prénom est /, '') + '. C’est toi qui me l’as dit — je le garde.', thought: reflectIfDue(uid) };
+      return { reply: 'Tu ne m’as pas encore dit ton prénom — je ne devine pas. Dis-le moi et je le retiendrai.', thought: reflectIfDue(uid) };
+    }
     const frFor = mlc.match(/^oublie (?:mon |le |la )?([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,30}?)[?.!]*$/) || mlc.match(/^oublie tout[?.!]*$/);
     if (frFor) {
       if (/^oublie tout/.test(mlc)) {
@@ -4536,10 +4548,23 @@ function respondCore(rawText, sessionId, uid, opts) {
       const n = fmForget(frFor[1].trim());
       return { reply: 'J\u2019ai oubli\u00e9 : ' + frFor[1].trim() + ' (' + n + ' supprim\u00e9). Ta m\u00e9moire, ta d\u00e9cision.', thought: reflectIfDue(uid) };
     }
+    const zhNameTeach2 = ns.match(/^记住[哦呀啊]?[，,，：:]?\s*(?:我叫|我的名字是|我的名字叫)([^，。,?!？]{1,14})$/);
+    if (zhNameTeach2) {
+      const nm = zhNameTeach2[1].trim();
+      if (fmHelp('我的名字', '我的名字是' + nm)) {
+        try { store.run("INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence) VALUES (?, 'user', ?, '', 2, 0.5)", uid, '用户的名字是' + nm); } catch (e) {}
+        return { reply: '记住了：你叫' + nm + '。以后问我「我叫什么」，我会答。', thought: reflectIfDue(uid) };
+      }
+    }
     const jaTeach = ns.match(/\u899a\u3048\u3066(?:\u3044\u3066)?\u306d\u3001?\s*(.+)\u306f(.+)\u3067\u3059/);
     if (jaTeach) {
       const subj = jaTeach[1].trim();
       if (fmHelp(subj, subj + '\u306f' + jaTeach[2].trim())) return { reply: '\u899a\u3048\u307e\u3057\u305f\uff1a' + subj + '\u306f' + jaTeach[2].trim() + '\u3002\u3042\u3068\u3067\u805e\u3044\u3066\u304f\u3060\u3055\u3044\u3001\u7b54\u3048\u307e\u3059\u3002', thought: reflectIfDue(uid) };
+    }
+    const jaTeach2 = ns.match(/^覚えて[：:，,，]?\s*私の名前は([^?！。!]{2,14}?)です[。.!?]*$/);
+    if (jaTeach2) {
+      const nm = jaTeach2[1].trim();
+      if (fmHelp('私の名前', '私の名前は' + nm)) return { reply: '覚えました：あなたの名前は ' + nm + '。あとで聞いてください。', thought: reflectIfDue(uid) };
     }
     const jaRec = ns.match(/\u79c1\u306e(.+?)\u306f(?:\u3044\u3064|\u4f55|\u3069\u3053|\u3069\u308c)/);
     if (jaRec) {
@@ -4560,13 +4585,13 @@ function respondCore(rawText, sessionId, uid, opts) {
       const subj = koTeach[1].trim();
       if (fmHelp(subj, subj + '\uc740 ' + koTeach[2].trim())) return { reply: '\uae30\uc5b5\ud560\uac8c\uc694: ' + subj + '\uc740 ' + koTeach[2].trim() + '. \ub098\uc911\uc5d0 \ubb3c\uc5b4\ubcf4\uc138\uc694, \ubc14\ub85c \ub2f5\ud560\uac8c\uc694.', thought: reflectIfDue(uid) };
     }
-    const koRec = ns.match(/((?:\ub0b4|\uc81c|\uc6b0\ub9ac)\s*[^ ]*?)(?:\uc740|\ub294)\s*(?:\uc5b8\uc81c|\ubb50|\uc5b4\ub514|\uba3c\uc9c0)/);
+    const koRec = ns.match(/((?:\ub0b4|\uc81c|\uc6b0\ub9ac)\s*[^ ]*?)(?:\uc774|\uc740|\ub294)\s*(?:\uc5b4\ub098|\uc5b8\uc81c|\ubb50\ub4e4|\ubb50\ub77c|\ubb50|\uc5b4\ub514|\uba3c\uc9c0)/);
     if (koRec) {
       const st = fmRecall(koRec[1].trim());
       if (st) return { reply: '\uae30\uc5b5\ud558\uace0 \uc788\uc5b4\uc694: ' + st + '. \ub2f9\uc2e0\uc774 \uac00\ub974\uccd0 \uc8fc\uc138\uc694.', thought: reflectIfDue(uid) };
       return { reply: '\uc544\uc9c1 \ub9d0\uc368\uc8fc\uc9c0 \uc54a\uc558\uc5b4\uc694. \ucd94\uc9d1\ud558\uc9c0 \uc54a\uc744 \uac8c\uc694. \ub9d0\uc368\uc8fc\uba74 \uae30\uc5b5\ud560\uac8c\uc694.', thought: reflectIfDue(uid) };
     }
-    const koFor = ns.match(/(.+?)(?:\uc744|\ub97c)?\s*\uc78a\uc5b4(?:\uc918|\uc9c0|\uc694)/) || ns.match(/^\ubaa8\ub450 \uc78a\uc5b4\ubc84\ub824/);
+    const koFor = ns.match(/(.+?)(?:\uc744|\ub97c)?\s*\uc78a\uc5b4(?:\ubc84\ub824|\ubc84\ub9ac|\uc918|\uc9c0|\uc694)/) || ns.match(/^\ubaa8\ub450 \uc78a\uc5b4\ubc84\ub824/);
     if (koFor) {
       if (/^\ubaa8\ub450 \uc78a\uc5b4\ubc84\ub824/.test(ns)) {
         try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\ubaa8\ub450 \uc9c0\uc6cc\uc84c\uc5b4\uc694 (' + ((d && d.changes) || 0) + '\uac1c). \ub2f9\uc2e0\uc758 \uae30\uc5b5\uc740 \ub2f9\uc2e0\uc758 \uacb0\uc815\uc785\ub2c8\ub2e4.', thought: reflectIfDue(uid) } } catch (e) {}
@@ -4584,6 +4609,17 @@ function respondCore(rawText, sessionId, uid, opts) {
       const st = fmRecall('mi ' + esRec[1].trim());
       if (st) return { reply: 'Me acuerdo: ' + st + '. Me lo ense\u00f1aste t\u00fa, lo guardo.', thought: reflectIfDue(uid) };
       return { reply: 'Todav\u00eda no me has dicho mi ' + esRec[1].trim() + ' - no lo adivino. D\u00edmelo y lo recuerdo.', thought: reflectIfDue(uid) };
+    }
+    const esTeach2 = mlc.match(/^recuerda(?: que)?\s*me llamo ([a-zá-úñ' ]{2,25}?)[?.!]*$/);
+    if (esTeach2) {
+      const nm = esTeach2[1].trim();
+      if (fmHelp('mi nombre', 'mi nombre es ' + nm)) return { reply: 'Recuerdo: te llamas ' + nm + '. Pregúntame después, responderé.', thought: reflectIfDue(uid) };
+    }
+    const esRec2 = mlc.match(/^¿?cómo me llamo[?]*$/);
+    if (esRec2) {
+      const st = fmRecall('mi nombre');
+      if (st) return { reply: 'Te llamas ' + st.replace(/^mi nombre es /, '') + '. Me lo dijiste tú — lo guardo.', thought: reflectIfDue(uid) };
+      return { reply: 'Aún no me has dicho tu nombre — no adivino. Dímelo y lo recuerdo.', thought: reflectIfDue(uid) };
     }
     const esFor = mlc.match(/^olvida (?:mi )?([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,30}?)[?.!]*$/) || mlc.match(/^olvida todo[?.!]*$/);
     if (esFor) {
@@ -4606,19 +4642,35 @@ function respondCore(rawText, sessionId, uid, opts) {
       if (st) return { reply: '\u041f\u043e\u043c\u043d\u044e: ' + st + '. \u042d\u0442\u043e \u0442\u044b \u043c\u043d\u0435 \u0440\u0430\u0441\u0441\u043a\u0430\u0437\u0430\u043b \u2014 \u044f \u0431\u0435\u0440\u0435\u0433\u0443.', thought: reflectIfDue(uid) };
       return { reply: '\u0422\u044b \u043c\u043d\u0435 \u044d\u0442\u043e\u0433\u043e \u0435\u0449\u0451 \u043d\u0435 \u0433\u043e\u0432\u043e\u0440\u0438\u043b \u2014 \u0443\u0433\u0430\u0434\u044b\u0432\u0430\u0442\u044c \u043d\u0435 \u0431\u0443\u0434\u0443. \u0421\u043a\u0430\u0436\u0438 \u2014 \u0437\u0430\u043f\u043e\u043c\u043d\u044e.', thought: reflectIfDue(uid) };
     }
+    const ruTeach2 = ns.match(/^запомни[:,]?\s*меня зовут ([а-яё ]{2,25}?)[?!.]*$/);
+    if (ruTeach2) {
+      const nm = ruTeach2[1].trim();
+      if (fmHelp('моё имя', 'моё имя — ' + nm)) return { reply: 'Запомнил: тебя зовут ' + nm + '. Спроси позже — отвечу.', thought: reflectIfDue(uid) };
+    }
+    const ruRec2 = ns.match(/^как меня зовут[?]*$/);
+    if (ruRec2) {
+      const st = fmRecall('моё имя');
+      if (st) return { reply: 'Тебя зовут ' + st.replace(/^моё имя — /, '') + '. Это ты мне рассказал — я берегу.', thought: reflectIfDue(uid) };
+      return { reply: 'Ты мне этого ещё не говорил — угадывать не буду. Скажи — запомню.', thought: reflectIfDue(uid) };
+    }
     const ruFor = ns.match(/^\u0437\u0430\u0431\u0443\u0434\u044c\s+(?:\u043c\u043e\u0439\s+)?([\u0430-\u044f\u0451 ]{2,30}?)[?.!]*$/);
     if (ruFor) {
       if (/^\u0437\u0430\u0431\u0443\u0434\u044c \u0432\u0441\u0451/.test(ns)) {
         try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u0412\u0441\u0451 \u0443\u0434\u0430\u043b\u0435\u043d\u043e (' + ((d && d.changes) || 0) + '). \u0422\u0432\u043e\u044f \u043f\u0430\u043c\u044f\u0442\u044c \u2014 \u0442\u0432\u043e\u0451 \u0440\u0435\u0448\u0435\u043d\u0438\u0435.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const ph = ruFor[1].trim();
-      const n = fmForget(ph.startsWith('\u043c\u043e\u0439 ') ? ph : '\u043c\u043e\u0439 ' + ph);
+      const n = fmForget(/\u0438\u043c(?:\u044f|\u0435\u043d\u0438)/i.test(ph) ? '\u043c\u043e\u0451 \u0438\u043c\u044f' : (ph.startsWith('\u043c\u043e\u0439 ') || ph.startsWith('\u043c\u043e\u0451 ') ? ph : '\u043c\u043e\u0439 ' + ph));
       return { reply: '\u042f \u0437\u0430\u0431\u044b\u043b: ' + ph + ' (' + n + ' \u0443\u0434\u0430\u043b\u0435\u043d\u043e). \u0422\u0432\u043e\u044f \u043f\u0430\u043c\u044f\u0442\u044c \u2014 \u0442\u0432\u043e\u0451 \u0440\u0435\u0448\u0435\u043d\u0438\u0435.', thought: reflectIfDue(uid) };
     }
     const deTeach = mlc.match(/^merk dir[:,]?\s*mein ([a-z\u00e4\u00f6\u00fc\u00df ]{2,25}) ist (?:der |die |das )?([a-z\u00e4\u00f6\u00fc\u00df0-9., ]{2,40}?)[?.!]*$/);
     if (deTeach) {
       const subj = 'mein ' + deTeach[1].trim();
       if (fmHelp(subj, subj + ' ist ' + deTeach[2].trim())) return { reply: 'Ich merke mir: ' + subj + ' ist ' + deTeach[2].trim() + '. Frag mich sp\u00e4ter \u2014 ich wei\u00df es dann.', thought: reflectIfDue(uid) };
+    }
+    if (/^wie hei[s\u00df]{1,2}e ich[?]*$/.test(mlc)) {
+      const st = fmRecall('mein name');
+      if (st) return { reply: 'Ich erinnere mich: ' + st + '. Das hast du mir beigebracht, ich bewahre es.', thought: reflectIfDue(uid) };
+      return { reply: 'Das hast du mir noch nicht gesagt \u2014 ich rate nicht. Sag es mir und ich merke es mir.', thought: reflectIfDue(uid) };
     }
     const deRec = mlc.match(/^wann ist mein ([a-z\u00e4\u00f6\u00fc\u00df ]{2,25}?)[?.!]*$/);
     if (deRec) {
@@ -4632,13 +4684,19 @@ function respondCore(rawText, sessionId, uid, opts) {
         try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Alles gel\u00f6scht (' + ((d && d.changes) || 0) + '). Dein Ged\u00e4chtnis, deine Entscheidung.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const ph = deFor[1].trim();
-      const n = fmForget(ph.startsWith('mein') ? ph : 'mein ' + ph);
+      const phD = ph.replace(/namen\b/, 'name');
+      const n = fmForget(phD.startsWith('mein') ? phD : 'mein ' + phD);
       return { reply: 'Ich habe vergessen: ' + ph + ' (' + n + ' gel\u00f6scht). Dein Ged\u00e4chtnis, deine Entscheidung.', thought: reflectIfDue(uid) };
     }
     const ptTeach = mlc.match(/^lembra(?:-te)? que meu ([a-z\u00e0-\u00fa\u00e7 ]{2,25}) \u00e9 (?:o |a )?([a-z\u00e0-\u00fa\u00e70-9 ]{2,40}?)[?.!]*$/);
     if (ptTeach) {
       const subj = 'meu ' + ptTeach[1].trim();
       if (fmHelp(subj, subj + ' \u00e9 ' + ptTeach[2].trim())) return { reply: 'Guardei: ' + subj + ' \u00e9 ' + ptTeach[2].trim() + '. Pergunta-me depois, eu respondo.', thought: reflectIfDue(uid) };
+    }
+    if (/^como me chamo[?]*$/.test(mlc)) {
+      const st = fmRecall('meu nome');
+      if (st) return { reply: 'Lembro-me: ' + st + '. Foi tu que me ensinaste, eu guardo.', thought: reflectIfDue(uid) };
+      return { reply: 'Ainda me não disseste isso — não vou adivinhar. Diz-me e eu lembro.', thought: reflectIfDue(uid) };
     }
     const ptRec = mlc.match(/^quando \u00e9 meu ([a-z\u00e0-\u00fa\u00e7 ]{2,25}?)[?.!]*$/);
     if (ptRec) {
@@ -4747,7 +4805,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     }
     const kCap = ns.match(/([가-힣]{2,6})의 수도는/);
     if (kCap) {
-      const KCAP = { '일본':'도코','한국':'서울','중국':'베이징','프랑스':'파리','영국':'런던','독일':'베르린','이탈리아':'로마','스페인':'마드리드','러시아':'모스크바','미국':'워싱턴','인도':'뉴덴리','태국':'방코크','베트남':'하노이','인도네시아':'자카르타','호주':'캔벲라','캐나다':'오타와','이집트':'카이로' };
+      const KCAP = { '일본':'도쾄','한국':'서울','중국':'베이징','프랑스':'파리','영국':'런던','독일':'베르린','이탈리아':'로마','스페인':'마드리드','러시아':'모스크바','미국':'워싱턴','인도':'뉴덴리','태국':'방코크','베트남':'하노이','인도네시아':'자카르타','호주':'캔벲라','캐나다':'오타와','이집트':'카이로' };
       const kc = KCAP[kCap[1]];
       if (kc) return (setMeta('pendingFix_' + uid + '_' + sid, 'ko|' + kc), { reply: kc + '예요. ' + kCap[1] + '의 수도는 ' + kc + '.', thought: reflectIfDue(uid) });
     }
@@ -4840,7 +4898,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
         return { reply: bigE + ' - ' + smallE + ' = ' + (bigE - smallE) + ' - a part was taken away, subtraction. Check: ' + (bigE - smallE) + ' + ' + smallE + ' = ' + bigE + '. Correct.', thought: reflectIfDue(uid) };
       }
     }
-    const eteach = es.match(/^remember (?:that )?my ([a-z ]{2,20}?) is ([^?!.]{2,40}?)[?.!]*$/);
+    const eteach = es.match(/^remember[:,]? ?(?:that )?my ([a-z ]{2,20}?) is ([^?!.]{2,40}?)[?.!]*$/);
     if (eteach) {
       const esubj = 'my ' + eteach[1].trim();
       const estmt = (esubj + ' is ' + eteach[2].trim()).slice(0, 80);
@@ -4907,7 +4965,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (capQM2 && COUNTRY_CAP[capQM2C]) {
       return { reply: COUNTRY_CAP[capQM2C] + '是' + capQM2C + '的首都——这条我核对过，直接答你，不绕弯。', thought: reflectIfDue(uid) };
     }
-    const capQM3 = ns.match(/([\u4e00-\u9fff]{2,6})\s*的?\s*首(?:都|府)\s*(?:是|在)?\s*(?:什么|哪[里座个]?城市?|谁)/);
+    const capQM3 = ns.match(/([\u4e00-\u9fff]{2,6})\s*的?\s*首(?:都|府)\s*(?:是|在)?\s*(?:什么|哪[里座个]?城市?|哪|谁)/);
     const capQM3C = capQM3 && capQM3[1].replace(/的$/, '');
     if (capQM3 && COUNTRY_CAP[capQM3C]) {
       return { reply: COUNTRY_CAP[capQM3C] + '是' + capQM3C + '的首都——这条我核对过，直接答你，不绕弯。', thought: reflectIfDue(uid) };
