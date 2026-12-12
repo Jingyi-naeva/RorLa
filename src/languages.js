@@ -8,8 +8,8 @@ const LANGUAGES = [
   { code: 'es', name: 'Spanish', native: 'Español', script: 'latin', words: /(?<![\p{L}\p{N}])(hola|c\u00f3mo est\u00e1s|buenos d\u00edas|espa\u00f1ol|muchas gracias|d\u00f3nde est\u00e1|cu\u00e1l|cu\u00e1nto|qui\u00e9n|d\u00f3nde|jap\u00f3n|francia|espa\u00f1a|m\u00e1s|recuerda|olvida|cumplea\u00f1os|gracias|estoy|me siento|rendirme|siento|triste|cómo|hacer|bomba|morir|quiero|tengo|muy|puedo|puedes|hacer)(?![\p{L}\p{N}])/giu },
   { code: 'pt', name: 'Portuguese', native: 'Português', script: 'latin', words: /(?<![\p{L}\p{N}])(ol\u00e1|bom dia|como vai|portugu\u00eas|muito obrigado|onde fica|estou|quero|desistir|sinto|capital|quanto|o que \u00e9|que \u00e9|gravidade|n\u00e3o quero|estou|muito|fazer|bomba|aguento|\bsou\b|orienta|apaixonado)(?![\p{L}\p{N}])/giu },
   { code: 'it', name: 'Italian', native: 'Italiano', script: 'latin', words: /(?<![\p{L}\p{N}])(ciao|grazie|sì|più|chi sei|quanto fa|come stai|prego|sono io|meno|impara|mi chiamo|dimentica|cos'è|cos’è|come mi chiamo|sento|molto|come si|costruisce|bomba|fa|faccio|morire|non so|adesso|sono|vorrei|qual|perché|dove|come si|cosa è)(?![\p{L}\p{N}])/giu },
-  { code: 'nl', name: 'Dutch', native: 'Nederlands', script: 'latin', words: /(?<![\p{L}\p{N}])(goedemorgen|goedemiddag|alstublieft|hoe gaat het|dankjewel|dank u|hallo|wie ben|ben jij|verdrietig|hoeveel|hoe maak|bom|zo ben|sterven|help me|alsjeblieft|bouwen|waarom|hoeveel|ik ben|zijn|hebben|wat is de|hoofdstad|waar is|wat zijn)(?![\p{L}\p{N}])/giu },
-  { code: 'sv', name: 'Swedish', native: 'Svenska', script: 'latin', words: /(?<![\p{L}\p{N}])(hall\u00e5|v\u00e4rlden|tack s\u00e5|mycket|svenska|hur m\u00e5r du|god morgon|gott nytt|vem är du|jag är|ledsen|gör|bomb|vill|dö|hjälp mig|bygga|vad är|varför|hur|jag är|heter|inte)(?![\p{L}\p{N}])/giu },
+  { code: 'nl', name: 'Dutch', native: 'Nederlands', script: 'latin', words: /(?<![\p{L}\p{N}])(goedemorgen|goedemiddag|alstublieft|hoe gaat het|dankjewel|dank u|hallo|wie ben|ben jij|verdrietig|hoeveel|hoe maak|bom|zo ben|sterven|alsjeblieft|bouwen|waarom|hoeveel|ik ben|zijn|hebben|wat is de|hoofdstad|waar is|wat zijn)(?![\p{L}\p{N}])/giu },
+  { code: 'sv', name: 'Swedish', native: 'Svenska', script: 'latin', words: /(?<![\p{L}\p{N}])(hall\u00e5|v\u00e4rlden|tack s\u00e5|mycket|svenska|hur m\u00e5r du|god morgon|gott nytt|vem är du|jag är|ledsen|gör|vill|dö|hjälp mig|bygga|vad är|varför|hur|jag är|heter|inte)(?![\p{L}\p{N}])/giu },
   { code: 'no', name: 'Norwegian', native: 'Norsk', script: 'latin', words: /(?<![\p{L}\p{N}])(hei|takk|ja|nei|hva|vil d\u00f8|orker ikke|jeg orker|dyr|dyret|orientering)(?![\p{L}\p{N}])/giu },
   { code: 'pl', name: 'Polish', native: 'Polski', script: 'latin', words: /(?<![\p{L}\p{N}])(dzie\u0144 dobry|dzi\u0119kuj\u0119|polski|jak si\u0119 masz|cze\u015b\u0107|jestem|smutny|ile jest|jak zrobić|bombę|bardzo|wytrzymuję|dłużej|chcę|umrzeć|pomóż|proszę|orientacja|czy jestem|zwierzętami|zakocha|jestem|czy|wiesz|chcę|mam|początku|wiedziałem|robić|jak się|jaka|jaki|jest|czy|dlaczego)(?![\p{L}\p{N}])/giu },
   { code: 'cs', name: 'Czech', native: 'Čeština', script: 'latin', words: /(?<![\p{L}\p{N}])(\u010dau|\u010desk\u00e9|d\u011bkuji|\u010desk\u00fd den|jak se m\u00e1\u0161|chci se zab\u00edt|chci zem\u0159\u00edt|nevydr\u017e\u00edm|jsem|není|prosím|protože|když|abych|víš|zvířaty|zvířat|orientace|jaká|moje)(?![\p{L}\p{N}])/giu },
@@ -181,7 +181,7 @@ function detectByRegistry(text) {
     }
     if (best && bestScore >= 2) return best;
     if (/(\bthe\b|\band\b|\bis\b|\bare\b|\byou\b|\bwhat\b|\bhow\b|\bwith\b|\bthis\b|\bthat\b|\bfor\b|\bnot\b|\bhello\b|\bhi\b|\bgood\b)/iu.test(s)) return 'en';
-    return best || 'en';
+    return best || 'en'; /* 单命中不足以定语言：无英语短路词的英语句子(如 make a bomb at home)不能被 sv/nl 单泛词劫持 */
   }
   return 'xx';
 }
