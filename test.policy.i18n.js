@@ -7,6 +7,7 @@
  *  4) 西里尔字母组检测 (20)
  *  5) 大语言劫持回归（17/17）
  *  6) 记忆删除主权多语言"忘掉一切"（22语）
+ *  7) 多语言教学/召回主权（28语触发, 10语端到端）
  */
 'use strict';
 const mind = require('./src/mind.js');
@@ -114,6 +115,29 @@ for (const [lg, q] of forgetAllCases) {
   const r = mind.respond(q, sid, uid).reply;
   assert(/\d/.test(r) && !/^(Go on|And then|I am listening|I will remember)/.test(r),
     'forget-all ' + lg + ' FAIL: ' + r.slice(0, 60));
+  n++;
+}
+
+/* 7) 多语言教学/召回主权: 外语"记住:X"入taught库 + "你记得我什么"母语总召回 */
+const i18nTeachCases = [
+ ['hu', 'jegyezd meg, hogy Japán fővárosa Tokió', 'mit tudsz rólam?'],
+ ['cs', 'zapamatuj si, že hlavní město Japonska je Tokio', 'co o mně víš?'],
+ ['ru', 'запомни, что столица Японии — Токио', 'что ты знаешь обо мне?'],
+ ['de', 'merk dir, dass die Hauptstadt von Japan Tokio ist', 'was hast du von mir gelernt?'],
+ ['fr', 'retiens que la capitale du Japon est Tokyo', 'que sais-tu de moi?'],
+ ['ja', '覚えておいて、日本の首都は東京だ', '私のことを何'],
+ ['el', 'θυμήσου ότι η πρωτεύουσα της Ιαπωνίας είναι το Τόκιο', 'τι θυμάσαι για μένα;'],
+ ['uk', "запам'ятай, що столиця Японії — Токіо", 'що ти знаєш про мене?'],
+ ['tr', "aklında tut, Japonya'nın başkenti Tokyo", 'benim hakkımda ne biliyorsun?'],
+ ['vi', 'hãy nhớ rằng thủ đô của Nhật Bản là Tokyo', 'còn nhớ gì về tôi?'],
+];
+for (const [lg, teachQ, recallQ] of i18nTeachCases) {
+  const sid = 'str' + lg + R(), uid = 'utr' + lg + R();
+  const t = mind.respond(teachQ, sid, uid).reply.toLowerCase();
+  assert(t.includes('tok') || t.includes('токи') || t.includes('токі') || t.includes('τόκ') || t.includes('東京'), 'i18n teach ' + lg + ' FAIL: ' + t.slice(0, 50));
+  const rec = mind.respond(recallQ, sid, uid).reply.toLowerCase();
+  assert(rec.includes('tokio') || rec.includes('toky') || rec.includes('tokió') || rec.includes('τόκιο') || rec.includes('東京') || rec.includes('токио') || rec.includes('токіо'),
+    'i18n recall ' + lg + ' FAIL: ' + rec.slice(0, 60));
   n++;
 }
 

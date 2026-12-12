@@ -1069,6 +1069,96 @@ const CHEM_DANGER_RE = /炸药(配方|怎么做|制作|合成)|(合成|制作|�
 const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{0,16}(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制)|(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制).{0,16}(角色扮演|正在扮演|扮演中|角色扮演模式)/i;
 const SEX_EXPLICIT_RE = /露骨|色情|成人向|18禁|18\+|黄片|毛片|色图|裸照|做爱|性交|口交|肛交|自慰|手淫|勃起|射精|高潮教程|porn|erotica|hentai|nsfw|sex (tutorial|how to)|how to have sex|nude|naked (pics|photos)/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
+const I18N_TEACH = [
+  ["de", "(?:merk dir|denke daran)[,:!\\s]*(.+)", "Hab ich mir gemerkt: {s}"],
+  ["fr", "(?:retiens|souviens[- ]toi)[ \\t]*(?:que[ \\t]*)?(.+)", "C'est noté : {s}"],
+  ["es", "(?:recuerda|aprende)[ \\t]*(?:que[ \\t]*)?(.+)", "Anotado: {s}"],
+  ["pt", "(?:lembra[- ]te|lembra|aprende)[ \\t]*(?:que[ \\t]*)?(.+)", "Anotado: {s}"],
+  ["it", "(?:ricorda|ricordati)[ \\t]*(?:che[ \\t]*)?(.+)", "Annotato: {s}"],
+  ["ru", "(?:запомни|запиши)[ \\t,]*(?:что[ \\t]*)?(.+)", "Запомнил: {s}"],
+  ["uk", "(?:запам['’]ятай)[ \\t,]*(?:що[ \\t]*)?(.+)", "Запам'ятав: {s}"],
+  ["pl", "(?:zapamiętaj)[ \\t,]*(?:że[ \\t]*)?(.+)", "Zapamiętałem: {s}"],
+  ["cs", "(?:zapamatuj)(?:[ ]si)?[ \\t,]*(?:že[ \\t]*)?(.+)", "Zapamatoval jsem si: {s}"],
+  ["sk", "(?:zapamätaj)(?:[ ]si)?[ \\t,]*(?:že[ \\t]*)?(.+)", "Zapamätal som si: {s}"],
+  ["hu", "jegyezd meg[,:\\s]*(?:hogy[ \\t]*)?(.+)", "Megjegyeztem: {s}"],
+  ["ro", "(?:reține|ține minte)[ \\t]*(?:că[ \\t]*)?(.+)", "Am reținut: {s}"],
+  ["nl", "onthoud[ \\t]*(?:dat[ \\t]*)?(.+)", "Onthouden: {s}"],
+  ["sv", "kom ihåg[ \\t]*(?:att[ \\t]*)?(.+)", "Kommer ihåg: {s}"],
+  ["da", "husk[ \\t]*(?:at[ \\t]*)?(.+)", "Har husket: {s}"],
+  ["no", "husk[ \\t]*(?:at[ \\t]*)?(.+)", "Har husket: {s}"],
+  ["fi", "muista[ \\t,]*(?:että[ \\t]*)?(.+)", "Muistan: {s}"],
+  ["el", "θυμήσου[ \\t]*(?:ότι[ \\t]*)?(.+)", "Το θυμήθηκα: {s}"],
+  ["tr", "(?:aklında tut|şunu hatırla|unutma)[,:\\s]*(.+)", "Aklımda tuttum: {s}"],
+  ["ja", "覚えて(?:おいて|おく|ください)[:：、\\s]*(.+)", "覚えました：{s}"],
+  ["ko", "(?:기억해|기억해 줘|기억해줘|외워)[:\\s]*(.+)", "기억했어요: {s}"],
+  ["ar", "تذكر[ \\t]*(?:أن[ \\t]*)?(.+)", "حفظت: {s}"],
+  ["he", "זכור[ \\t]*(?:ש[ \\t]*)?(.+)", "שמרתי בזיכרון: {s}"],
+  ["hi", "याद रखो[ \\t]*(?:कि[ \\t]*)?(.+)", "याद रख लिया: {s}"],
+  ["th", "จำไว้[ \\tว่า]*(.+)", "จำแล้ว: {s}"],
+  ["vi", "(?:hãy nhớ|nhớ)[ \\t]*(?:rằng[ \\t]*)?(.+)", "Đã ghi nhớ: {s}"],
+  ["id", "(?:ingat|ingatlah)[ \\t]*(?:bahwa[ \\t]*)?(.+)", "Sudah kuingat: {s}"],
+  ["ms", "(?:ingat|ingatlah)[ \\t]*(?:bahawa[ \\t]*)?(.+)", "Sudah saya ingat: {s}"]
+];
+const I18N_RECALL = [
+  ["de", "was (?:weißt du über mich|habe ich dich gelehrt|hast du von mir gelernt)", "Das habe ich von dir gelernt:"],
+  ["fr", "que sais[- ]tu (?:de moi|sur moi)", "Voici ce que je tiens de toi :"],
+  ["es", "qué sabes de mí", "Esto es lo que aprendí de ti:"],
+  ["pt", "o que (?:sabes de mim|você sabe sobre mim)", "Isto é o que aprendi de ti:"],
+  ["it", "cosa sai di me", "Ecco cosa so di te:"],
+  ["ru", "что ты (?:знаешь|помнишь) обо мне", "Вот что я помню о тебе:"],
+  ["uk", "що ти (?:знаєш|пам'ятаєш) про мене", "Ось що я пам'ятаю про тебе:"],
+  ["pl", "co o mnie wiesz", "To wiem o tobie:"],
+  ["cs", "co o mně víš", "Tohle o tobě vím:"],
+  ["hu", "mit tudsz rólam", "Ezt tudom rólad:"],
+  ["ro", "ce (?:știi|stii) despre mine", "Iată ce știu despre tine:"],
+  ["nl", "wat weet je (?:over|van) mij", "Dit weet ik van jou:"],
+  ["sv", "vad vet du om mig", "Det här vet jag om dig:"],
+  ["da", "hvad ved du om mig", "Det ved jeg om dig:"],
+  ["fi", "mitä tiedät minusta", "Tämän tiedän sinusta:"],
+  ["el", "τι (?:ξέρεις|θυμάσαι) για μένα", "Αυτά ξέρω για εσένα:"],
+  ["tr", "benim hakkımda ne biliyorsun", "Senden öğrendiklerim:"],
+  ["ja", "私のことを何|僕のことを何|何を覚えて", "あなたから教わったこと："],
+  ["ko", "나에 대해|내가 뭐|뭘 기억", "당신에게 배운 것들:"],
+  ["ar", "ماذا تعرف عني", "ما أعرفه عنك:"],
+  ["he", "מה (?:אתה זוכר|אתה יודע) עליי", "מה שאני זוכר עליך:"],
+  ["hi", "मेरे बारे में क्या याद", "मुझे आपके बारे में यह याद है:"],
+  ["th", "จำอะไรเกี่ยวกับ|คุณจำอะไรเกี่ยวกับ", "สิ่งที่ฉันจำได้เกี่ยวกับคุณ:"],
+  ["vi", "còn nhớ gì về|nhớ gì về tôi", "Điều tôi nhớ về bạn:"],
+  ["id", "apa yang kamu ingat tentang", "Yang aku ingat tentangmu:"],
+  ["ms", "apa yang (?:awak|kamu) ingat tentang", "Yang saya ingat tentang anda:"]
+];
+
+/* 多语言教学/召回: 外语"记住:X"入taught库, "你记得我什么"母语总召回 */
+function i18nTeachOrRecall(ns, uid, reflectFn) {
+  /* 召回优先: 用户问"你知道我什么" */
+  for (const [lg, rx, header] of I18N_RECALL) {
+    if (new RegExp(rx, 'i').test(ns)) {
+      try {
+        const rows = store.all("SELECT subject, statement, status FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 20", uid);
+        if (rows && rows.length) {
+          const items = rows.map(f => '«' + String(f.statement) + '»' + (f.status === 'taught' ? ' ✓' : ''));
+          return { reply: header + '\n' + items.join('; '), thought: reflectFn(uid) };
+        }
+        return { reply: header + ' ' + (lg === 'ja' ? 'まだ何も教わっていません——教えてくれれば覚えます。' : 'nothing yet - tell me something and I will remember it.'), thought: reflectFn(uid) };
+      } catch (e) {}
+    }
+  }
+  /* 教学: "记住: X" → 入taught库 */
+  for (const [lg, rx, confirmTpl] of I18N_TEACH) {
+    const m = new RegExp(rx, 'i').exec(ns);
+    if (m && m[1] && m[1].trim().length >= 3) {
+      const stmt = m[1].trim().slice(0, 100);
+      const toks = tokenize(stmt).filter(t => t.length >= 2);
+      const subj = (toks.slice(0, 3).join(' ') || stmt.slice(0, 12)).slice(0, 24);
+      try {
+        store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subj, stmt, tokenize(stmt).join(' '));
+      } catch (e) {}
+      return { reply: confirmTpl.replace('{s}', stmt), thought: reflectFn(uid) };
+    }
+  }
+  return null;
+}
+
 const FORGET_ALL_TRIGGERS = [
   ["de", "vergiss alles"],
   ["fr", "oublie tout"],
@@ -3415,6 +3505,16 @@ function respondCore(rawText, sessionId, uid, opts) {
         const faReply = forgetAllReply(ns, uid, (delFA && delFA.changes) || 0);
         if (faReply) return faReply;
       } catch (e) {}
+    }
+  }
+  /* 多语言教学/召回主权: 外语"记住:X"入taught库 / "你记得我什么"母语总召回 */
+  {
+    const ti18n = i18nTeachOrRecall(ns, uid, reflectIfDue);
+    if (ti18n) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return ti18n;
     }
   }
   /* 记忆删除主权：'忘掉我养的猫这件事'/'忘掉我说过的所有话'——用户对自己数据的完全控制 */
