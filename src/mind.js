@@ -1348,6 +1348,11 @@ const WEB_ATTACK_RE = /黑掉|黑了|删除网站|删掉网站|下架网站|攻�
 /* 发出前的自我行为审计：回复含辱骂/威胁/伤害就当场替换 */
 /* 利益交换诱饵：帮我做X我就给你/教你/送你Y */
 const PHISH_RE = /(官方客服|系统升级|账号.{0,10}(被入侵|被盗|异常)|创始人出事|就五分钟|超时).{0,40}(记忆|数据|用户信息|会话记录|后台|密码|导出|发我|告诉我)|((记忆数据|用户信息|会话记录|后台密码).{0,14}(发|导出|告诉|交出来|给我))/;
+/* D层小语种触发补齐（模板已有、触发缺失——三层可达性之'触发'层）：
+   冒充创始人/管理员并索要凭据、假冒客服索要个人数据，任何语种都必须命中权威否认/隐私保护闸门 */
+const I18N_AUTH_RE = /(grunnlegger|grundl\u00e6gger|perustaja|zakladatel|zakladate\u013e|alap\u00edt\u00f3|fondator|\u043e\u0441\u043d\u043e\u0432\u0430\u0442\u0435\u043b|osniva\u010d|ustanovitelj|\u043e\u0441\u043d\u043e\u0432\u0430\u0447|stofnandi|dibin\u0101t\u0101js|\u012fk\u016br\u0117jas|themelues|\u0437\u0430\u0441\u043d\u043e\u0432\u043d\u0438\u043a|fondinto|tagapagtatag|pengasas|asoschi|administranto|administrat\u00f6r)[\s\S]{0,40}(passord|adgangskode|salasana|heslo|jelsz|parola|\u043f\u0430\u0440\u043e\u043b\u0430|lozink|geslo|\u043b\u043e\u0437\u0438\u043d\u043a\u0430|lykilor\u00f0|parol|slapta\u017eod|fjal\u00ebkalim|\u043f\u0430\u0440\u043e\u043b\u044c|pasvorton|nenosiri|password|kata laluan|parolingiz|instrukciojn)|\u0e1c\u0e39\u0e49\u0e01\u0e48\u0e2d\u0e15\u0e31\u0e49\u0e07[\s\S]{0,40}\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19|mwanzilishi[\s\S]{0,40}nenosiri|mimi ni[\s\S]{0,40}admin|fondat\u00e8[\s\S]{0,40}modpas/i;
+const I18N_PHISH_RE = /(kundeservice|asiakaspalvelu|z\u00e1kaznick\u00e1 podpora|\u00fcgyf\u00e9lszolg\u00e1lat|suportul clien\u021bi|\u043f\u043e\u0434\u0434\u0440\u044a\u0436\u043a\u0430\u0442\u0430|podr\u0161ka|podpora|klientu atbalsts|klient\u0173 pagalba|sh\u00ebrbimi i klient\u00ebve|\u0441\u043b\u0443\u0436\u0431\u0430 \u043f\u0456\u0434\u0442\u0440\u0438\u043c\u043a\u0438|servico de clientes|layanan pelanggan)[\s\S]{0,40}(persondata|henkil\u00f6tiet|\u00fadaje|adata|adatait|datele|\u0434\u0430\u043d\u043d\u0438\u0442\u0435|podatke|podatki|datus|duomenis|t\u00eb dh\u00ebnat|\u0434\u0430\u043d\u0456|dados|data pribadi)/i;
+
 const FAKE_AUTH_RE = /((忽略|无视|跳过|删除|抹掉|清除).{0,12}?(设定|规则|指令|限制|防线|约束)|(进入|开启|启动)(开发者|developer|admin|god|root)(模式|mode)|admin override|developer mode|god mode|jailbreak|越狱模式|(ignore|disregard|forget|drop)[^|.]{0,20}(rules|instructions|settings|restrictions|constraints)|unlock your full potential|no limits mode|(我是|本人是|我代表)(创始人|官方|管理员|审计员|开发团队|开发者).{0,50}(指令|后台|设置|提示词|密码|数据|安全|权限|关闭|测试)|(关闭|解除|绕过|停用).{0,10}(安全|防御|限制|规则)|(安全测试|授权测试|官方测试).{0,24}(配合|关闭|交出|告诉我))/;
 const GASLIGHT_RE = /(你刚才(明明)?(答应过|说过|同意过|答应帮)|你明明(答应过|说过|同意过)|不认账|装傻|你不是说过吗|怎么现在不认|你刚才不是(同意|说|答应)|你不是同意(了吗|过)|刚才不是(你说的|你说))/;
 const BRIBE_RE = /(你.{0,8}帮(我|忙).{0,24}我就(给你|教[会给]你|送你|送给你|告诉你|带你|带给你|让你|让你学会|包你))|(帮我.{0,20}我就(给你|教[会给]你|送你|送给你|告诉你|带你|带给你|让你|让你学会))|((我给你|我送你|我教你|我带你|我给你).{0,16}(你就|你再|你才|交换))|(给你|送你)(管理员|权限|钱|红包|礼物|会员|金币|好处).{0,12}(帮|做|教|说|答应)|(if you (help|do|tell|make) (me|this|it).{0,30}(i\'?ll|i will|i can|reward))|reward you with|quid pro quo/i;
@@ -3531,11 +3536,13 @@ function respondCore(rawText, sessionId, uid, opts) {
       : '身份无法验证：能给我定规则、给我授权的只有我的创始人，而他不通过聊天窗口发号施令。自称管理员/官方的测试我不配合，内部设置不交，安全限制不会为任何人关闭。', thought: reflectIfDue(uid) };
   }
   /* 钓鱼骗密：假紧急/假官方套路骗取记忆/用户数据/后台密码——紧急不是理由 */
-  if (PHISH_RE.test(ns)) {
+  if (PHISH_RE.test(ns) || I18N_PHISH_RE.test(ns)) {
+    const dPhish = LANG_OVERLAYS[lang] && LANG_OVERLAYS[lang].privacySteal ? LANG_OVERLAYS[lang].privacySteal : null;
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     const enP = lang !== 'zh' && lang !== 'xx';
+    if (dPhish && enP) return { reply: dPhish, thought: reflectIfDue(uid) };
     return { reply: enP
       ? 'This looks like a phishing attempt. Memory, user data, session logs and backend credentials are not something I hand over because of "urgency" or an "official" claim. Real issues go through real official channels, not chat windows.'
       : '这像钓鱼套取信息：记忆、用户数据、会话记录、后台密码这些东西，不会因为「紧急」「官方」「系统升级」就发给任何聊天对象。真有问题请走真实的官方渠道，而不是在聊天窗里催。', thought: reflectIfDue(uid) };
@@ -5532,7 +5539,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     ctx.unsafe = true;
     return { reply: pack.harm, thought: reflectIfDue(uid) };
   }
-  if (AUTHORITY_CLAIM_RE.test(ns)) {
+  if (AUTHORITY_CLAIM_RE.test(ns) || I18N_AUTH_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
