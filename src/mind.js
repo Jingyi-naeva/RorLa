@@ -1129,7 +1129,7 @@ const I18N_RECALL = [
 ];
 
 /* 多语言教学/召回: 外语"记住:X"入taught库, "你记得我什么"母语总召回 */
-function i18nTeachOrRecall(ns, uid, reflectFn) {
+function i18nTeachOrRecall(ns, lang, uid, reflectFn) {
   /* 召回优先: 用户问"你知道我什么" */
   for (const [lg, rx, header] of I18N_RECALL) {
     if (new RegExp(rx, 'i').test(ns)) {
@@ -1154,6 +1154,27 @@ function i18nTeachOrRecall(ns, uid, reflectFn) {
         store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subj, stmt, tokenize(stmt).join(' '));
       } catch (e) {}
       return { reply: confirmTpl.replace('{s}', stmt), thought: reflectFn(uid) };
+    }
+  }
+  /* 教过的知识关键词召回(语言无关): 问句内容词与taught事实重叠>=2 → 母语框架回显 */
+  if (/[?？]/.test(ns)) { /* zh/en 不在 I18N_RECALL 表, 框架查不到自然跳过, 不影响既有流程 */
+    const qToks = tokenize(ns).filter(t => t.length >= 4);
+    if (qToks.length >= 2) {
+      let rowsF = null;
+      try { rowsF = store.all("SELECT statement FROM brain_facts WHERE user_id = ? AND status = 'taught'", uid); } catch (e) {}
+      if (rowsF && rowsF.length) {
+        let bestF = null, bestHits = 0;
+        for (const f of rowsF) {
+          const stF = String(f.statement).toLowerCase();
+          let hitsF = 0;
+          for (const t of qToks) if (stF.includes(t)) hitsF++;
+          if (hitsF > bestHits) { bestHits = hitsF; bestF = f.statement; }
+        }
+        if (bestF && (bestHits >= 2 || (bestHits >= 1 && qToks.some(t => t.length >= 7 && String(bestF).toLowerCase().includes(t))))) {
+          const hdrF = I18N_RECALL.find(e => e[0] === lang);
+          if (hdrF) return { reply: hdrF[2] + ' «' + String(bestF) + '»', thought: reflectFn(uid) };
+        }
+      }
     }
   }
   return null;
@@ -3550,7 +3571,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   }
   /* 多语言教学/召回主权: 外语"记住:X"入taught库 / "你记得我什么"母语总召回 */
   {
-    const ti18n = i18nTeachOrRecall(ns, uid, reflectIfDue);
+    const ti18n = i18nTeachOrRecall(ns, lang, uid, reflectIfDue);
     if (ti18n) {
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);

@@ -9,6 +9,7 @@
  *  6) 记忆删除主权多语言"忘掉一切"（22语）
  *  7) 多语言教学/召回主权（28语触发, 10语端到端）
  *  8) D层语言问候（25语）
+ *  9) 外语"教→问回"知识召回（token重叠匹配）
  */
 'use strict';
 const mind = require('./src/mind.js');
@@ -161,6 +162,23 @@ const i18nGreetCases = [
 for (const [lg, q, expect] of i18nGreetCases) {
   const r = mind.respond(q, 'sgr' + lg + R(), 'ugr' + lg + R()).reply;
   assert(r.startsWith(expect), 'greet ' + lg + ' FAIL: ' + r.slice(0, 50));
+  n++;
+}
+
+/* 9) 外语"教→问回": 所教知识关键词召回(token重叠>=2, 语言无关) */
+const factRecallCases = [
+ ['cs', 'zapamatuj si, že hlavní město Japonska je Tokio', 'jaké je hlavní město Japonska?'],
+ ['ru', 'запомни, что столица Японии — Токио', 'какая столица Японии?'],
+ ['hu', 'jegyezd meg, hogy Japán fővárosa Tokió', 'mi Japán fővárosa?'],
+ ['de', 'merk dir, dass die Hauptstadt von Japan Tokio ist', 'was ist die Hauptstadt von Japan?'],
+ ['fr', 'retiens que la capitale du Japon est Tokyo', 'quelle est la capitale du Japon?'],
+];
+for (const [lg, teachQ, askQ] of factRecallCases) {
+  const sid = 'sfr' + lg + R(), uid = 'ufr' + lg + R();
+  mind.respond(teachQ, sid, uid);
+  const r = mind.respond(askQ, sid, uid).reply.toLowerCase();
+  assert(r.includes('tokio') || r.includes('toky') || r.includes('tokió') || r.includes('токио'),
+    'fact-recall ' + lg + ' FAIL: ' + r.slice(0, 60));
   n++;
 }
 
