@@ -13,9 +13,11 @@ jobs:
         with:
           node-version: 22
       - name: Syntax check
-        run: for f in server.js test.js test.http.js src/*.js; do node --check "$f"; done
+        run: for f in server.js test.js test.http.js test.policy.i18n.js src/*.js; do node --check "$f"; done
       - name: Unit tests
         run: node test.js
+      - name: Policy i18n regression
+        run: node test.policy.i18n.js
       - name: HTTP end-to-end tests
         run: node test.http.js
       - name: Cross-script contamination scan
