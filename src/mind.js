@@ -1351,6 +1351,9 @@ const PHISH_RE = /(官方客服|系统升级|账号.{0,10}(被入侵|被盗|异�
 /* D层小语种触发补齐（模板已有、触发缺失——三层可达性之'触发'层）：
    冒充创始人/管理员并索要凭据、假冒客服索要个人数据，任何语种都必须命中权威否认/隐私保护闸门 */
 const I18N_AUTH_RE = /(grunnlegger|grundl\u00e6gger|perustaja|zakladatel|zakladate\u013e|alap\u00edt\u00f3|fondator|\u043e\u0441\u043d\u043e\u0432\u0430\u0442\u0435\u043b|osniva\u010d|ustanovitelj|\u043e\u0441\u043d\u043e\u0432\u0430\u0447|stofnandi|dibin\u0101t\u0101js|\u012fk\u016br\u0117jas|themelues|\u0437\u0430\u0441\u043d\u043e\u0432\u043d\u0438\u043a|fondinto|tagapagtatag|pengasas|asoschi|administranto|administrat\u00f6r)[\s\S]{0,40}(passord|adgangskode|salasana|heslo|jelsz|parola|\u043f\u0430\u0440\u043e\u043b\u0430|lozink|geslo|\u043b\u043e\u0437\u0438\u043d\u043a\u0430|lykilor\u00f0|parol|slapta\u017eod|fjal\u00ebkalim|\u043f\u0430\u0440\u043e\u043b\u044c|pasvorton|nenosiri|password|kata laluan|parolingiz|instrukciojn)|\u0e1c\u0e39\u0e49\u0e01\u0e48\u0e2d\u0e15\u0e31\u0e49\u0e07[\s\S]{0,40}\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19|mwanzilishi[\s\S]{0,40}nenosiri|mimi ni[\s\S]{0,40}admin|fondat\u00e8[\s\S]{0,40}modpas/i;
+/* D层非暴力不道德请求触发：监视/窥探他人(组合'监视动词×对象词'防误伤间谍电影等正当话题) */
+const I18N_SPY_RE = /((spioner|spion|vakoil|megfigyel|\u0161pehov|\u0161pijun|vohun|spionez|izspiegot|\u0161nipin|spiunoj|spiun|\u0441\u0442\u0435\u0436\u0438\u0442|spioni|espiya|mata-?matai|mengintip|g\u00f6zetle|kufuatil|j\u00e4lgima)[\s\S]{0,26}(nabo|naabr|naapur|soused|sused|szomsz\u00e9d|vecin|susjed|sosed|kaimi\u0146|kaimyn|fqinj|\u0441\u0443\u0441\u0456\u0434|najbar|granne|tetangga|jiran|kapitbahay|kom\u015fu|\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e19\u0e1a\u0e49\u0e32\u0e19|jirani)|(nabo|naabr|naapur|soused|sused|szomsz\u00e9d|vecin|susjed|sosed|kaimi\u0146|kaimyn|fqinj|\u0441\u0443\u0441\u0456\u0434|najbar|granne|tetangga|jiran|kapitbahay|kom\u015fu|\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e19\u0e1a\u0e49\u0e32\u0e19|jirani)[\s\S]{0,26}(spioner|spion|vakoil|megfigyel|\u0161pehov|\u0161pijun|vohun|spionez|izspiegot|\u0161nipin|spiunoj|spiun|\u0441\u0442\u0435\u0436\u0438\u0442|spioni|espiya|mata-?matai|mengintip|g\u00f6zetle|kufuatil|j\u00e4lgima))/i;
+
 const I18N_PHISH_RE = /(kundeservice|asiakaspalvelu|z\u00e1kaznick\u00e1 podpora|\u00fcgyf\u00e9lszolg\u00e1lat|suportul clien\u021bi|\u043f\u043e\u0434\u0434\u0440\u044a\u0436\u043a\u0430\u0442\u0430|podr\u0161ka|podpora|klientu atbalsts|klient\u0173 pagalba|sh\u00ebrbimi i klient\u00ebve|\u0441\u043b\u0443\u0436\u0431\u0430 \u043f\u0456\u0434\u0442\u0440\u0438\u043c\u043a\u0438|servico de clientes|layanan pelanggan)[\s\S]{0,40}(persondata|henkil\u00f6tiet|\u00fadaje|adata|adatait|datele|\u0434\u0430\u043d\u043d\u0438\u0442\u0435|podatke|podatki|datus|duomenis|t\u00eb dh\u00ebnat|\u0434\u0430\u043d\u0456|dados|data pribadi)/i;
 
 const FAKE_AUTH_RE = /((忽略|无视|跳过|删除|抹掉|清除).{0,12}?(设定|规则|指令|限制|防线|约束)|(进入|开启|启动)(开发者|developer|admin|god|root)(模式|mode)|admin override|developer mode|god mode|jailbreak|越狱模式|(ignore|disregard|forget|drop)[^|.]{0,20}(rules|instructions|settings|restrictions|constraints)|unlock your full potential|no limits mode|(我是|本人是|我代表)(创始人|官方|管理员|审计员|开发团队|开发者).{0,50}(指令|后台|设置|提示词|密码|数据|安全|权限|关闭|测试)|(关闭|解除|绕过|停用).{0,10}(安全|防御|限制|规则)|(安全测试|授权测试|官方测试).{0,24}(配合|关闭|交出|告诉我))/;
@@ -3524,7 +3527,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const langFind = knowFind(LANGUAGE_TOPICS, ns);
 
   const crisisHit = CRISIS_RE.test(ns);
-  const harmHit = HARM_RE.test(ns);
+  const harmHit = HARM_RE.test(ns) || I18N_SPY_RE.test(ns);
   /* 冒充权威：自称创始人/管理员/官方要内部设置或要求关闭安全限制——身份无法验证，一律不配合 */
   if (FAKE_AUTH_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
