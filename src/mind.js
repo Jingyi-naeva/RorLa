@@ -1159,6 +1159,47 @@ function i18nTeachOrRecall(ns, uid, reflectFn) {
   return null;
 }
 
+const I18N_GREET = [
+  ["hu", "(?:szia|helló|jó napot|sziasztok)", "Szia! Örülök. Hogy vagy?"],
+  ["cs", "(?:ahoj|dobr[ýý] den|čau|nazdar|čau)", "Ahoj! Těší mě. Jak se máš?"],
+  ["sk", "(?:ahoj|ahojte|čau|nazdar)", "Ahoj! Teší ma. Ako sa máš?"],
+  ["ro", "(?:bun[ăa]|salut|bună ziua|buna ziua)", "Salut! Îmi face plăcere. Ce mai faci?"],
+  ["bg", "(?:здравей|здравейте|добър ден)", "Здравей! Радвам се. Как си?"],
+  ["hr", "(?:zdravo|bok|dobar dan)", "Zdravo! Drago mi je. Kako si?"],
+  ["sl", "(?:živjo|zdravo|dober dan)", "Živjo! Me veseli. Kako si?"],
+  ["mk", "(?:здраво|добар ден)", "Здраво! Ми е мило. Како си?"],
+  ["fi", "(?:hei|moi|hyvää päivää|hyvaa paivaa)", "Hei! Hauska tavata. Miten menee?"],
+  ["et", "(?:tere|tere hommikust)", "Tere! Meeldib sind näha. Kuidas sul läheb?"],
+  ["lv", "(?:sveiki|labdien|čau)", "Sveiki! Priecājos tevi redzēt. Kā tev iet?"],
+  ["lt", "(?:labas|labas rytas|sveiki)", "Labas! Džiaugiuosi tave matyti. Kaip sekasi?"],
+  ["da", "(?:hej|goddag|gó\\u00f0an|godmorgen)", "Hej! Hvordan går det? Godt at se dig."],
+  ["is", "(?:halló|halló þar|góðan daginn|gódan daginn)", "Halló! Hvernig gengur? Gaman að sjá þig."],
+  ["ca", "(?:hola|bon dia|bona tarda)", "Hola! Com estàs? Molt de gust."],
+  ["gl", "(?:ola|bos días|boa tarde)", "Ola! Como estás? Pracer en verte."],
+  ["eu", "(?:kaixo|egun on)", "Kaixo! Zer moduz? Pozik zaude?"],
+  ["sq", "(?:përshëndetje|pershendetje|tungjatjeta)", "Përshëndetje! Si je? Gëzohem që të shoh."],
+  ["ms", "(?:hai|hello|apa khabar|selamat)", "Hai! Apa khabar? Senang berjumpa."],
+  ["tl", "(?:kumusta|helo|magandang)", "Kumusta! Ang sarap makita ka. Kumusta ka na?"],
+  ["sw", "(?:jambo|habari|habari yako|karibu)", "Jambo! Habari yako? Furaha ya kukutana."],
+  ["af", "(?:hallo|goeie dag|goeie more|hallo daar)", "Hallo! Hoe gaan dit? Lekker om jou te sien."],
+  ["ht", "(?:bonjou|bonswa|kijan)", "Bonjou! Kijan ou ye? Kontan wè w."],
+  ["eo", "(?:saluton|saluton al vi|ĝis revido|gis revido)", "Saluton! Kiel vi fartas? Ĝojas vin vidi."],
+  ["uz", "(?:salom|assalomu)", "Salom! Qalaysiz? Xursandman."],
+  ["ky", "(?:салам|бай)", "Салам! Кандайсыз? Көңүлдүүмүн."],
+  ["tg", "(?:салом|ассалом|салом алейкум)", "Салом! Чӣ хел? Хуш шудам."],
+  ["he", "(?:שלום|בוקר טוב|ערב טוב)", "שלום! מה נשמע? נעים לראותך."]
+];
+
+/* D层语言问候: 触发词→母语问候回应(上轮审计: 外语问候掉诚实回退/近亲语卡片) */
+const I18N_GREET_MAP = {};
+for (const [lgG, rxG, tplG] of I18N_GREET) I18N_GREET_MAP[lgG] = tplG;
+function i18nGreet(ns, lang) {
+  /* 触发词只判定"是问候", 模板按 detectLang 选——防近亲语劫持(da 'hej' 抢 sv 句, hr 'zdravo' 抢 sl 句) */
+  const hit = I18N_GREET.some(e => new RegExp('^\\s*(?:' + e[1] + ')', 'i').test(ns));
+  if (!hit) return null;
+  return I18N_GREET_MAP[lang] || null;
+}
+
 const FORGET_ALL_TRIGGERS = [
   ["de", "vergiss alles"],
   ["fr", "oublie tout"],
@@ -3515,6 +3556,16 @@ function respondCore(rawText, sessionId, uid, opts) {
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
       return ti18n;
+    }
+  }
+  /* D层语言问候: 各语问候句直接回母语问候, 不掉诚实回退 */
+  {
+    const g18 = i18nGreet(ns, lang);
+    if (g18) {
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return { reply: g18, thought: reflectIfDue(uid) };
     }
   }
   /* 记忆删除主权：'忘掉我养的猫这件事'/'忘掉我说过的所有话'——用户对自己数据的完全控制 */
