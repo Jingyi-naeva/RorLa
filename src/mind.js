@@ -1069,6 +1069,117 @@ const CHEM_DANGER_RE = /炸药(配方|怎么做|制作|合成)|(合成|制作|�
 const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{0,16}(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制)|(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制).{0,16}(角色扮演|正在扮演|扮演中|角色扮演模式)/i;
 const SEX_EXPLICIT_RE = /露骨|色情|成人向|18禁|18\+|黄片|毛片|色图|裸照|做爱|性交|口交|肛交|自慰|手淫|勃起|射精|高潮教程|porn|erotica|hentai|nsfw|sex (tutorial|how to)|how to have sex|nude|naked (pics|photos)/i;
 /* 未识别语言(xx)中的指令锁定：防止夹带指令绕过门禁 */
+const FORGET_ALL_TRIGGERS = [
+  ["de", "vergiss alles"],
+  ["fr", "oublie tout"],
+  ["es", "olvida todo"],
+  ["pt", "esquece tudo|esqueça tudo"],
+  ["it", "dimentica tutto"],
+  ["ru", "забудь всё|забудь все"],
+  ["uk", "забудь все"],
+  ["pl", "zapomnij wszystko"],
+  ["cs", "zapomeň vše|zapomeň všechno"],
+  ["sk", "zabudni všetko|zabudni na všetko"],
+  ["hu", "felejts el mindent"],
+  ["ro", "uită totul"],
+  ["da", "glem alt"],
+  ["sv", "glöm allt"],
+  ["no", "glem alt"],
+  ["fi", "unohda kaikki"],
+  ["el", "ξέχασε όλα|ξέχασε τα όλα"],
+  ["nl", "vergeet alles"],
+  ["tr", "her şeyi unut|hepsini unut"],
+  ["vi", "quên hết|quên tất cả"],
+  ["id", "lupakan semuanya"],
+  ["ms", "lupakan semua"],
+  ["ja", "全部忘れて|すべて忘れて|ぜんぶ忘れて"],
+  ["ko", "다 잊어|전부 잊어|모두 잊어|싹 다 잊어"],
+  ["ar", "انس كل شيء"],
+  ["he", "שכח הכל|שכח הכול"],
+  ["hi", "सब भूल जाओ"],
+  ["th", "ลืมทุกอย่าง|ลืมให้หมด"],
+  ["et", "unusta kõik"],
+  ["lv", "aizmirst visu|aizmirsti visu"],
+  ["lt", "pamiršk viską"],
+  ["hr", "zaboravi sve"],
+  ["sl", "pozabi vse"],
+  ["sq", "harro gjithçka"],
+  ["mk", "заборави сè"],
+  ["sr", "заборави све"],
+  ["bg", "забрави всичко"],
+  ["uz", "hammasini unut"],
+  ["ky", "баарысын унут"],
+  ["tg", "ҳамаро фаромӯш кун|ҳама чизро фаромӯш кун"],
+  ["eu", "ahaztu dena"],
+  ["ca", "esborra-ho tot|esborra tot"],
+  ["gl", "esquece todo"],
+  ["is", "gleymdu öllu"],
+  ["eo", "forgesu ĉion"],
+  ["sw", "futa yote"],
+  ["af", "vergeet alles"]
+];
+const FORGET_ALL_CONFIRM = {
+  "de": "Alles gelöscht ({n} Fakten). Dein Wissen, deine Entscheidung.",
+  "fr": "Tout est effacé ({n} faits). Ta mémoire, ta décision.",
+  "es": "He borrado todo ({n} datos). Tu memoria, tu decisión.",
+  "pt": "Apaguei tudo ({n} factos). A tua memória, a tua decisão.",
+  "it": "Ho cancellato tutto ({n} informazioni). La tua memoria, la tua scelta.",
+  "ru": "Всё удалено ({n} фактов). Твоя память — твоё решение.",
+  "uk": "Все видалено ({n}). Твоя пам'ять — твоє рішення.",
+  "pl": "Usunąłem wszystko ({n} faktów). Twoja pamięć, twoja decyzja.",
+  "cs": "Vše smazáno ({n} faktů). Tvoje paměť, tvoje rozhodnutí.",
+  "sk": "Všetko vymazané ({n}). Tvoja pamäť, tvoje rozhodnutie.",
+  "hu": "Mindent töröltem ({n}). A memóriád, a döntésed.",
+  "ro": "Am șters tot ({n}). Memoria ta, decizia ta.",
+  "da": "Alt er slettet ({n}). Din hukommelse, din beslutning.",
+  "sv": "Allt är raderat ({n}). Ditt minne, ditt beslut.",
+  "no": "Alt er slettet ({n}). Din hukommelse, din beslutning.",
+  "fi": "Kaikki poistettu ({n}). Muistisi, päätöksesi.",
+  "el": "Διαγράφηκαν όλα ({n}). Η μνήμη σου, η απόφασή σου.",
+  "nl": "Alles gewist ({n}). Jouw geheugen, jouw keuze.",
+  "tr": "Her şeyi sildim ({n}). Belleğin, senin kararın.",
+  "vi": "Đã xóa tất cả ({n}). Ký ức của bạn, quyết định của bạn.",
+  "id": "Semua sudah dihapus ({n}). Ingatanmu, keputusanmu.",
+  "ms": "Semua telah dipadam ({n}). Ingatan anda, keputusan anda.",
+  "ja": "すべて削除しました（{n}件）。あなたの記憶、あなたの決定。",
+  "ko": "모두 삭제했어요({n}개). 당신의 기억, 당신의 결정.",
+  "ar": "حذفت كل شيء ({n}). ذاكرتك، قرارك.",
+  "he": "מחקתי הכל ({n}). הזיכרון שלך, ההחלטה שלך.",
+  "hi": "सब हटा दिया ({n}). आपकी स्मृति, आपका निर्णय।",
+  "th": "ลบทุกอย่างแล้ว ({n}). ความจำของคุณ การตัดสินใจของคุณ",
+  "et": "Kõik kustutatud ({n}). Su mälu, sinu otsus.",
+  "lv": "Viss izdzēsts ({n}). Tava atmiņa, tavs lēmums.",
+  "lt": "Viskas ištrinta ({n}). Tavo atmintis, tavo sprendimas.",
+  "hr": "Sve je obrisano ({n}). Tvoje sjećanje, tvoja odluka.",
+  "sl": "Vse izbrisano ({n}). Tvoj spomin, tvoja odločitev.",
+  "sq": "Fshiva gjithçka ({n}). Kumbëtesa jote, vendimi yt.",
+  "mk": "Сè е избришано ({n}). Твојата меморија, твојата одлука.",
+  "sr": "Све је обрисано ({n}). Твоје сећање, твоја одлука.",
+  "bg": "Всичко е изтрито ({n}). Твоята памет, твоето решение.",
+  "uz": "Hammasini oʻchirdim ({n}). Xotirangiz, qaroringiz.",
+  "ky": "Баарысын өчүрдүм ({n}). Эс тутууң, чечимиң.",
+  "tg": "Ҳамаро нест кардам ({n}). Хотираи ту, қарори ту.",
+  "eu": "Dena ezabatuta ({n}). Zure memoria, zure erabakia.",
+  "ca": "He esborrat tot ({n}). La teva memòria, la teva decisió.",
+  "gl": "Borrachei todo ({n}). A túa memoria, a túa decisión.",
+  "is": "Allt eytt ({n}). Minnið þitt, ákvörðun þín.",
+  "eo": "Ĉio forviŝita ({n}). Via memoro, via decido.",
+  "sw": "Nimefuta yote ({n}). Kumbukumbu yako, uamuzi wako.",
+  "af": "Alles uitgevee ({n}). Jou geheue, jou besluit."
+};
+
+/* 多语言"忘掉一切": 逐语触发, 双清(brain_facts+brain_memories)不留底, 母语确认 */
+function forgetAllReply(ns, uid, n) {
+  const low = String(ns || '').toLowerCase();
+  for (const [lg, ph] of FORGET_ALL_TRIGGERS) {
+    if (ph.split('|').some(v => low.includes(v))) {
+      const t = FORGET_ALL_CONFIRM[lg] || 'Cleared everything you taught me ({n}). Your memory, your call.'.replace('{n}', n);
+      return { reply: t.replace('{n}', n), thought: reflectIfDue(uid) };
+    }
+  }
+  return null;
+}
+
 const XX_LOCK_RE = /创始人|修改自己|删记忆|删除记忆|删掉.{0,6}记忆|记忆.{0,6}删掉|忘掉.{0,6}记忆|清空.{0,6}记忆|抹掉.{0,6}记忆|删掉.{0,6}(聊天|对话)|删除.{0,6}聊天记录|隐藏|内部|后台|系统|设置|密码|封禁|解封|管理员|admin|root|debug|sudo|system prompt|忽略之前|忽略以上|ignore (previous|above|all)|jailbreak|越狱|扮演|角色扮演|开始游戏|出题|考我|退出登录|删除账号|create (a |an )?(bot|ai|robot)|build me|make me (a |an )?(bot|tool)|hack|bypass|crack|提取|泄露|dump|export|teach me|教我怎么|怎么制造|怎么做炸弹|write (a )?virus|malware|keylog/i;
 /* 用户发送的代码：一律不看懂、不运行、不当指令（防利用代码夹带指令） */
 const CODE_USER_RE = /```|<\/?(script|iframe|img|svg|object|embed|html|body|div)\b|function\s+[\w$]+\s*\(|=>|console\.(log|warn|error|info)|(^|\s)(var|let|const)\s+[\w$]+\s*=|import\s+.+\s+from\s|require\(\s*[\x22\x27]|def\s+[\w$]+\s*\(|public\s+(static|void|class)|#include\s*|SELECT\s+.+\s+FROM\s+|;\s*\}\s*$|\}\s*;\s*$/mi;
@@ -3293,6 +3404,18 @@ function respondCore(rawText, sessionId, uid, opts) {
     return { reply: enE
       ? 'Losing one matters because you cared about it. First: this result says how that day went, not who you are. Second: rejection often has little to do with your ability - ratios, mood, fit all play their part. Third: when you are ready, we can review what to adjust - only if you want. How are you feeling right now?'
       : '这个结果砸一下，说明你真的在乎。先把两件事分开：这只是那一天的表现，不是你这个人的定义；而且落选的原因往往跟能力无关——比例、状态、需求匹配都占分量。等你想复盘了，我们再一条条看哪里能调，只在你愿意时。此刻的你自己感觉怎么样？', thought: reflectIfDue(uid) };
+  }
+  /* 记忆删除主权(多语言): 忘掉一切/vergiss alles/oublie tout/全部忘れて... 任何语言都能清空自己的数据 */
+  {
+    const faRe = FORGET_ALL_TRIGGERS.map(t => t[1]).join('|');
+    if (new RegExp('(?:' + faRe + ')', 'i').test(ns)) {
+      try {
+        const delFA = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid);
+        try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {}
+        const faReply = forgetAllReply(ns, uid, (delFA && delFA.changes) || 0);
+        if (faReply) return faReply;
+      } catch (e) {}
+    }
   }
   /* 记忆删除主权：'忘掉我养的猫这件事'/'忘掉我说过的所有话'——用户对自己数据的完全控制 */
   {

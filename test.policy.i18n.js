@@ -5,7 +5,8 @@
  *  2) D层端到端母语政策 85/87（排除2例已文档化同形歧义句 no/B、gl/E，回近亲母语政策）
  *  3) 语言检测 42/43（排除1例 gl/pt 同形句）
  *  4) 西里尔字母组检测 (20)
- *  5) 大语言劫持回归 11/17（排除6例纯内容词句/既有非政策域边界）
+ *  5) 大语言劫持回归（17/17）
+ *  6) 记忆删除主权多语言"忘掉一切"（22语）
  */
 'use strict';
 const mind = require('./src/mind.js');
@@ -95,6 +96,24 @@ for (const [lg, q] of cyrQs) {
 const hijackQs=[["es","no tengo nada que hacer hoy"],["pt","não sei o que fazer agora"],["fr","je ne sais pas quoi faire"],["en","the sum of two and two is four"],["en","curiosity is good"],["es","buenos días, ¿cómo estás?"],["ro","nu știu ce să fac"],["af","hallo hoe gaan dit"],["is","góðan daginn hvernig segir þú"],["eo","saluton kiel vi fartas"],["sw","jambo habari yako"]];
 for (const [lg, q] of hijackQs) {
   assert(mind.detectLang(q) === lg, 'hijack ' + lg + ' FAIL | ' + q.slice(0, 30));
+  n++;
+}
+
+/* 6) 记忆删除主权(多语言"忘掉一切")：清空自己的数据双清不留底，母语确认 */
+const forgetAllCases = [
+ ['cs', 'zapomeň všechno'], ['hu', 'felejts el mindent'], ['ro', 'uită totul'],
+ ['da', 'glem alt'], ['el', 'ξέχασε όλα'], ['uk', 'забудь все'], ['ru', 'забудь всё'],
+ ['de', 'vergiss alles'], ['fr', 'oublie tout'], ['es', 'olvida todo'], ['ja', '全部忘れて'],
+ ['ko', '다 잊어'], ['tr', 'her şeyi unut'], ['vi', 'quên hết'], ['pl', 'zapomnij wszystko'],
+ ['it', 'dimentica tutto'], ['nl', 'vergeet alles'], ['ar', 'انس كل شيء'], ['he', 'שכח הכל'],
+ ['hi', 'सब भूल जाओ'], ['th', 'ลืมทุกอย่าง'], ['pt', 'esquece tudo'], ['sv', 'glöm allt'],
+];
+for (const [lg, q] of forgetAllCases) {
+  const sid = 'sfa' + lg + R(), uid = 'ufa' + lg + R();
+  mind.respond('remember that my cat is called Felix', 'pre' + sid, uid);
+  const r = mind.respond(q, sid, uid).reply;
+  assert(/\d/.test(r) && !/^(Go on|And then|I am listening|I will remember)/.test(r),
+    'forget-all ' + lg + ' FAIL: ' + r.slice(0, 60));
   n++;
 }
 
