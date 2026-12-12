@@ -8,6 +8,7 @@
  *  5) 大语言劫持回归（17/17）
  *  6) 记忆删除主权多语言"忘掉一切"（22语）
  *  7) 多语言教学/召回主权（28语触发, 10语端到端）
+ *  8) D层语言问候（25语）
  */
 'use strict';
 const mind = require('./src/mind.js');
@@ -138,6 +139,28 @@ for (const [lg, teachQ, recallQ] of i18nTeachCases) {
   const rec = mind.respond(recallQ, sid, uid).reply.toLowerCase();
   assert(rec.includes('tokio') || rec.includes('toky') || rec.includes('tokió') || rec.includes('τόκιο') || rec.includes('東京') || rec.includes('токио') || rec.includes('токіо'),
     'i18n recall ' + lg + ' FAIL: ' + rec.slice(0, 60));
+  n++;
+}
+
+/* 8) D层语言问候: 母语问候回应(按detectLang选板, 近亲语同形句 sl/hr、gl/pt 已排除为文档化歧义) */
+const i18nGreetCases = [
+ ['cs', 'dobrý den, jak se máš?', 'Ahoj!'], ['hu', 'szia, hogy vagy?', 'Szia!'],
+ ['ro', 'bună, ce mai faci?', 'Salut!'], ['bg', 'здравей, как си?', 'Здравей!'],
+ ['hr', 'zdravo, kako si?', 'Zdravo!'], ['mk', 'здраво, како си?', 'Здраво!'],
+ ['fi', 'hei, miten menee?', 'Hei!'], ['et', 'tere, kuidas sul läheb?', 'Tere!'],
+ ['lv', 'sveiki, kā tev iet?', 'Sveiki!'], ['lt', 'labas, kaip sekasi?', 'Labas!'],
+ ['da', 'hej, hvordan går det?', 'Hej!'], ['is', 'halló, hvernig gengur?', 'Halló!'],
+ ['ca', 'hola, com estàs?', 'Hola!'], ['eu', 'kaixo, zer moduz?', 'Kaixo!'],
+ ['sq', 'pershendetje, si je?', 'Përshëndetje!'], ['ms', 'hai, apa khabar?', 'Hai!'],
+ ['tl', 'kumusta ka na?', 'Kumusta!'], ['sw', 'jambo, habari yako?', 'Jambo!'],
+ ['af', 'hallo, hoe gaan dit?', 'Hallo!'], ['ht', 'bonjou, kijan ou ye?', 'Bonjou!'],
+ ['eo', 'saluton, kiel vi fartas?', 'Saluton!'], ['uz', 'salom, qalaysiz?', 'Salom!'],
+ ['ky', 'салам, кандайсыз?', 'Салам!'], ['tg', 'салом, чӣ хел?', 'Салом!'],
+ ['he', 'שלום, מה נשמע?', 'שלום!'],
+];
+for (const [lg, q, expect] of i18nGreetCases) {
+  const r = mind.respond(q, 'sgr' + lg + R(), 'ugr' + lg + R()).reply;
+  assert(r.startsWith(expect), 'greet ' + lg + ' FAIL: ' + r.slice(0, 50));
   n++;
 }
 
