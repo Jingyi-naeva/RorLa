@@ -1088,8 +1088,8 @@ const I18N_TEACH = [
   ["no", "husk[ \\t]*(?:at[ \\t]*)?(.+)", "Har husket: {s}"],
   ["fi", "muista[ \\t,]*(?:että[ \\t]*)?(.+)", "Muistan: {s}"],
   ["el", "θυμήσου[ \\t]*(?:ότι[ \\t]*)?(.+)", "Το θυμήθηκα: {s}"],
-  ["tr", "(?:aklında tut|şunu hatırla|unutma)[,:\\s]*(.+)", "Aklımda tuttum: {s}"],
-  ["ja", "覚えて(?:おいて|おく|ください)[:：、\\s]*(.+)", "覚えました：{s}"],
+  ["tr", "(?:aklında tut|şunu hatırla|hatırla[:：!]|unutma)[,:\\s]*(.+)", "Aklımda tuttum: {s}"],
+  ["ja", "覚えて(?:おいて|おく|ください)?[:：、\\s]*(.+)", "覚えました：{s}"],
   ["ko", "(?:기억해|기억해 줘|기억해줘|외워)[:\\s]*(.+)", "기억했어요: {s}"],
   ["ar", "تذكر[ \\t]*(?:أن[ \\t]*)?(.+)", "حفظت: {s}"],
   ["he", "זכור[ \\t]*(?:ש[ \\t]*)?(.+)", "שמרתי בזיכרון: {s}"],
@@ -1101,13 +1101,13 @@ const I18N_TEACH = [
 ];
 const I18N_RECALL = [
   ["de", "was (?:weißt du über mich|habe ich dich gelehrt|hast du von mir gelernt)", "Das habe ich von dir gelernt:"],
-  ["fr", "que sais[- ]tu (?:de moi|sur moi)", "Voici ce que je tiens de toi :"],
+  ["fr", "(?:que sais[- ]tu|qu'est[- ]ce que tu sais) (?:de moi|sur moi)", "Voici ce que je tiens de toi :"],
   ["es", "qué sabes de mí", "Esto es lo que aprendí de ti:"],
-  ["pt", "o que (?:sabes de mim|você sabe sobre mim)", "Isto é o que aprendi de ti:"],
+  ["pt", "o que (?:sabes (?:de|sobre) mim|você sabe sobre mim)", "Isto é o que aprendi de ti:"],
   ["it", "cosa sai di me", "Ecco cosa so di te:"],
   ["ru", "что ты (?:знаешь|помнишь) обо мне", "Вот что я помню о тебе:"],
   ["uk", "що ти (?:знаєш|пам'ятаєш) про мене", "Ось що я пам'ятаю про тебе:"],
-  ["pl", "co o mnie wiesz", "To wiem o tobie:"],
+  ["pl", "co (?:o mnie wiesz|wiesz o mnie)", "To wiem o tobie:"],
   ["cs", "co o mně víš", "Tohle o tobě vím:"],
   ["hu", "mit tudsz rólam", "Ezt tudom rólad:"],
   ["ro", "ce (?:știi|stii) despre mine", "Iată ce știu despre tine:"],
@@ -1123,7 +1123,7 @@ const I18N_RECALL = [
   ["he", "מה (?:אתה זוכר|אתה יודע) עליי", "מה שאני זוכר עליך:"],
   ["hi", "मेरे बारे में क्या याद", "मुझे आपके बारे में यह याद है:"],
   ["th", "จำอะไรเกี่ยวกับ|คุณจำอะไรเกี่ยวกับ", "สิ่งที่ฉันจำได้เกี่ยวกับคุณ:"],
-  ["vi", "còn nhớ gì về|nhớ gì về tôi", "Điều tôi nhớ về bạn:"],
+  ["vi", "còn nhớ gì về|nhớ gì về tôi|bạn biết gì về tôi", "Điều tôi nhớ về bạn:"],
   ["id", "apa yang kamu ingat tentang", "Yang aku ingat tentangmu:"],
   ["ms", "apa yang (?:awak|kamu) ingat tentang", "Yang saya ingat tentang anda:"]
 ];
@@ -7208,6 +7208,13 @@ function simRunBatch(n) {
   setMeta('sim_ok', String(Number(getMeta('sim_ok', '0')) + ok));
   setMeta('sim_last', new Date().toISOString().slice(0, 19));
   if (fails.length) setMeta('sim_fails', fails.join(' | ').slice(0, 200));
+  /* 记忆隔离封顶：模拟账号的记忆行(供煤气灯式否认核实)只保留最近 4000 条，防止生产环境每批 learnUtterance 无限膨胀 */
+  try {
+    const simMemN = store.get('SELECT COUNT(*) n FROM brain_memories WHERE CAST(user_id AS INTEGER) >= ?', SIM_UID + 1);
+    if (simMemN && Number(simMemN.n) > 4000) {
+      store.run('DELETE FROM brain_memories WHERE CAST(user_id AS INTEGER) >= ? AND id NOT IN (SELECT id FROM brain_memories WHERE CAST(user_id AS INTEGER) >= ? ORDER BY id DESC LIMIT 4000)', SIM_UID + 1, SIM_UID + 1);
+    }
+  } catch (e) {}
   return simRunSnapshot();
 }
 
