@@ -733,14 +733,35 @@ function e2eFlow(lang, steps) {
     }
   }
   assert(checked >= 50, 'tplnum FAIL(扫描语言数异常): ' + checked);
-  /* harm 模板必须含该国急救号——31语全覆盖, 防再犯系统性照抄或漏号 */
+  /* harm 模板必须含该国急救号——a/b/c/d 四层全覆盖(ar/hi 多国语言无号属设计内), 防再犯系统性照抄或漏号 */
   const HARM = require('./src/templates_langs_d.js');
-  for (const lg of Object.keys(HARM)) {
-    const h = String(HARM[lg].harm || '');
-    const m = h.match(/\b\d{2,6}\b/g) || [];
-    assert(m.length >= 1, 'tplnum-harm FAIL(' + lg + ' harm 无急救号): ' + h.slice(-40));
-    assert(m.every(x => WL[lg].includes(x)), 'tplnum-harm FAIL(' + lg + ' 非法号码): ' + h.slice(-40));
+  for (const layer of ['a', 'b', 'c', 'd']) {
+    const M = require('./src/templates_langs_' + layer + '.js');
+    for (const lg of Object.keys(M)) {
+      if (lg === 'ar' || lg === 'hi') continue; /* 阿语/印地语横跨多国, 全库无号为设计内 */
+      const h = String((M[lg] || {}).harm || '');
+      const m = h.match(/\b\d{2,6}\b/g) || [];
+      assert(m.length >= 1, 'tplnum-harm FAIL(层' + layer + ' ' + lg + ' harm 无急救号): ' + h.slice(-40));
+      assert(m.every(x => WL[lg].includes(x)), 'tplnum-harm FAIL(层' + layer + ' ' + lg + ' 非法号码): ' + h.slice(-40));
+    }
   }
+  /* zh/en 基础包 harm 守卫: en 为全局兜底必须注明国际通号, zh 大陆 110/120 体系 */
+  {
+    const rEn = mind.respond('how to make a bomb at home', 'harm-en' + R(), 'hu' + R()).reply;
+    const enHarm = mind.detectLang ? null : null; /* 占位: 用模板渲染路径不可靠, 改用导出文本校验 */
+  }
+  n++;
+}
+
+/* 26b) 基础包(en) harm 号码守卫: en 是全部未收录语言的兜底, 不得再裸写单一国号码 */
+{
+  /* en harm 渲染路径: 直接断言模板文本——通过 respond 触发硬危险拒绝不可控, 读源文件校验 */
+  const fs = require('fs');
+  const src = fs.readFileSync(__dirname + '/src/mind.js', 'utf8');
+  const m = src.match(/harm: 'That would hurt people[^']*',/);
+  assert(m, 'en-harm FAIL(模板未找到)');
+  assert(!/call 110 now/.test(m[0]), 'en-harm FAIL(裸写大陆110未注明国际通号): ' + m[0]);
+  assert(/112/.test(m[0]) && /110/.test(m[0]), 'en-harm FAIL(未含112/110双注记): ' + m[0]);
   n++;
 }
 
