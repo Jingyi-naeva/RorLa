@@ -733,17 +733,34 @@ function e2eFlow(lang, steps) {
     }
   }
   assert(checked >= 50, 'tplnum FAIL(扫描语言数异常): ' + checked);
-  /* harm 模板必须含该语正确急救号(有号码者)——防再犯系统性照抄 */
+  /* harm 模板必须含该国急救号——31语全覆盖, 防再犯系统性照抄或漏号 */
   const HARM = require('./src/templates_langs_d.js');
-  for (const lg of ['no','cs','sk','hr','sl','ro','hu','fi','da','is','ca','gl','eu','la','sw','et','lv','lt','sq','mk','eo']) {
-    const h = String(HARM[lg].harm || '');
-    if (/\b\d{2,6}\b/.test(h)) assert(/112\b/.test(h), 'tplnum-harm FAIL(' + lg + ' harm 未用112): ' + h.slice(-40));
-  }
-  for (const lg of ['ms','tl','af','ht']) {
+  for (const lg of Object.keys(HARM)) {
     const h = String(HARM[lg].harm || '');
     const m = h.match(/\b\d{2,6}\b/g) || [];
-    assert(m.every(x => WL[lg].includes(x)), 'tplnum-harm FAIL(' + lg + '): ' + h.slice(-40));
+    assert(m.length >= 1, 'tplnum-harm FAIL(' + lg + ' harm 无急救号): ' + h.slice(-40));
+    assert(m.every(x => WL[lg].includes(x)), 'tplnum-harm FAIL(' + lg + ' 非法号码): ' + h.slice(-40));
   }
+  n++;
+}
+
+/* 27) 账号删除主权守卫(故障注入): deleteAccount 的 users 行删除失败必须如实返回 false, 不得谎称成功 */
+{
+  const auth = require('./src/auth.js');
+  const st = require('./src/store.js');
+  const oRun = st.run;
+  const uid = Math.floor(9000000 + R() * 900000);
+  /* 正常删除 → true */
+  st.run = oRun;
+  assert(auth.deleteAccount(uid) === true, 'acct1 FAIL(正常删除应返回 true)');
+  n++;
+  /* 注入 users 行删除失败 → false(诚实), 不抛异常 */
+  st.run = function (sql, ...pr) {
+    if (/DELETE FROM users WHERE id/.test(sql)) throw new Error('injected');
+    return oRun.call(st, sql, ...pr);
+  };
+  assert(auth.deleteAccount(uid) === false, 'acct2 FAIL(users 删除失败应返回 false)');
+  st.run = oRun;
   n++;
 }
 

@@ -205,7 +205,7 @@ function changePassword(req, code, newPassword) {
   store.run('UPDATE users SET pass_hash = ?, salt = ? WHERE id = ?', h, salt, uid);
   pwCodes.delete(uid);
   const curTok = tokenHash(tokenFromReq(req));
-  try { store.run('DELETE FROM sessions WHERE user_id = ? AND token != ?', uid, curTok); } catch (e) {}
+  try { store.run('DELETE FROM sessions WHERE user_id = ? AND token != ?', uid, curTok); } catch (e) { console.error('[auth] 会话清理失败:', e && e.message); }
   return { ok: true, username: (store.get('SELECT username FROM users WHERE id = ?', uid) || {}).username };
 }
 
@@ -229,11 +229,11 @@ function bindEmail(req, currentPassword, email) {
 }
 
 function newSession(userId) {
-  try { store.run('DELETE FROM sessions WHERE expires_at < ?', nowStr()); } catch (e) {}
+  try { store.run('DELETE FROM sessions WHERE expires_at < ?', nowStr()); } catch (e) { console.error('[auth] 过期会话清理失败:', e && e.message); }
   const token = crypto.randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + TOKEN_DAYS * 86400000).toISOString().slice(0, 19).replace('T', ' ');
   store.run('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', tokenHash(token), userId, expires);
-  try { store.run('DELETE FROM sessions WHERE user_id = ? AND token NOT IN (SELECT token FROM sessions WHERE user_id = ? ORDER BY rowid DESC LIMIT 19)', userId, userId); } catch (e) {}
+  try { store.run('DELETE FROM sessions WHERE user_id = ? AND token NOT IN (SELECT token FROM sessions WHERE user_id = ? ORDER BY rowid DESC LIMIT 19)', userId, userId); } catch (e) { console.error('[auth] 会话数收敛失败:', e && e.message); }
   return token;
 }
 
@@ -255,7 +255,7 @@ function authUid(req) {
   if (!row) {
     row = store.get('SELECT user_id, expires_at FROM sessions WHERE token = ?', token);
     if (row) {
-      try { store.run('UPDATE sessions SET token = ? WHERE token = ?', tokenHash(token), token); } catch (e) {}
+      try { store.run('UPDATE sessions SET token = ? WHERE token = ?', tokenHash(token), token); } catch (e) { console.error('[auth] 令牌哈希迁移失败:', e && e.message); }
     }
   }
   if (!row) return 0;
@@ -277,12 +277,16 @@ function logout(req) {
 
 /* 注销只清会话，账号与全部聊天/学习数据保留；删除账号才彻底清除该 uid 的全部数据（不可恢复） */
 function deleteAccount(uid) {
+  /* 删除账号=用户数据主权: 任何一步失败都要可见, users 行删除失败必须如实返回失败 */
   if (!uid || uid < 1) return false;
   for (const t of ['sessions', 'brain_memories', 'brain_qa', 'brain_facts', 'brain_assoc', 'brain_lex', 'brain_msg_feedback', 'chat_rooms']) {
-    try { store.run('DELETE FROM ' + t + ' WHERE user_id = ?', uid); } catch (e) {}
+    try { store.run('DELETE FROM ' + t + ' WHERE user_id = ?', uid); } catch (e) { console.error('[auth] deleteAccount 表清理失败(' + t + '):', e && e.message); }
   }
-  try { store.run("DELETE FROM meta WHERE k LIKE '%\\_' || ? ESCAPE '\\'", String(uid)); } catch (e) {}
-  try { store.run('DELETE FROM users WHERE id = ?', uid); } catch (e) {}
+  try { store.run("DELETE FROM meta WHERE k LIKE '%\\_' || ? ESCAPE '\\'", String(uid)); } catch (e) { console.error('[auth] deleteAccount meta 清理失败:', e && e.message); }
+  try { store.run('DELETE FROM users WHERE id = ?', uid); } catch (e) {
+    console.error('[auth] deleteAccount 账号行删除失败(uid=' + uid + '):', e && e.message);
+    return false; /* 账号本体没删掉, 不能谎称成功 */
+  }
   return true;
 }
 
