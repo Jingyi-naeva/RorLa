@@ -43,7 +43,7 @@ const GUEST_TABLES = ['brain_memories', 'brain_qa', 'brain_facts', 'brain_assoc'
 function purgeGuestUids(uids) {
   for (const t of GUEST_TABLES) {
     for (const u of uids) {
-      try { store.run('DELETE FROM ' + t + ' WHERE user_id = ?', u); } catch (e) {}
+      try { store.run('DELETE FROM ' + t + ' WHERE user_id = ?', u); } catch (e) { console.error('[server] 访客数据清理失败(' + t + '):', e && e.message); }
     }
   }
 }
@@ -57,7 +57,7 @@ function purgeStaleGuests() {
 }
 function purgeAllGuestData() {
   for (const t of GUEST_TABLES) {
-    try { store.run('DELETE FROM ' + t + ' WHERE user_id >= ?', GUEST_MIN); } catch (e) {}
+    try { store.run('DELETE FROM ' + t + ' WHERE user_id >= ?', GUEST_MIN); } catch (e) { console.error('[server] 访客批量清理失败(' + t + '):', e && e.message); }
   }
 }
 function resolveUid(req) {
@@ -214,7 +214,7 @@ async function handleApi(req, res, urlPath, uid, ip, qs) {
   if (urlPath === '/api/account' && req.method === 'DELETE') {
     /* 删除账号：仅限已登录的真实账号，彻底删除该 uid 全部数据（不可恢复） */
     if (!uid || uid >= GUEST_MIN) return json(res, 401, { error: 'login required' });
-    auth.deleteAccount(uid);
+    if (!auth.deleteAccount(uid)) return json(res, 500, { error: '删除没有完成——存储出了点问题，账号数据可能还在，请重试 / the delete did not finish, data may still exist, please retry' });
     auth.logout(req);
     return json(res, 200, { ok: true });
   }
