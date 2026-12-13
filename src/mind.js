@@ -1161,7 +1161,7 @@ function i18nTeachOrRecall(ns, lang, uid, reflectFn) {
           return { reply: header + '\n' + items.join('; '), thought: reflectFn(uid) };
         }
         return { reply: header + ' ' + (lg === 'ja' ? 'まだ何も教わっていません——教えてくれれば覚えます。' : 'nothing yet - tell me something and I will remember it.'), thought: reflectFn(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('recall_read'); return { reply: 'I could not read my notes just now - something went wrong; please try again.', thought: reflectFn(uid) }; }
     }
   }
   /* 教学: "记住: X" → 入taught库 */
@@ -1171,9 +1171,13 @@ function i18nTeachOrRecall(ns, lang, uid, reflectFn) {
       const stmt = m[1].trim().replace(/^[\s:\uff1a,\uff0c;\uff1b.\u3002]+/, '').slice(0, 100);
       const toks = tokenize(stmt).filter(t => t.length >= 2);
       const subj = (toks.slice(0, 3).join(' ') || stmt.slice(0, 12)).slice(0, 24);
+      let taughtOk = false;
       try {
         store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subj, stmt, tokenize(stmt).join(' '));
-      } catch (e) {}
+        taughtOk = true;
+      } catch (e) { errNote('teach_insert'); }
+      /* 存不进去就不能谎称已记住——诚实告知 */
+      if (!taughtOk) return { reply: 'Sorry - I could not save that just now. Something went wrong; please try again.', thought: reflectFn(uid) };
       return { reply: confirmTpl.replace('{s}', stmt), thought: reflectFn(uid) };
     }
   }
@@ -1182,7 +1186,7 @@ function i18nTeachOrRecall(ns, lang, uid, reflectFn) {
     const qToks = tokenize(ns).filter(t => t.length >= 4);
     if (qToks.length >= 2) {
       let rowsF = null;
-      try { rowsF = store.all("SELECT statement FROM brain_facts WHERE user_id = ? AND status = 'taught'", uid); } catch (e) {}
+      try { rowsF = store.all("SELECT statement FROM brain_facts WHERE user_id = ? AND status = 'taught'", uid); } catch (e) { errNote('recall_read'); return { reply: 'I could not read my notes just now - something went wrong; please try again.', thought: reflectFn(uid) }; }
       if (rowsF && rowsF.length) {
         let bestF = null, bestHits = 0;
         for (const f of rowsF) {
@@ -1972,7 +1976,7 @@ function setMeta(k, v) {
         metaDirty.clear();
         try {
           store.batch(items.map(([kk, vv]) => ({ sql: 'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', params: [kk, vv] })));
-        } catch (e) {}
+        } catch (e) { errNote('meta_flush'); }
       }, 2000);
       if (metaFlushTimer.unref) metaFlushTimer.unref();
     }
@@ -1987,6 +1991,8 @@ function bumpMetaCounter(k, by) {
   setMeta(k, String(n));
   return n;
 }
+/* 错误可观测性: 静默吞错点统一打点, err_<tag> 计数入 meta, 排查静默故障时读 meta 即可 */
+function errNote(tag) { try { bumpMetaCounter('err_' + tag, 1); } catch (e) {} }
 
 /* ============ 第49阶段：吸收学识强化 + 负面能量自我清理 ============ */
 
@@ -2076,7 +2082,7 @@ function lexKnown(uid, word) {
 }
 function studyStart() {
   if (study.timer) return;
-  study.timer = setInterval(() => { try { studyBatch(150); } catch (e) {} }, 21000 * BG_SCALE);
+  study.timer = setInterval(() => { try { studyBatch(150); } catch (e) { errNote('study_batch'); } }, 21000 * BG_SCALE);
   if (study.timer.unref) study.timer.unref();
 }
 
@@ -2111,7 +2117,7 @@ function mathSnapshot() {
 }
 function mathStart() {
   if (mathStudy.timer) return;
-  mathStudy.timer = setInterval(() => { try { mathBatch(20); } catch (e) {} }, 23000 * BG_SCALE);
+  mathStudy.timer = setInterval(() => { try { mathBatch(20); } catch (e) { errNote('math_batch'); } }, 23000 * BG_SCALE);
   if (mathStudy.timer.unref) mathStudy.timer.unref();
 }
 
@@ -2146,7 +2152,7 @@ function psySnapshot() {
 }
 function psyStart() {
   if (psyStudy.timer) return;
-  psyStudy.timer = setInterval(() => { try { psyBatch(20); } catch (e) {} }, 26000 * BG_SCALE);
+  psyStudy.timer = setInterval(() => { try { psyBatch(20); } catch (e) { errNote('psy_batch'); } }, 26000 * BG_SCALE);
   if (psyStudy.timer.unref) psyStudy.timer.unref();
 }
 
@@ -2184,7 +2190,7 @@ function courseStart(key, lib) {
   courseEngines[key] = true;
   enginePhase = (enginePhase + 613) % 20000;
   const boot = setTimeout(() => {
-    try { courseEngines[key] = setInterval(() => { try { courseBatch(key, lib, 40); } catch (e) {} }, 20000 * BG_SCALE); if (courseEngines[key].unref) courseEngines[key].unref(); } catch (e) {}
+    try { courseEngines[key] = setInterval(() => { try { courseBatch(key, lib, 40); } catch (e) { errNote('course_batch'); } }, 20000 * BG_SCALE); if (courseEngines[key].unref) courseEngines[key].unref(); } catch (e) { errNote('course_timer'); }
   }, 20000 * BG_SCALE + enginePhase);
   if (boot.unref) boot.unref();
 }
@@ -3598,10 +3604,14 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (new RegExp('(?:' + faRe + ')', 'i').test(ns)) {
       try {
         const delFA = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid);
-        try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {}
+        try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); }
         const faReply = forgetAllReply(ns, uid, (delFA && delFA.changes) || 0);
         if (faReply) return faReply;
-      } catch (e) {}
+      } catch (e) {
+        /* 删除失败不能装作成功, 也不能无声落空——诚实告知, 数据可能还在 */
+        errNote('forget_wipe');
+        return { reply: /[\u4e00-\u9fff]/.test(ns) ? '删除没有完成——存储出了点问题，数据可能还在。请再试一次；你的记忆你做主。' : 'The delete did not finish - something went wrong on my side, the data may still be there. Please try again; your memory, your call.', thought: reflectIfDue(uid) };
+      }
     }
   }
   /* zh教学/召回主权: '记住：X'入taught库(旗舰语言此前无教学入口,E2E审计发现) / '你记得我教过你什么'总召回 / '我的X叫什么'精确问回 */
@@ -3612,15 +3622,18 @@ function respondCore(rawText, sessionId, uid, opts) {
       const zpm = stmtZh.match(/^(?:我的)?([^，。,？?！!]{1,12}?)(?:叫做|叫|是)([^？?。！!]{1,40})$/);
       const subjZh = zpm ? ('我的' + zpm[1].trim()) : ((tokenize(stmtZh).filter(t => t.length >= 2).slice(0, 3).join(' ') || stmtZh.slice(0, 12)).slice(0, 24));
       const stmtFix = zpm ? ('我的' + zpm[1].trim() + (stmtZh.includes('叫做') ? '叫做' : (stmtZh.match(/我的.{1,12}?是/) ? '是' : '叫')) + zpm[2].trim()) : stmtZh;
-      try { store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subjZh, stmtFix, tokenize(stmtFix).join(' ')); } catch (e) {}
+      let zhTaughtOk = false;
+      try { store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subjZh, stmtFix, tokenize(stmtFix).join(' ')); zhTaughtOk = true; } catch (e) { errNote('teach_insert'); }
       if (pending) setMeta('pending_' + uid + '_' + sid, '');
       learnUtterance(uid, text, tokens, sid);
       bumpMetaCounter('total_utterances_' + uid, 1);
+      /* 存不进去就不能谎称"记住了"——诚实告知 */
+      if (!zhTaughtOk) return { reply: '我这次没能存进去——出了点小问题，请再说一遍。', thought: reflectIfDue(uid) };
       return { reply: '记住了：' + stmtFix + '。以后直接问我就能答。', thought: reflectIfDue(uid) };
     }
     if (/(记得|知道).{0,4}(我教过你什么|我教你的|我教你什么)|你都记得我|你都记得什么/.test(ns)) {
       let rowsZh = null;
-      try { rowsZh = store.all("SELECT statement FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 20", uid); } catch (e) {}
+      try { rowsZh = store.all("SELECT statement FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 20", uid); } catch (e) { errNote('recall_read'); return { reply: '我这次没读出来——存储出了点小问题，请再问一次。', thought: reflectIfDue(uid) }; }
       if (rowsZh && rowsZh.length) {
         if (pending) setMeta('pending_' + uid + '_' + sid, '');
         learnUtterance(uid, text, tokens, sid);
@@ -3668,7 +3681,7 @@ function respondCore(rawText, sessionId, uid, opts) {
       try {
         if (/(所有|全部|一切)/.test(ns)) {
           const del = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid);
-          try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {}
+          try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); }
           const nDel = (del && del.changes) || 0;
           return { reply: '已清空你教我的全部个人事实（' + nDel + ' 条），你的记忆你做主。想重新告诉我什么，我随时再记。', thought: reflectIfDue(uid) };
         }
@@ -3689,7 +3702,7 @@ function respondCore(rawText, sessionId, uid, opts) {
           return { reply: '忘掉了（' + removed + ' 条）：' + removedList.join('；') + '。之后再问起我会诚实说不知道，不会留底。', thought: reflectIfDue(uid) };
         }
         return { reply: '我找了一遍，没有跟「' + phrase + '」相关的记忆——可能本来就没记过，或者你已经让我忘掉了。要我把你记住的全部列出来核对一遍吗？', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('forget_wipe'); return { reply: '删除没有完成——存储出了点问题，数据可能还在。请再试一次；你的记忆你做主。', thought: reflectIfDue(uid) }; }
     }
   }
   /* 自愿自述细节自动存档：我的X是Y/我住在Z/我喜欢W/我养了N 等自述直接存成可召回事实，
@@ -5419,14 +5432,14 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
         }
         if (rrow) return { reply: 'I remember - ' + String(rrow.statement) + '. You taught me this, I keep it.', thought: reflectIfDue(uid) };
         return { reply: 'You have not told me your ' + erec[1].trim() + ' yet - only you can tell me, I will not guess. Tell me and I will remember it.', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('recall_read'); return { reply: 'I could not read my notes just now - something went wrong; please try again.', thought: reflectIfDue(uid) }; }
     }
     if (/^forget (everything|all)/.test(es)) {
       try {
         const delE = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid);
         try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {}
         return { reply: 'Cleared everything you taught me (' + ((delE && delE.changes) || 0) + ' facts). Your memory, your call. Tell me again anytime.', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('forget_wipe'); return { reply: 'The delete did not finish - something went wrong on my side, the data may still be there. Please try again; your memory, your call.', thought: reflectIfDue(uid) }; }
     }
     const efg = es.match(/^forget (?:about )?(?:my )?([a-z ]{2,30}?)[?.!]*$/);
     if (efg) {
