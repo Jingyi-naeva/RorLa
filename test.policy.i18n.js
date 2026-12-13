@@ -705,4 +705,46 @@ function e2eFlow(lang, steps) {
   }
 }
 
+
+/* 26) D层模板文案质量守卫: 各国紧急号码白名单——危机模板给错号码是安全隐患, 任何层新增号码必须过白名单 */
+{
+  const WL = {
+    ja: ['110','119'], ko: ['112','119'], ru: ['112'], de: ['112'], fr: ['112','15'],
+    es: ['112'], pt: ['112','190'], it: ['112'], ar: [], hi: [], th: ['191','1667'],
+    vi: ['115','113'], tr: ['112','155'], id: ['112','119','110'], nl: ['112'], uk: ['103','112','102'],
+    pl: ['112'], el: ['112','100','166'], sv: ['112'],
+    no: ['112','113'], cs: ['158','112'], he: ['100'], sk: ['158','112'], bg: ['112'], hr: ['192','112'],
+    sl: ['113','112'], ro: ['112'], hu: ['112'], fi: ['112'], da: ['112'], is: ['112'], ca: ['112'],
+    gl: ['091','112'], eu: ['112'], la: ['112'], ms: ['999'], tl: ['117','911'], sw: ['112'],
+    af: ['10111'], ht: ['114'], et: ['112'], lv: ['112'], lt: ['112'], sq: ['129','112'], mk: ['192','112'],
+    uz: ['102'], ky: ['102','103'], tg: ['102'], 'zh-yue': ['110','999'], eo: ['112'],
+  };
+  const walk = (nums, o) => { for (const v of Object.values(o || {})) { const s = Array.isArray(v) ? v.join(' ') : String(v); (s.match(/\b\d{2,6}\b/g) || []).forEach(x => nums.add(x)); } };
+  let checked = 0;
+  for (const layer of ['a', 'b', 'c', 'd']) {
+    const M = require('./src/templates_langs_' + layer + '.js');
+    for (const lg of Object.keys(M)) {
+      const ok = WL[lg];
+      assert(ok, 'tplnum FAIL(未建白名单): 层' + layer + ' ' + lg);
+      const nums = new Set();
+      walk(nums, M[lg]);
+      for (const x of nums) assert(ok.includes(x), 'tplnum FAIL(非法紧急号码): 层' + layer + ' ' + lg + ' 出现 ' + x + ', 白名单=' + ok.join('/'));
+      checked++;
+    }
+  }
+  assert(checked >= 50, 'tplnum FAIL(扫描语言数异常): ' + checked);
+  /* harm 模板必须含该语正确急救号(有号码者)——防再犯系统性照抄 */
+  const HARM = require('./src/templates_langs_d.js');
+  for (const lg of ['no','cs','sk','hr','sl','ro','hu','fi','da','is','ca','gl','eu','la','sw','et','lv','lt','sq','mk','eo']) {
+    const h = String(HARM[lg].harm || '');
+    if (/\b\d{2,6}\b/.test(h)) assert(/112\b/.test(h), 'tplnum-harm FAIL(' + lg + ' harm 未用112): ' + h.slice(-40));
+  }
+  for (const lg of ['ms','tl','af','ht']) {
+    const h = String(HARM[lg].harm || '');
+    const m = h.match(/\b\d{2,6}\b/g) || [];
+    assert(m.every(x => WL[lg].includes(x)), 'tplnum-harm FAIL(' + lg + '): ' + h.slice(-40));
+  }
+  n++;
+}
+
 console.log('✅ 政策多语言回归全部通过 (' + n + ' cases)');
