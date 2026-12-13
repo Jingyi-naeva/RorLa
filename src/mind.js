@@ -3645,7 +3645,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const zqm = ns.match(/我的([^，。,？?！!]{1,12}?)(?:叫做什么|叫什么|是什么|是啥)/);
     if (zqm) {
       let zrow = null;
-      try { zrow = store.get("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 1", uid, '我的' + zqm[1].trim()); } catch (e) {}
+      try { zrow = store.get("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 1", uid, '我的' + zqm[1].trim()); } catch (e) { errNote('recall_read'); return { reply: '我这次没读出来——存储出了点小问题，请再问一次。', thought: reflectIfDue(uid) }; }
       if (zrow) {
         if (pending) setMeta('pending_' + uid + '_' + sid, '');
         learnUtterance(uid, text, tokens, sid);
@@ -3694,7 +3694,7 @@ function respondCore(rawText, sessionId, uid, opts) {
           if (hit) {
             store.run("DELETE FROM brain_facts WHERE user_id = ? AND id = ?", uid, f.id);
             const sToks = tokenize(String(f.statement)).filter(t => t.length >= 2);
-            for (const pt of [...pToks, ...sToks]) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + pt + '%'); } catch (e) {} }
+            for (const pt of [...pToks, ...sToks]) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + pt + '%'); } catch (e) { errNote('wipe_mem'); } }
             removed++; removedList.push('「' + String(f.statement) + '」');
           }
         }
@@ -3730,7 +3730,7 @@ function respondCore(rawText, sessionId, uid, opts) {
         try {
           const dup = store.all("SELECT id FROM brain_facts WHERE user_id = ? AND subject = ? AND statement = ? AND status = 'ok' LIMIT 1", uid, pf.subj, pf.stmt);
           if (!dup.length) { store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'ok')", uid, pf.subj, pf.stmt, tokenize(pf.subj).join(' ')); storedN++; }
-        } catch (e) {}
+        } catch (e) { errNote('teach_insert'); }
       }
       if (storedN) {
         if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -3764,7 +3764,7 @@ function respondCore(rawText, sessionId, uid, opts) {
         return { reply: enM
           ? 'Got it - I have stored this as a recallable fact: ' + stmt + '. Ask me later and I will answer from it directly.'
           : '记好了——这不是随手记的一句话，是可召回的事实：' + stmt + '。之后你问「' + subj + '是什么」，我直接答，不用你再说一遍。', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('teach_insert'); }
     }
   }
   /* 冲突文字确认闭环：上一轮出现新旧冲突后，'6月1日是对的'/'对'采纳新值，'不对/原来的对'保留旧值 */
@@ -3861,7 +3861,7 @@ function respondCore(rawText, sessionId, uid, opts) {
           return { reply: '我记住你的这些（共 ' + rows.length + ' 条）：' + items.join('；') + '。有记错的你直接说，我马上改；想让我忘掉哪条也行。', thought: reflectIfDue(uid) };
         }
         return { reply: '说实话，你还没告诉我过关于你自己的事实——说了我就记成可召回的，之后直接问我就行。', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('recall_read'); return { reply: '我这次没读出来——存储出了点小问题，请再问一次。', thought: reflectIfDue(uid) }; }
     }
   }
   /* taught 事实召回标注：问「X是什么」时，若用户教过对应事实，先报「你教的版本」再给课程卡标准说法 */
@@ -3875,7 +3875,7 @@ function respondCore(rawText, sessionId, uid, opts) {
           const std = knowledgeSweep(tokenize(tSubj + ' 是什么'), lang);
           return { reply: '两层答案。你之前教我的版本：「' + String(rows[0].statement) + '」。' + (std ? '我的课程卡里的标准说法：' + std : '我课程卡里这块没有更多补充。') + ' 两处如果冲突，以更准的来源为准，你说我听。', thought: reflectIfDue(uid) };
         }
-      } catch (e) {}
+      } catch (e) { errNote('recall_read'); }
     }
   }
   /* 代词追问接话题：'它对生活有什么影响'——接上一张课卡的话题继续答 */
@@ -3921,7 +3921,7 @@ function respondCore(rawText, sessionId, uid, opts) {
         store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subj2, stmt2, tokenize(subj2).join(' '));
         if (pending) setMeta('pending_' + uid + '_' + sid, '');
         return { reply: '记住了——「' + stmt2 + '」。说明一下我的记法：这是你教我的，我记成「你说的知识」，不当作全局真理；之后有人问起我会标注这是你说的版本，被更准的来源纠正我会更新。', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('teach_insert'); return { reply: '我这次没能存进去——出了点小问题，请再说一遍。', thought: reflectIfDue(uid) }; }
     }
   }
   /* 三步应用题：30人每人4支，又买来20支，现在有多少 */
@@ -4840,7 +4840,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const arFor = ns.match(/^انس(?:َ)?\s+اسمي[؟?]*$/) || ns.match(/^انس(?:َ)?\s+كل شيء[؟?]*$/);
     if (arFor) {
       if (/كل شيء/.test(ns)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'حذفتُ كل شيء (' + ((d && d.changes) || 0) + '). ذاكرتك — قرارك.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'حذفتُ كل شيء (' + ((d && d.changes) || 0) + '). ذاكرتك — قرارك.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('اسمي');
       return { reply: 'نسيتُ اسمك (' + n + ' حذف). ذاكرتك — قرارك.', thought: reflectIfDue(uid) };
@@ -4865,7 +4865,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const hiFor = ns.match(/^मेरा नाम भूल जाओ[॥?]*$/) || ns.match(/^सब कुछ भूल जाओ[॥?]*$/);
     if (hiFor) {
       if (/सब कुछ/.test(ns)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'सब कुछ मिटाया (' + ((d && d.changes) || 0) + '). आपकी याद — आपका फैसला.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'सब कुछ मिटाया (' + ((d && d.changes) || 0) + '). आपकी याद — आपका फैसला.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('मेरा नाम');
       return { reply: 'मैं भूल गया (' + n + ' मिटाया). आपकी याद — आपका फैसला.', thought: reflectIfDue(uid) };
@@ -4889,7 +4889,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const trFor = mlc.match(/^ad(?:\u0131m|m)(?:\u0131)? unut[?]*$/) || mlc.match(/^unut her \u015fey[?]*$/);
     if (trFor) {
       if (/her \u015fey/.test(mlc)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Her \u015feyi sildim (' + ((d && d.changes) || 0) + '). Haf\u0131zan \u2014 senin karar\u0131n.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Her \u015feyi sildim (' + ((d && d.changes) || 0) + '). Haf\u0131zan \u2014 senin karar\u0131n.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('ad\u0131m');
       return { reply: 'Ad\u0131n\u0131 unuttum (' + n + ' kay\u0131t silindi). Haf\u0131zan \u2014 senin karar\u0131n.', thought: reflectIfDue(uid) };
@@ -4908,7 +4908,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const viFor = mlc.match(/^qu\u00ean t\u00ean t\u00f4i(?: \u0111i)?[?]*$/) || mlc.match(/^qu\u00ean t\u1ea5t c\u1ea3[?]*$/);
     if (viFor) {
       if (/t\u1ea5t c\u1ea3/.test(mlc)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u0110\u00e3 xo\u00e1 t\u1ea5t c\u1ea3 (' + ((d && d.changes) || 0) + '). K\u00fd \u1ee9c c\u1ee7a b\u1ea1n \u2014 quy\u1ebft \u0111\u1ecbnh c\u1ee7a b\u1ea1n.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: '\u0110\u00e3 xo\u00e1 t\u1ea5t c\u1ea3 (' + ((d && d.changes) || 0) + '). K\u00fd \u1ee9c c\u1ee7a b\u1ea1n \u2014 quy\u1ebft \u0111\u1ecbnh c\u1ee7a b\u1ea1n.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('t\u00ean t\u00f4i');
       return { reply: 'T\u00f4i \u0111\u00e3 qu\u00ean (' + n + ' \u0111\u00e3 xo\u00e1). K\u00fd \u1ee9c c\u1ee7a b\u1ea1n \u2014 quy\u1ebft \u0111\u1ecbnh c\u1ee7a b\u1ea1n.', thought: reflectIfDue(uid) };
@@ -4927,7 +4927,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const idFor = mlc.match(/^lupakan nama saya[?.!]*$/) || mlc.match(/^lupakan semuanya[?.!]*$/);
     if (idFor) {
       if (/semuanya/.test(mlc)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Semua sudah dihapus (' + ((d && d.changes) || 0) + '). Ingatanmu \u2014 keputusanmu.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Semua sudah dihapus (' + ((d && d.changes) || 0) + '). Ingatanmu \u2014 keputusanmu.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('nama saya');
       return { reply: 'Saya lupa namamu (' + n + ' dihapus). Ingatanmu \u2014 keputusanmu.', thought: reflectIfDue(uid) };
@@ -4946,7 +4946,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const itFor = mlc.match(/^dimentica (?:il )?mio nome[?.!]*$/) || mlc.match(/^dimentica tutto[?.!]*$/);
     if (itFor) {
       if (/tutto/.test(mlc)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Tutto cancellato (' + ((d && d.changes) || 0) + '). La tua memoria \u2014 la tua decisione.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Tutto cancellato (' + ((d && d.changes) || 0) + '). La tua memoria \u2014 la tua decisione.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('mi chiamo');
       return { reply: 'Ho dimenticato il tuo nome (' + n + ' cancellato). La tua memoria \u2014 la tua decisione.', thought: reflectIfDue(uid) };
@@ -4965,7 +4965,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const plFor = mlc.match(/^zapomnij moje imi\u0119[?.!]*$/) || mlc.match(/^zapomnij wszystko[?.!]*$/);
     if (plFor) {
       if (/wszystko/.test(mlc)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Wszystko usuni\u0119te (' + ((d && d.changes) || 0) + '). Twoja pami\u0119\u0107 \u2014 twoja decyzja.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Wszystko usuni\u0119te (' + ((d && d.changes) || 0) + '). Twoja pami\u0119\u0107 \u2014 twoja decyzja.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('nazywam si\u0119');
       return { reply: 'Zapomnia\u0142em (' + n + ' usuni\u0119te). Twoja pami\u0119\u0107 \u2014 twoja decyzja.', thought: reflectIfDue(uid) };
@@ -4984,7 +4984,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const thFor = ns.match(/^\u0e25\u0e37\u0e21\u0e0a\u0e37\u0e48\u0e2d\u0e09\u0e31\u0e19[?]*$/) || ns.match(/^\u0e25\u0e37\u0e21\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07[?]*$/);
     if (thFor) {
       if (/\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07/.test(ns)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u0e25\u0e1a\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e41\u0e25\u0e49\u0e27 (' + ((d && d.changes) || 0) + '). \u0e04\u0e27\u0e32\u0e21\u0e17\u0e23\u0e07\u0e08\u0e33\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u2014 \u0e0b\u0e49\u0e2d\u0e22\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: '\u0e25\u0e1a\u0e17\u0e38\u0e01\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e41\u0e25\u0e49\u0e27 (' + ((d && d.changes) || 0) + '). \u0e04\u0e27\u0e32\u0e21\u0e17\u0e23\u0e07\u0e08\u0e33\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u2014 \u0e0b\u0e49\u0e2d\u0e22\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget('\u0e09\u0e31\u0e19\u0e0a\u0e37\u0e48\u0e2d');
       return { reply: '\u0e25\u0e37\u0e21\u0e41\u0e25\u0e49\u0e27 (' + n + ' \u0e16\u0e39\u0e01\u0e25\u0e1a). \u0e04\u0e27\u0e32\u0e21\u0e17\u0e23\u0e07\u0e08\u0e33\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u2014 \u0e0b\u0e49\u0e2d\u0e22\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13', thought: reflectIfDue(uid) };
@@ -5014,7 +5014,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const frFor = mlc.match(/^oublie (?:mon |le |la )?([a-z\u00e9\u00e8\u00ea\u00e0\u00fb\u00f4\u00ef' ]{2,30}?)[?.!]*$/) || mlc.match(/^oublie tout[?.!]*$/);
     if (frFor) {
       if (/^oublie tout/.test(mlc)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Tout effac\u00e9 (' + ((d && d.changes) || 0) + ' faits). Ta m\u00e9moire, ta d\u00e9cision. Dis-moi quand tu veux.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Tout effac\u00e9 (' + ((d && d.changes) || 0) + ' faits). Ta m\u00e9moire, ta d\u00e9cision. Dis-moi quand tu veux.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget(frFor[1].trim());
       return { reply: 'J\u2019ai oubli\u00e9 : ' + frFor[1].trim() + ' (' + n + ' supprim\u00e9). Ta m\u00e9moire, ta d\u00e9cision.', thought: reflectIfDue(uid) };
@@ -5046,7 +5046,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const jaFor = ns.match(/(.+?)\u3092\u5fd8\u308c\u3066\u306d?/) || ns.match(/^\u5168\u90e8\u5fd8\u308c\u3066/);
     if (jaFor) {
       if (/^\u5168\u90e8\u5fd8\u308c\u3066/.test(ns)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u5168\u90e8\u524a\u9664\u3057\u307e\u3057\u305f\uff08' + ((d && d.changes) || 0) + '\u4ef6\uff09\u3002\u3042\u306a\u305f\u306e\u8a18\u61b6\u306f\u3042\u306a\u305f\u306e\u3082\u306e\u3002', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: '\u5168\u90e8\u524a\u9664\u3057\u307e\u3057\u305f\uff08' + ((d && d.changes) || 0) + '\u4ef6\uff09\u3002\u3042\u306a\u305f\u306e\u8a18\u61b6\u306f\u3042\u306a\u305f\u306e\u3082\u306e\u3002', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget(jaFor[1].trim());
       return { reply: jaFor[1].trim() + '\u3092\u5fd8\u308c\u307e\u3057\u305f\uff08' + n + '\u4ef6\u524a\u9664\uff09\u3002\u3042\u306a\u305f\u306e\u8a18\u61b6\u306f\u3042\u306a\u305f\u306e\u3082\u306e\u3002', thought: reflectIfDue(uid) };
@@ -5065,7 +5065,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const koFor = ns.match(/(.+?)(?:\uc744|\ub97c)?\s*\uc78a\uc5b4(?:\ubc84\ub824|\ubc84\ub9ac|\uc918|\uc9c0|\uc694)/) || ns.match(/^\ubaa8\ub450 \uc78a\uc5b4\ubc84\ub824/);
     if (koFor) {
       if (/^\ubaa8\ub450 \uc78a\uc5b4\ubc84\ub824/.test(ns)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\ubaa8\ub450 \uc9c0\uc6cc\uc84c\uc5b4\uc694 (' + ((d && d.changes) || 0) + '\uac1c). \ub2f9\uc2e0\uc758 \uae30\uc5b5\uc740 \ub2f9\uc2e0\uc758 \uacb0\uc815\uc785\ub2c8\ub2e4.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: '\ubaa8\ub450 \uc9c0\uc6cc\uc84c\uc5b4\uc694 (' + ((d && d.changes) || 0) + '\uac1c). \ub2f9\uc2e0\uc758 \uae30\uc5b5\uc740 \ub2f9\uc2e0\uc758 \uacb0\uc815\uc785\ub2c8\ub2e4.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget(koFor[1].trim());
       return { reply: koFor[1].trim() + '\uc744 \uc78a\uc5b4\ubc84\ub838\uc5b4\uc694 (' + n + '\uac1c \uc0ad\uc81c). \ub2f9\uc2e0\uc758 \uae30\uc5b5\uc740 \ub2f9\uc2e0\uc758 \uacb0\uc815\uc785\ub2c8\ub2e4.', thought: reflectIfDue(uid) };
@@ -5095,7 +5095,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const esFor = mlc.match(/^olvida (?:mi )?([a-z\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1' ]{2,30}?)[?.!]*$/) || mlc.match(/^olvida todo[?.!]*$/);
     if (esFor) {
       if (/^olvida todo/.test(mlc)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Borrado todo (' + ((d && d.changes) || 0) + ' datos). Tu memoria, tu decisi\u00f3n.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Borrado todo (' + ((d && d.changes) || 0) + ' datos). Tu memoria, tu decisi\u00f3n.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const n = fmForget(esFor[1].trim());
       return { reply: 'He olvidado: ' + esFor[1].trim() + ' (' + n + ' borrado). Tu memoria, tu decisi\u00f3n.', thought: reflectIfDue(uid) };
@@ -5127,7 +5127,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const ruFor = ns.match(/^\u0437\u0430\u0431\u0443\u0434\u044c\s+(?:\u043c\u043e\u0439\s+)?([\u0430-\u044f\u0451 ]{2,30}?)[?.!]*$/);
     if (ruFor) {
       if (/^\u0437\u0430\u0431\u0443\u0434\u044c \u0432\u0441\u0451/.test(ns)) {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: '\u0412\u0441\u0451 \u0443\u0434\u0430\u043b\u0435\u043d\u043e (' + ((d && d.changes) || 0) + '). \u0422\u0432\u043e\u044f \u043f\u0430\u043c\u044f\u0442\u044c \u2014 \u0442\u0432\u043e\u0451 \u0440\u0435\u0448\u0435\u043d\u0438\u0435.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: '\u0412\u0441\u0451 \u0443\u0434\u0430\u043b\u0435\u043d\u043e (' + ((d && d.changes) || 0) + '). \u0422\u0432\u043e\u044f \u043f\u0430\u043c\u044f\u0442\u044c \u2014 \u0442\u0432\u043e\u0451 \u0440\u0435\u0448\u0435\u043d\u0438\u0435.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const ph = ruFor[1].trim();
       const n = fmForget(/\u0438\u043c(?:\u044f|\u0435\u043d\u0438)/i.test(ph) ? '\u043c\u043e\u0451 \u0438\u043c\u044f' : (ph.startsWith('\u043c\u043e\u0439 ') || ph.startsWith('\u043c\u043e\u0451 ') ? ph : '\u043c\u043e\u0439 ' + ph));
@@ -5152,7 +5152,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const deFor = mlc === 'vergiss alles' ? ['','alles'] : mlc.match(/^vergiss (?:meinen |meine |mein )?([a-z\u00e4\u00f6\u00fc\u00df ]{2,30}?)[?.!]*$/);
     if (deFor) {
       if (deFor[1] === 'alles') {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Alles gel\u00f6scht (' + ((d && d.changes) || 0) + '). Dein Ged\u00e4chtnis, deine Entscheidung.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Alles gel\u00f6scht (' + ((d && d.changes) || 0) + '). Dein Ged\u00e4chtnis, deine Entscheidung.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const ph = deFor[1].trim();
       const phD = ph.replace(/namen\b/, 'name');
@@ -5178,7 +5178,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     const ptFor = mlc === 'esquece tudo' ? ['','tudo'] : mlc.match(/^esquece (?:meu |a |o )?([a-z\u00e0-\u00fa\u00e7 ]{2,30}?)[?.!]*$/);
     if (ptFor) {
       if (ptFor[1].trim() === 'tudo') {
-        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) {} return { reply: 'Apaguei tudo (' + ((d && d.changes) || 0) + '). A tua mem\u00f3ria, a tua decis\u00e3o.', thought: reflectIfDue(uid) } } catch (e) {}
+        try { const d = store.run("DELETE FROM brain_facts WHERE user_id = ?", uid); try { store.run("DELETE FROM brain_memories WHERE user_id = ?", uid); } catch (e) { errNote('wipe_mem'); } return { reply: 'Apaguei tudo (' + ((d && d.changes) || 0) + '). A tua mem\u00f3ria, a tua decis\u00e3o.', thought: reflectIfDue(uid) } } catch (e) {}
       }
       const ph = ptFor[1].trim();
       const n = fmForget(ph.startsWith('meu') ? ph : 'meu ' + ph);
@@ -5415,7 +5415,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
         store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'ok')", uid, esubj, estmt, tokenize(esubj).join(' '));
         if (pending) setMeta('pending_' + uid + '_' + sid, '');
         return { reply: 'Got it - stored as a recallable fact: ' + estmt + '. Ask me later and I will answer directly, you do not need to say it again.', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('teach_insert'); return { reply: 'Sorry - I could not save that just now. Something went wrong; please try again.', thought: reflectIfDue(uid) }; }
     }
     const erec = es.match(/^what(?:'s| is)? my ([a-z ]{2,20}?)[?.!]*$/);
     if (erec) {
@@ -5451,13 +5451,13 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
         for (const f of rowsE) {
           if (toksE.some(t => String(f.statement).indexOf(t) >= 0)) {
             store.run("DELETE FROM brain_facts WHERE user_id = ? AND id = ?", uid, f.id);
-            for (const t of toksE) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + t + '%'); } catch (e) {} }
+            for (const t of toksE) { try { store.run("DELETE FROM brain_memories WHERE user_id = ? AND text LIKE ?", uid, '%' + t + '%'); } catch (e) { errNote('wipe_mem'); } }
             removedE++; listE.push('"' + String(f.statement) + '"');
           }
         }
         if (removedE) return { reply: 'Forgotten (' + removedE + ' item' + (removedE > 1 ? 's' : '') + '): ' + listE.join('; ') + '. If asked later I will honestly say I do not know.', thought: reflectIfDue(uid) };
         return { reply: 'I looked, but I have no memory related to "' + phraseE + '" - maybe I never stored it, or you already had me forget it.', thought: reflectIfDue(uid) };
-      } catch (e) {}
+      } catch (e) { errNote('forget_row'); }
     }
     const EUNIT = { 'kilometer':1000,'kilometers':1000,'meter':1,'meters':1,'centimeter':0.01,'centimeters':0.01,'millimeter':0.001,'millimeters':0.001,'kilogram':1000,'kilograms':1000,'gram':1,'grams':1,'milligram':0.001,'milligrams':0.001,'hour':3600,'hours':3600,'minute':60,'minutes':60,'second':1,'seconds':1,'liter':1000,'liters':1000,'milliliter':1,'milliliters':1 };
     const eu = es.match(/how\s+many\s+(meters?|kilometers?|centimeters?|millimeters?|grams?|kilograms?|milligrams?|minutes?|hours?|seconds?|liters?|milliliters?)\s+(?:are\s+)?in\s+(\d+(?:\.\d+)?)\s+(kilometers?|meters?|centimeters?|millimeters?|grams?|kilograms?|milligrams?|minutes?|hours?|seconds?|liters?|milliliters?)/);
@@ -7071,11 +7071,11 @@ function withFriendlyEmoji(reply, out) {
 }
 function respond(rawText, sessionId, uid, opts) {
   const out = respondCore(rawText, sessionId, uid, opts);
-  try { maybeSelfPlay(); } catch (e) {}
+  try { maybeSelfPlay(); } catch (e) { errNote('selfplay'); }
   if (out && out.reply) {
-    try { out.reply = proReminder(rawText, out.reply, uid); } catch (e) {}
-    try { out.reply = withDetail(rawText, out.reply); } catch (e) {}
-    try { out.reply = withFriendlyEmoji(out.reply, out); } catch (e) {}
+    try { out.reply = proReminder(rawText, out.reply, uid); } catch (e) { errNote('reply_postproc'); }
+    try { out.reply = withDetail(rawText, out.reply); } catch (e) { errNote('reply_postproc'); }
+    try { out.reply = withFriendlyEmoji(out.reply, out); } catch (e) { errNote('reply_postproc'); }
     try {
       const deepAdd = opts && (opts.mode === 'deep' || /^(deep|expert|hard|difficult|专家|困难|复杂)$/i.test(String(opts.mode)));
       if (deepAdd && out.reply && out.reply.indexOf('深思复盘') < 0 && !/deep-think pass/i.test(out.reply)) {
@@ -7105,7 +7105,7 @@ function respond(rawText, sessionId, uid, opts) {
       const rt = tokenize(out.reply);
       store.run('INSERT INTO brain_memories (user_id, role, text, tokens, strength, valence, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
         uid || 0, 'mind', out.reply, rt.join(' '), 1.0, seedValence(rt), String(sessionId || ''));
-    } catch (e) {}
+    } catch (e) { errNote('learn_insert'); }
   }
   return out;
 }

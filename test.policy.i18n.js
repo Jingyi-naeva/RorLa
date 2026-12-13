@@ -785,4 +785,36 @@ function e2eFlow(lang, steps) {
   n++;
 }
 
+
+/* 28) 吞错收尾守卫(故障注入): zh问回/en remember 教学读或写失败 → 诚实回复, 不谎称 */
+{
+  const store = require('./src/store.js');
+  const oRun = store.run, oGet = store.get;
+  let fail = null;
+  store.run = function (sql, ...pr) {
+    if (fail === 'teach' && /INSERT INTO brain_facts/.test(sql)) throw new Error('injected');
+    return oRun.call(store, sql, ...pr);
+  };
+  store.get = function (sql, ...pr) {
+    if (fail === 'read' && /FROM brain_facts/.test(sql)) throw new Error('injected');
+    return oGet.call(store, sql, ...pr);
+  };
+  {
+    const sid = 'fw2-zq' + R(), uid = 'fwu2' + R();
+    mind.respond('记住：我的猫叫毛毛', sid, uid);
+    fail = 'read';
+    const rep = mind.respond('我的猫叫什么？', sid, uid).reply;
+    assert(/没读出来/.test(rep) && !/毛毛|还没/.test(rep), 'fw2-zq FAIL(问回谎称或落空): ' + rep.slice(0, 60));
+    n++;
+  }
+  {
+    fail = 'teach';
+    const rep = mind.respond('remember: my dog is called Doudou', 'fw2-ten' + R(), 'fwu2' + R()).reply;
+    assert(/could not save/.test(rep) && !/stored|Got it/.test(rep), 'fw2-ten FAIL(教学谎称已存): ' + rep.slice(0, 60));
+    n++;
+  }
+  fail = null;
+  store.run = oRun; store.get = oGet;
+}
+
 console.log('✅ 政策多语言回归全部通过 (' + n + ' cases)');
