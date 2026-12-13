@@ -22,3 +22,5 @@ jobs:
         run: node test.http.js
       - name: Cross-script contamination scan
         run: node tools/scan-cross-script.js
+      - name: Template integrity scan
+        run: node tools/scan-template-integrity.js
