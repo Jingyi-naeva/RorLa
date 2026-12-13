@@ -24,3 +24,5 @@ jobs:
         run: node tools/scan-cross-script.js
       - name: Template integrity scan
         run: node tools/scan-template-integrity.js
+      - name: Boot soak guard
+        run: node tools/soak-boot.js
