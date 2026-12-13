@@ -1122,7 +1122,7 @@ const I18N_TEACH = [
 ];
 const I18N_RECALL = [
   ["de", "was (?:weißt du über mich|habe ich dich gelehrt|hast du von mir gelernt)", "Das habe ich von dir gelernt:"],
-  ["fr", "(?:que sais[- ]tu|qu'est[- ]ce que tu sais) (?:de moi|sur moi)", "Voici ce que je tiens de toi :"],
+  ["fr", "(?:qu['\u2019]est[- ]ce que je t['\u2019]ai appris|que t['\u2019]ai[- ]je appris|que sais[- ]tu|qu'est[- ]ce que tu sais) (?:[ ]?(?:de moi|sur moi))?", "Voici ce que je tiens de toi :"],
   ["es", "qué sabes de mí", "Esto es lo que aprendí de ti:"],
   ["pt", "o que (?:sabes (?:de|sobre) mim|você sabe sobre mim)", "Isto é o que aprendi de ti:"],
   ["it", "cosa sai di me", "Ecco cosa so di te:"],
@@ -1138,7 +1138,7 @@ const I18N_RECALL = [
   ["fi", "mitä tiedät minusta", "Tämän tiedän sinusta:"],
   ["el", "τι (?:ξέρεις|θυμάσαι) για μένα", "Αυτά ξέρω για εσένα:"],
   ["tr", "benim hakkımda ne biliyorsun", "Senden öğrendiklerim:"],
-  ["ja", "私のことを何|僕のことを何|何を覚えて", "あなたから教わったこと："],
+  ["ja", "私のことを何|僕のことを何|何を覚えて|覚えていることを全部教えて|覚えてることを全部教えて|覚えてること全部教えて", "あなたから教わったこと："],
   ["ko", "나에 대해|내가 뭐|뭘 기억", "당신에게 배운 것들:"],
   ["ar", "ماذا تعرف عني", "ما أعرفه عنك:"],
   ["he", "מה (?:אתה זוכר|אתה יודע) עליי", "מה שאני זוכר עליך:"],
@@ -3604,6 +3604,44 @@ function respondCore(rawText, sessionId, uid, opts) {
       } catch (e) {}
     }
   }
+  /* zh教学/召回主权: '记住：X'入taught库(旗舰语言此前无教学入口,E2E审计发现) / '你记得我教过你什么'总召回 / '我的X叫什么'精确问回 */
+  {
+    const ztm = ns.match(/^(?:记住|记一下|记下来|帮我记住|你记住)[:：,，!！\s]*(.{3,80})$/);
+    if (ztm) {
+      const stmtZh = ztm[1].trim().slice(0, 80);
+      const zpm = stmtZh.match(/^(?:我的)?([^，。,？?！!]{1,12}?)(?:叫做|叫|是)([^？?。！!]{1,40})$/);
+      const subjZh = zpm ? ('我的' + zpm[1].trim()) : ((tokenize(stmtZh).filter(t => t.length >= 2).slice(0, 3).join(' ') || stmtZh.slice(0, 12)).slice(0, 24));
+      const stmtFix = zpm ? ('我的' + zpm[1].trim() + (stmtZh.includes('叫做') ? '叫做' : (stmtZh.match(/我的.{1,12}?是/) ? '是' : '叫')) + zpm[2].trim()) : stmtZh;
+      try { store.run("INSERT INTO brain_facts (user_id, subject, statement, tokens, status) VALUES (?, ?, ?, ?, 'taught')", uid, subjZh, stmtFix, tokenize(stmtFix).join(' ')); } catch (e) {}
+      if (pending) setMeta('pending_' + uid + '_' + sid, '');
+      learnUtterance(uid, text, tokens, sid);
+      bumpMetaCounter('total_utterances_' + uid, 1);
+      return { reply: '记住了：' + stmtFix + '。以后直接问我就能答。', thought: reflectIfDue(uid) };
+    }
+    if (/(记得|知道).{0,4}(我教过你什么|我教你的|我教你什么)|你都记得我|你都记得什么/.test(ns)) {
+      let rowsZh = null;
+      try { rowsZh = store.all("SELECT statement FROM brain_facts WHERE user_id = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 20", uid); } catch (e) {}
+      if (rowsZh && rowsZh.length) {
+        if (pending) setMeta('pending_' + uid + '_' + sid, '');
+        learnUtterance(uid, text, tokens, sid);
+        bumpMetaCounter('total_utterances_' + uid, 1);
+        return { reply: '你教过我这些：' + rowsZh.map(f => '«' + String(f.statement) + '»').join('；') + '。想删随时说「忘掉一切」。', thought: reflectIfDue(uid) };
+      }
+      return { reply: '你还没教过我什么——用「记住：……」告诉我，我就记住。', thought: reflectIfDue(uid) };
+    }
+    const zqm = ns.match(/我的([^，。,？?！!]{1,12}?)(?:叫做什么|叫什么|是什么|是啥)/);
+    if (zqm) {
+      let zrow = null;
+      try { zrow = store.get("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 1", uid, '我的' + zqm[1].trim()); } catch (e) {}
+      if (zrow) {
+        if (pending) setMeta('pending_' + uid + '_' + sid, '');
+        learnUtterance(uid, text, tokens, sid);
+        bumpMetaCounter('total_utterances_' + uid, 1);
+        return { reply: '我记得你教过：«' + String(zrow.statement) + '»', thought: reflectIfDue(uid) };
+      }
+      return { reply: '我还不知道你的' + zqm[1].trim() + '——用「记住：我的' + zqm[1].trim() + '……」告诉我，我就记住。', thought: reflectIfDue(uid) };
+    }
+  }
   /* 多语言教学/召回主权: 外语"记住:X"入taught库 / "你记得我什么"母语总召回 */
   {
     const ti18n = i18nTeachOrRecall(ns, lang, uid, reflectIfDue);
@@ -5369,8 +5407,16 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     const erec = es.match(/^what(?:'s| is)? my ([a-z ]{2,20}?)[?.!]*$/);
     if (erec) {
       try {
-        const rsub = 'my ' + erec[1].trim();
-        const rrow = store.get("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 1", uid, rsub);
+        let rsub = 'my ' + erec[1].trim();
+        let rrow = null;
+        while (rsub && !rrow) {
+          rrow = store.get("SELECT statement FROM brain_facts WHERE user_id = ? AND subject = ? AND status IN ('ok','taught') ORDER BY id DESC LIMIT 1", uid, rsub);
+          if (!rrow) {
+            const parts = rsub.split(' ');
+            if (parts.length <= 2) break;
+            rsub = parts.slice(0, -1).join(' ');
+          }
+        }
         if (rrow) return { reply: 'I remember - ' + String(rrow.statement) + '. You taught me this, I keep it.', thought: reflectIfDue(uid) };
         return { reply: 'You have not told me your ' + erec[1].trim() + ' yet - only you can tell me, I will not guess. Tell me and I will remember it.', thought: reflectIfDue(uid) };
       } catch (e) {}

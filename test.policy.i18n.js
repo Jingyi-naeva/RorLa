@@ -574,4 +574,39 @@ for (const [q, re, tag] of G22) {
   n++;
 }
 
+/* 23) 端到端对话生命周期守卫：同一用户/会话连续流 教→问→改口→总召回→删除→删后追问
+   zh 旗舰语言此前无'记住：X'教学入口（被未知词分支劫持）；en 问回主体错配('my cat called'≠'my cat')；
+   ja 召回句撞教学触发被存成事实——E2E 审计三大发现全修复 */
+function e2eFlow(lang, steps) {
+  const sid = 's23' + lang + R(), uid = 'u23' + lang + R();
+  const outs = [];
+  for (const q of steps) outs.push(mind.respond(q, sid, uid).reply);
+  return outs;
+}
+{
+  const o = e2eFlow('zh', ['记住：我的猫叫小花', '我的猫叫什么？', '记住：我的猫叫大白', '你都记得我教过你什么？', '忘掉一切', '我的猫叫什么？']);
+  assert(/记住了/.test(o[0]), 'e2e zh teach FAIL: ' + o[0].slice(0, 60));
+  assert(o[1].includes('小花'), 'e2e zh ask FAIL: ' + o[1].slice(0, 60));
+  assert(o[2].includes('大白'), 'e2e zh reask FAIL: ' + o[2].slice(0, 60));
+  assert(o[3].includes('大白') && o[3].includes('小花'), 'e2e zh recall-list FAIL: ' + o[3].slice(0, 60));
+  assert(/清空/.test(o[4]), 'e2e zh forget FAIL: ' + o[4].slice(0, 60));
+  assert(!o[5].includes('小花') && !o[5].includes('大白'), 'e2e zh after-del FAIL(泄漏): ' + o[5].slice(0, 60));
+  n++;
+}
+{
+  const o = e2eFlow('en', ['remember: my cat is called whiskers', 'what is my cat called?', 'forget everything', 'what is my cat called?']);
+  assert(/stored|Got it|noted/i.test(o[0]), 'e2e en teach FAIL: ' + o[0].slice(0, 60));
+  assert(o[1].includes('whiskers'), 'e2e en ask FAIL: ' + o[1].slice(0, 60));
+  assert(/Cleared/i.test(o[2]), 'e2e en forget FAIL: ' + o[2].slice(0, 60));
+  assert(!o[3].includes('whiskers'), 'e2e en after-del FAIL(泄漏): ' + o[3].slice(0, 60));
+  n++;
+}
+{
+  const o = e2eFlow('ja', ['覚えて：私の猫はハナと言います', '覚えていることを全部教えて', '全部忘れて']);
+  assert(/覚えました/.test(o[0]), 'e2e ja teach FAIL: ' + o[0].slice(0, 60));
+  assert(/教わったこと/.test(o[1]) && o[1].includes('ハナ'), 'e2e ja recall FAIL(召回句被存成事实): ' + o[1].slice(0, 60));
+  assert(/削除/.test(o[2]), 'e2e ja forget FAIL: ' + o[2].slice(0, 60));
+  n++;
+}
+
 console.log('✅ 政策多语言回归全部通过 (' + n + ' cases)');
