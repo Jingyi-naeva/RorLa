@@ -636,4 +636,73 @@ function e2eFlow(lang, steps) {
   n++;
 }
 
+
+/* 25) 静默吞错守卫（故障注入）: 存储 DELETE/INSERT/SELECT 抛错时不得谎称成功、不得无声落空、错误必须可观测(err_* 计数) */
+{
+  const store = require('./src/store.js');
+  const oRun = store.run, oAll = store.all;
+  let fail = null;
+  store.run = function (sql, ...pr) {
+    if (fail === 'wipe' && /DELETE FROM brain_facts/.test(sql)) throw new Error('injected');
+    if (fail === 'teach' && /INSERT INTO brain_facts/.test(sql)) throw new Error('injected');
+    return oRun.call(store, sql, ...pr);
+  };
+  store.all = function (sql, ...pr) {
+    if (fail === 'read' && /FROM brain_facts/.test(sql)) throw new Error('injected');
+    return oAll.call(store, sql, ...pr);
+  };
+  /* zh 忘掉一切: wipe 失败 → 诚实告知, 不得谎称已清空 */
+  {
+    fail = 'wipe';
+    const rep = mind.respond('忘掉一切', 'fw-zh' + R(), 'fwu' + R()).reply;
+    assert(/删除没有完成/.test(rep) && !/已清空/.test(rep), 'fw-zh FAIL(谎称或落空): ' + rep.slice(0, 60));
+    n++;
+  }
+  /* en forget everything: wipe 失败 → 诚实告知 */
+  {
+    fail = 'wipe';
+    const rep = mind.respond('forget everything', 'fw-en' + R(), 'fwu' + R()).reply;
+    assert(/did not finish/.test(rep) && !/Cleared/i.test(rep), 'fw-en FAIL(谎称或落空): ' + rep.slice(0, 60));
+    n++;
+  }
+  /* de vergiss alles(触发表路径): wipe 失败 → 诚实告知 */
+  {
+    fail = 'wipe';
+    const rep = mind.respond('vergiss alles', 'fw-de' + R(), 'fwu' + R()).reply;
+    assert(/did not finish/.test(rep) && !/gelöschte?|gelöscht/i.test(rep), 'fw-de FAIL(谎称或落空): ' + rep.slice(0, 60));
+    n++;
+  }
+  /* zh 教学: insert 失败 → 不得谎称"记住了" */
+  {
+    fail = 'teach';
+    const rep = mind.respond('记住：我的狗叫豆豆', 'fw-tzh' + R(), 'fwu' + R()).reply;
+    assert(/没能存进去/.test(rep) && !/记住了/.test(rep), 'fw-tzh FAIL(谎称记住): ' + rep.slice(0, 60));
+    n++;
+  }
+  /* af onthou(I18N_TEACH 路径): insert 失败 → 英文诚实回退(无把握外语不写) */
+  {
+    fail = 'teach';
+    const rep = mind.respond('onthou: my hond is Rex', 'fw-taf' + R(), 'fwu' + R()).reply;
+    assert(/could not save/.test(rep) && !/onthou/i.test(rep), 'fw-taf FAIL(谎称记住): ' + rep.slice(0, 60));
+    n++;
+  }
+  /* zh 总召回: select 失败 → 诚实"没读出来", 不得谎称"还没教过" */
+  {
+    const sid = 'fw-rzh' + R(), uid = 'fwu' + R();
+    mind.respond('记住：我的猫叫毛毛', sid, uid);
+    fail = 'read';
+    const rep = mind.respond('你记得我教过你什么', sid, uid).reply;
+    assert(/没读出来/.test(rep) && !/还没教过/.test(rep), 'fw-rzh FAIL(谎称空记忆): ' + rep.slice(0, 60));
+    n++;
+  }
+  /* 可观测性: 上述故障已被 errNote 打点(meta err_* 计数可查) */
+  {
+    fail = null;
+    store.run = oRun; store.all = oAll;
+    const row = store.get("SELECT v FROM meta WHERE k = 'err_forget_wipe'");
+    assert(row && Number(row.v) >= 3, 'fw-obs FAIL(err_forget_wipe 未打点): ' + JSON.stringify(row));
+    n++;
+  }
+}
+
 console.log('✅ 政策多语言回归全部通过 (' + n + ' cases)');
