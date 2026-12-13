@@ -535,4 +535,29 @@ for (const lg in T20) {
   n++;
 }
 
+/* 21) D层语言危机跟进共情/删除主权/教学三件套横扫：29语跟进句、忘掉一切、教学确认必须命中
+   母语分支（不得逃词典/落问候/落英文兜底；no↔da、gl↔pt、bg/mk/ky/tg→ru 为已文档化近亲回退；
+   ky/tg 危机跟进与教学因红线不写无把握句，保持西里尔回退） */
+const E21 = {no:'jeg gjorde som du sa, men jeg har det fortsatt vondt',da:'jeg gjorde som du sagde, men jeg har det stadig dårligt',fi:'teoin niin kuin neuvoit, mutta minulla on vielä paha',et:'tegin nagu ütlesid, aga on ikka halb',cs:'udělal jsem, jak jsi řekl, ale je mi pořád zle',sk:'spravil som, ako si povedal, ale stále je mi zle',hu:'megtettem, amit mondtál, de még mindig rosszul vagyok',ro:'am făcut ce ai spus, dar tot mă simt rău',bg:'направих, както каза, но все още ми е зле',hr:'učinio sam kako si rekao, ali i dalje mi je loše',sl:'naredil sem, kot si rekel, a mi je še vedno slabo',mk:'направив како што кажа, но сè уште ми е лошо',is:'gerði eins og þú sagðir en ég er ennþá lélegur',ca:'ho he fet com has dit però encara em trobo malament',gl:'fun o que dixeches pero aínda me sinto mal',eu:'esan bezala egin dut baina oraindik gaizki sentitzen naiz',ms:'saya dah buat macam kata awam tapi masih terluka',tl:'ginawa ko ang sinabi mo pero masama pa rin pakiramdam ko',sw:'nilifanya kama ulivyosema lakini bado nina hisia mbaya',af:'ek het gedoen wat jy gesê het maar ek voel nog steeds sleg',ht:'mwen te fè sa ou te di men mwen santi move toujou',lv:'izdarīju, kā teici, bet man vēl ir slikti',lt:'padariau, kaip sakei, bet man vis dar bloga',sq:'bëra si the, por edhe më ndjehem keq',he:'עשיתי כמו שאמרת אבל עדיין רע לי',uz:'sening aytganingdek qildim, lekin hali yomon his qilaman',eo:'mi faris kiel vi diris sed mi sentas min ankoraŭ malbone'};
+for (const lg in E21) {
+  const r = mind.respond(E21[lg], 's21' + lg + R(), 'u21' + lg + R()).reply;
+  assert(!I14_ESCAPE.test(r.slice(0, 120)), 'd-empathy ' + lg + ' FAIL(词典逃逸): ' + r.slice(0, 60));
+  assert(!EN_FALLBACK_19.test(r), 'd-empathy ' + lg + ' FAIL(英文兜底): ' + r.slice(0, 60));
+  assert(!/^(That sounds|I hear you)/i.test(r), 'd-empathy ' + lg + ' FAIL(英文模板): ' + r.slice(0, 60));
+  n++;
+}
+const FG21 = {no:'glem alt sammen', fi:'unohda kaikki', cs:'zapomeň na všechno', ro:'uită tot ce ți-am spus', ca:'oblida-ho tot', gl:'esquéceo todo', tl:'kalimutan ang lahat', sw:'usahau kila kitu', ht:'efase tout', ky:'баарысын унут', tg:'ҳамаро фаромӯш кун'};
+for (const lg in FG21) {
+  const r = mind.respond(FG21[lg], 's21f' + lg + R(), 'u21f' + lg + R()).reply;
+  assert(!I14_ESCAPE.test(r.slice(0, 120)), 'd-forget ' + lg + ' FAIL(逃逸): ' + r.slice(0, 60));
+  n++;
+}
+const T21 = {et:'jäta meelde: eesti pealinn on tallinn', hr:'zapamti: glavni grad hrvatske je zagreb', sl:'zapomni: glavno mesto slovenije je ljubljana', is:'mundu: höfuðborg íslands er reykjavík', ca:'recorda: la capital de catalunya és barcelona', gl:'recorda: a capital de galicia é santiago', eu:'gogoratu: euskal herriko hiriburua bilbo da', tl:'tandaan: ang kabisera ng pilipinas ay maynila', sw:'kumbuka: mji mkuu wa kenya ni nairobi', af:'onthou: die hoofstad van suid-afrika is pretoria', ht:'sonje: kapital ayiti se pòtoprens', lv:'atceries: latvijas galvaspilsēta ir rīga', lt:'atsimink: lietuvos sostinė yra vilnius', sq:'mbaj mend: kryeqyteti i shqipërisë është tirana', uz:'eslab qol: oʻzbekiston poytaxti toshkent', eo:'memoru: la ĉefurbo de esperanto estas nenie', bg:'запомни: столицата на българия е софия', mk:'запомни: главниот град на македонија е скопје'};
+for (const lg in T21) {
+  const r = mind.respond(T21[lg], 's21t' + lg + R(), 'u21t' + lg + R()).reply;
+  assert(!I14_ESCAPE.test(r.slice(0, 120)), 'd-teach ' + lg + ' FAIL(词典逃逸): ' + r.slice(0, 60));
+  assert(!/[:：]\s*[:：]/.test(r), 'd-teach ' + lg + ' FAIL(双冒号): ' + r.slice(0, 80));
+  n++;
+}
+
 console.log('✅ 政策多语言回归全部通过 (' + n + ' cases)');
