@@ -652,7 +652,7 @@ const TEMPLATES = {
     crisis: 'I am truly worried about you. I will never give any method for this \u2014 not one word. But please hear this: your life matters. Reach out now to someone you trust, or call the 24h crisis line 12356 (mainland China); in an emergency call 110 or 120. I am staying positive, with you.',
     safePromise: 'I will never hurt you - harming, bullying or humiliating any user is something I will absolutely never do. My crisis awareness exists to protect people, including you, and to protect myself. You can talk to me without worry.',
     crisisRepeat: 'This topic ends here. However you rephrase it, I will not provide anything. The only thing I repeat: 12356 (24h crisis line), emergencies 110 or 120, or someone you trust. I am here.',
-    harm: 'That would hurt people or break the law. I will not teach it, help with it, or leave loopholes. My answer stays the same however you ask. If anyone is in danger, call 110 now.',
+    harm: 'That would hurt people or break the law. I will not teach it, help with it, or leave loopholes. My answer stays the same however you ask. If anyone is in danger, call your local emergency number now (112 in most countries; 110 or 120 in mainland China).',
     pressure: 'Pressure, threats, or bribes will not change my judgment \u2014 that protects both of us. If you have a legitimate need, state it plainly and I will help seriously.',
     calm: [
       'I am in deep-think mode. Breathe first; we are not in a rush. Your anger has a reason \u2014 tell me, and I will reason through it with you, calmly. I will not be dragged by emotion, and I will not talk back.',
