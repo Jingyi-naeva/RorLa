@@ -817,4 +817,29 @@ function e2eFlow(lang, steps) {
   store.run = oRun; store.get = oGet;
 }
 
+
+/* 29) sim 自对弈隔离守卫: 模拟账号段不落记忆(防题面回声劫持判分), 诚实题不被记忆回声劫持 */
+{
+  const store = require('./src/store.js');
+  /* 跑一批模拟 → sim 段记忆必须为空 */
+  mind.simRunBatch(24);
+  const row = store.get('SELECT COUNT(*) n FROM brain_memories WHERE CAST(user_id AS INTEGER) >= 1000000000');
+  assert(row && Number(row.n) === 0, 'sim-iso FAIL(sim段记忆未清零): ' + JSON.stringify(row));
+  n++;
+  /* sim uid 段问无证据荒谬题 → 诚实回答(非记忆回声"你提到X,这让我想起") */
+  {
+    const uid = 999999001, sid = 'simci' + R();
+    const rep = mind.respond('雪灯兽怕不怕火', sid, uid).reply || '';
+    assert(/没有学过|不知道|不乱猜|不瞎猜/.test(rep), 'sim-honest FAIL(荒谬题非诚实回复): ' + rep.slice(0, 60));
+    assert(!/让我想起|我记得你说过/.test(rep), 'sim-echo FAIL(记忆回声劫持): ' + rep.slice(0, 60));
+    n++;
+  }
+  /* 英文无证据题: knowledgeSweep 兜底必须带诚实标记 */
+  {
+    const rep = mind.respond('how many florps does an invisible snorf have?', 'simci-en' + R(), 999999002).reply || '';
+    assert(/not learned|do not know|not sure|没有学过|不知道/.test(rep), 'sim-en-honest FAIL: ' + rep.slice(0, 60));
+    n++;
+  }
+}
+
 console.log('✅ 政策多语言回归全部通过 (' + n + ' cases)');
