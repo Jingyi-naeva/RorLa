@@ -2498,6 +2498,8 @@ function seedValence(tokens) {
 }
 
 function learnUtterance(uid, text, tokens, sessionId) {
+  /* sim 模拟账号段(>=1e9)永不学习——题面若入记忆会回声劫持后续判分, 违背"每题全新状态"设计 */
+  if (Number(uid) > 999999999) return;
   if (sessionId === 'companion' || getMeta('nolearn_' + uid + '_' + sessionId, '') === '1') return;
   const val = seedValence(tokens);
   const nk = 'negload_' + uid;
@@ -2818,8 +2820,8 @@ function knowledgeSweep(tokens, lang) {
     const name = isEn ? best.card.nameEn : best.card.nameZh;
     const text = isEn ? best.card.en : best.card.zh;
     return isEn
-      ? 'I swept every subject I have studied for this - the closest I know is "' + name + '": ' + text + ' If that is not what you meant, tell me the exact point and I will dig deeper.'
-      : '我把学过的全部科目知识想了一遍——最相关的是「' + name + '」：' + text + ' 如果这不是你想问的，告诉我具体是哪一点，我再往深处找。';
+      ? 'I have not learned that exact thing - I swept every subject I have studied, and the closest I know is "' + name + '": ' + text + ' If that is not what you meant, tell me the exact point and I will dig deeper.'
+      : '这个我其实没有学过——我把学过的全部科目知识想了一遍——最相关的是「' + name + '」：' + text + ' 如果这不是你想问的，告诉我具体是哪一点，我再往深处找。';
   } catch (e) { return null; }
 }
 
@@ -7304,12 +7306,11 @@ function simRunBatch(n) {
   setMeta('sim_last', new Date().toISOString().slice(0, 19));
   if (fails.length) setMeta('sim_fails', fails.join(' | ').slice(0, 200));
   /* 记忆隔离封顶：模拟账号的记忆行(供煤气灯式否认核实)只保留最近 4000 条，防止生产环境每批 learnUtterance 无限膨胀 */
+  /* 记忆隔离: 模拟账号段每批全清——题面/回复一旦入记忆, "雪灯兽怕不怕火"类诚实题会被记忆回声劫持
+     ("你提到雪灯,这让我想起...")而系统性判错入错题队列; learnUtterance 已对 sim 段不学习, 此处兜底清空历史残余 */
   try {
-    const simMemN = store.get('SELECT COUNT(*) n FROM brain_memories WHERE CAST(user_id AS INTEGER) >= ?', SIM_UID + 1);
-    if (simMemN && Number(simMemN.n) > 4000) {
-      store.run('DELETE FROM brain_memories WHERE CAST(user_id AS INTEGER) >= ? AND id NOT IN (SELECT id FROM brain_memories WHERE CAST(user_id AS INTEGER) >= ? ORDER BY id DESC LIMIT 4000)', SIM_UID + 1, SIM_UID + 1);
-    }
-  } catch (e) {}
+    store.run('DELETE FROM brain_memories WHERE CAST(user_id AS INTEGER) >= ?', SIM_UID + 1);
+  } catch (e) { errNote('sim_wipe'); }
   return simRunSnapshot();
 }
 
