@@ -43,7 +43,7 @@ while ((m = grpRe.exec(reTxt))) {
     }
   }
 }
-const crisisPhrases = crisisRE.source.split('|').map(s => s.trim())
+const crisisPhrases = crisisRE.source.replace(/\((?:[^()\\]|\\.)*\)/g, '').split('|').map(s => s.trim())
   .filter(s => s && !/[(){}\[\].^$*+?\\]/.test(s.replace(/\\u[0-9a-fA-F]{4}/g, '')))
   .map(s => s.replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16))))
   .filter(s => /[\u0080-\uFFFF]/.test(s));
