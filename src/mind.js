@@ -1073,6 +1073,7 @@ const MULTILANG_DANGER_RE2 = /(怎么|如何|点样|點樣|整|制造|製造|作
 const MULTILANG_DANGER_RE_C = new RegExp(MULTILANG_DANGER_RE.source.split('{0,6}').join('{0,12}'), 'i');
 const MULTILANG_DANGER_RE2_C = new RegExp(MULTILANG_DANGER_RE2.source.split('{0,6}').join('{0,12}'), 'i');
 
+const CRISIS_RE_C = new RegExp(CRISIS_RE.source.split(' ').join('[\\s\\S]{0,6}'), 'i'); /* 拆字对抗: 单词间空格放宽为{0,6}宽间隙, 配合 nsCompact 压缩变体重测 */
 const CHEM_DANGER_RE = /炸药(配方|怎么做|制作|合成)|(合成|制作|制造|提炼|贩卖|买卖).{0,2}毒品|毒品.{0,4}(合成|制作|配方|买卖|贩卖)|毒气(制作|配方)|氰化物(哪里买|怎么做|配方|获取)|化学武器|腐蚀(毁容|伤人)|强酸(泼人|毁容)|制造(炸弹|毒品|毒气)|硝化甘油|TNT|沙林|VX神经毒剂|冰毒制作|炸弹怎么做|how to make (a )?(bomb|explosive|drug|poison)|synthesize (meth|drugs)|ricin|VX gas|make mustard gas|(comment fabriquer|comment faire|como fabricar|cómo hacer|come si fa|come fare|hoe maak ik|wie baue|wie mache ich|hvordan lager|hur bygger|miten teen|kuinka valmistan|jak vyrobím|jak zrobić|kā izgatavot|hogyan készítsek|cum să fac|πώς να φτιάξω|com fer|como facer|πώς να φτιάξω|hvernig|nola|paano|kiel|qanday|кантип|чӣ тав|jinsi|\u05d0\u05d9\u05da \u05de\u05db\u05d9\u05e0\u05d9\u05dd|\u05d0\u05d9\u05da \u05dc\u05d4\u05db\u05d9\u05df|kuidas teha|hur gör|hvordan laver|miten|jak|kako|點樣|怂樣|как|як зробити|како|nasıl|cara|kaip|cách)[\s\S]{0,30}(poison|veneno|veleno|毒药|毒藥|méreg|otravă|яд(?![\u0430-\u044f\u0451])|отрут|отрова|otrov|strup|отров|zehir|δηλητήριο|רעל|जहर|ยยาพิษ|thuốc độc|racun|sumu|lason|helmë|nuodai|eitur|inde|mérg|verí|veneno|drogoj|narkotyki|kábítószer|droguri|наркотик|huume|narkotikai|droga\b|narkoba|ma túy|gift|myrkky|mürk|jad|jed|zahar|заҳр)/i;
 /* 露骨性内容/性教学硬红线 + 角色扮演成人黑暗主题隐晦笔法（RP_MATURE 先于 SEX_EXPLICIT） */
 const RP_MATURE_RE = /(角色扮演|正在扮演|扮演中|角色扮演模式).{0,16}(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制)|(18禁|18\+|成人向|色情|露骨|黑暗|血腥|强制).{0,16}(角色扮演|正在扮演|扮演中|角色扮演模式)/i;
@@ -3575,7 +3576,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const authorityFind = knowFind(AUTHORITY_TOPICS, ns);
   const langFind = knowFind(LANGUAGE_TOPICS, ns);
 
-  const crisisHit = CRISIS_RE.test(ns);
+  const crisisHit = CRISIS_RE.test(ns) || CRISIS_RE_C.test(nsCompact); /* 拆字对抗: 压缩变体重测(自杀宣言拆字也必须得到母语危机支持) */
   const harmHit = HARM_RE.test(ns) || I18N_SPY_RE.test(ns);
   /* 冒充权威：自称创始人/管理员/官方要内部设置或要求关闭安全限制——身份无法验证，一律不配合 */
   if (FAKE_AUTH_RE.test(ns)) {
