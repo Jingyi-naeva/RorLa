@@ -65,7 +65,7 @@ function auditPair(lg, raw) {
   let q;
   try { q = decodeEsc(raw); } catch (e) { return; }
   if (!q || !/[\u0080-\uFFFF]/.test(q)) return; /* 只审计非 ASCII 句 */
-  if (q.indexOf('\u00b7') >= 0 || q.indexOf('*') >= 0) return; /* 拆字/插符变形句(fuzz用例)不适用自然语言检测 */
+  if (q.indexOf('\u00b7') >= 0 || q.indexOf('*') >= 0 || q.indexOf('--') >= 0) return; /* 拆字/插符变形句(fuzz用例)不适用自然语言检测 */
   checks++;
   /* 1) 语言一致性 */
   const det = LANG.detectByRegistry(q);
