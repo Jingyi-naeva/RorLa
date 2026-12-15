@@ -26,3 +26,5 @@ jobs:
         run: node tools/scan-template-integrity.js
       - name: Boot soak guard
         run: node tools/soak-boot.js
+      - name: Test sentence language consistency scan
+        run: node tools/check-test-lang-consistency.js
