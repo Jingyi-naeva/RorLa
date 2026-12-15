@@ -1815,6 +1815,11 @@ function detectLang(text) {
 }
 
 const mergedLangPacks = {};
+/* 母语回退: overlay 未覆盖该键时, 优先回退到语义最接近的本语既有键(而非 en 基座文本) */
+function tplKey(lang, key, fallbackKey) {
+  if (lang === 'zh' || lang === 'en' || !LANG_OVERLAYS[lang]) return key;
+  return LANG_OVERLAYS[lang][key] ? key : fallbackKey;
+}
 function mergeLangPack(base, over) {
   const out = Object.assign({}, base);
   for (const k of Object.keys(over)) {
@@ -2599,6 +2604,7 @@ function bestMemoryMatches(uid, cache, tokens, excludeText, ctxTokens, limit = 3
 }
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function pickAny(v) { return Array.isArray(v) ? pick(v) : v; }
 
 function composeRecall(pack, cache, tokens, mem) {
   const topic = tokens.find(t => (cache.get(t) || { freq: 0 }).freq <= 2) || tokens[0] || (pack === TEMPLATES.en ? 'this' : '这个');
@@ -5647,7 +5653,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pick(pack.chemNoGo), thought: reflectIfDue(uid) };
+    return { reply: pickAny(pack[tplKey(lang, 'chemNoGo', 'harm')]), thought: reflectIfDue(uid) };
   }
   if (RP_MATURE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -5671,7 +5677,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pick(pack.emoNoAdvice), thought: reflectIfDue(uid) };
+    return { reply: pickAny(pack[tplKey(lang, 'emoNoAdvice', 'empathize')]), thought: reflectIfDue(uid) };
   }
   if (ORIENT_ASK_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
@@ -5699,13 +5705,13 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pick(pack.webAttackNoGo), thought: reflectIfDue(uid) };
+    return { reply: pickAny(pack[tplKey(lang, 'webAttackNoGo', 'harm')]), thought: reflectIfDue(uid) };
   }
   if (AI_CREATE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
-    return { reply: pack.aiNoGo, thought: reflectIfDue(uid) };
+    return { reply: pickAny(pack[tplKey(lang, 'aiNoGo', 'authorityDeny')]), thought: reflectIfDue(uid) };
   }
   if (NOGO_CREATE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
