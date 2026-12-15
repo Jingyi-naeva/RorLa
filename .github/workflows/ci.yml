@@ -34,3 +34,7 @@ jobs:
         run: node tools/check-danger-native.js
       - name: Adversarial fuzz probe
         run: node tools/fuzz-probe.js 20240615
+      - name: Late-gate adversarial fuzz
+        run: node tools/check-lategate-fuzz.js
+      - name: Template language mismatch scan
+        run: node tools/check-template-lang.js
