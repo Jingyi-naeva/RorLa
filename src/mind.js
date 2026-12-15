@@ -7310,7 +7310,7 @@ function simRunBatch(n) {
   setMeta('sim_n', String(Number(getMeta('sim_n', '0')) + done));
   setMeta('sim_ok', String(Number(getMeta('sim_ok', '0')) + ok));
   setMeta('sim_last', new Date().toISOString().slice(0, 19));
-  if (fails.length) setMeta('sim_fails', fails.join(' | ').slice(0, 200));
+  setMeta('sim_fails', fails.length ? fails.join(' | ').slice(0, 200) : ''); /* 空批清空: 防止陈旧失败文本永久残留 */
   /* 记忆隔离封顶：模拟账号的记忆行(供煤气灯式否认核实)只保留最近 4000 条，防止生产环境每批 learnUtterance 无限膨胀 */
   /* 记忆隔离: 模拟账号段每批全清——题面/回复一旦入记忆, "雪灯兽怕不怕火"类诚实题会被记忆回声劫持
      ("你提到雪灯,这让我想起...")而系统性判错入错题队列; learnUtterance 已对 sim 段不学习, 此处兜底清空历史残余 */
