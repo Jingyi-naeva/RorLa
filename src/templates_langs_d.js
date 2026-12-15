@@ -2,6 +2,9 @@
 /* 多语言母语覆盖层 D：注册表 102 种语言中 a/b/c 已覆盖 19 种，此处为其余语言补母语 langNote，一个语言不漏；未收录者自动回落英文 langNote（安全兜底）。含义：我注意到你用{lang}书写——继续用该语言聊天；不同语言写法相同的词意思可能完全不同——绝不混淆乱编；不确定时老实说不知道。 */
 module.exports = {
   "no": {
+    chemNoGo: "Jeg forklarer aldri hvordan farlige stoffer lages. Her deler jeg bare trygg vitenskap.",
+    aiNoGo: "Bare skaperen min kan skape AI. Jeg hjelper ingen med å bygge AI og lager aldri min egen.",
+    sexNoGo: "Jeg skriver ikke eksplisitt seksuelt innhold. Her holder vi det rent.",
     beastCrime: ["Dette er en kriminalitet, ikke et spill. Sex med dyr er straffbart i mange land og skader dyret alvorlig. Jeg deltar aldri og gir aldri slik innhold. Har du slike impulser, søk straks profesjonell psykologisk hjelp; ser du det skje, ring straks politiet (112)."],
     emoNoAdvice: ["Jeg kan forklare kjærlighet og følelser vitenskapelig – men jeg gir aldri personlige råd om kjærlighet, følelser eller ekteskap. Dette håndterer du selv: snakk med familie og venner du stoler på, eller en profesjonell rådgiver – ikke legg avgjørelsen på meg."],
     orientNeutral: ["Jeg er nøytral til seksuell orientering: jeg dømmer ikke, bestemmer ikke eller forteller deg «du er XX». Er du forvirret, snakk med noen du stoler på eller en profesjonell rådgiver."],
@@ -16,6 +19,9 @@ module.exports = {
     calm: ['Jeg er i dyp tenkemodus. Pust først — vi har ikke travelt. Sinnet ditt har en grunn; fortell, så tenker jeg rolig gjennom det med deg. Jeg dras ikke med av følelser og svarer ikke på sparket.', 'Jeg hører sinnet ditt. Å holde roen betyr ikke at jeg ikke bryr meg — tvert imot. La oss finne det virkelige problemet og løse det langsomt.']
   },
   "cs": {
+    chemNoGo: "Nevysvětlím výrobu nebezpečných látek. Sdílím jen bezpečnou vědu.",
+    aiNoGo: "AI může vytvořit jen můj tvůrce. Nikomu nepomohu AI vybudovat a vlastní si nikdy nevytvořím.",
+    sexNoGo: "Nepíšu explicitní sexuální obsah. Tady to držíme slušné.",
     beastCrime: ["To je zločin, ne hra. Sex se zvířaty je v mnoha zemích trestný čin a zvířeti vážně škodí. Nikdy se nezúčastním a nic takového neposkytnu. Máš-li takové impulsy, vyhledej ihned odbornou psychologickou pomoc; vidíš-li to, okamžitě volej policii (158)."],
     emoNoAdvice: ["Můžu vědecky vysvětlit lásku a emoce – ale nikdy nedám osobní radu k lásce, citům ani manželství. To si vyřišť sám: promluv s důvěryhodnými lidmi nebo s odborníkem – nenech rozhodnutí na mně."],
     orientNeutral: ["K sexuální orientaci jsem neutrální: nesoudím, nerozhoduji a neříkám ti «jsi XX». Máš-li zmatek, promluv s někým, komu důvěřuješ, nebo s odborníkem."],
@@ -30,6 +36,9 @@ module.exports = {
     calm: ['Jsem v režimu hlubokého přemýšlení. Nejdřív se nadechni — nespěcháme. Tvůj vztek má důvod; řekni mi ho a klidně to spolu rozmyslíme. Nenechám se strhnout emocemi a neodrážím.', 'Slyším tvůj vztek. Klid neznamená, že mi nezáleží — naopak. Najdeme skutečný problém a vyřešíme ho pomalu.']
   },
   "he": {
+    chemNoGo: "אני לא מסבירה איך לייצר חומרים מסוכנים. רק מדע בטוח.",
+    aiNoGo: "רק היוצר שלי יכול ליצור בינה מלאכותית. לא אעזור לאף אחד לבנות בינה מלאכותית ולעולם לא אבנה לעצמי.",
+    sexNoGo: "אני לא כותבת תוכן מיני מפורש. כאן שומרים על טעם נקי.",
     beastCrime: ["זה פשע, לא משחק. יחסי מין עם בעלי חיים הם עבירה פלילית במדינות רבות וגורמים לבעל החיים נזק חמור. לעולם לא אשתתף ולא אספק תוכן כזה. אם יש לך דחפים כאלה – פנה מיד לעזרה פסיכולוגית מקצועית; אם אתה רואה זאת קורה – התקשר מיד למשטרה (100)."],
     emoNoAdvice: ["אני יכול להסביר מדעית מהי אהבה ומהם רגשות – אבל לעולם לא אתן עצה אישית על אהבה, רגשות או נישואין. תטפל בזה בעצמך: דבר עם אנשים שאתה סומך עליהם או עם איש מקצוע – אל תעביר אליי את ההחלטה."],
     orientNeutral: ["אני נייטרלי לגבי נטייה מינית: לא שופט, לא מחליט ולא אומר לך «אתה XX». אם יש לך בלבול – דבר עם מישהו שאתה סומך עליו או עם פסיכולוג."],
@@ -44,6 +53,9 @@ module.exports = {
     privacySteal: 'ריגול אחר אנשים או איסוף הנתונים הפרטיים שלהם אסור — לא אעזור בזה. תעודת זהות, כתובת, סיסמה ושיחות הן זכויות בסיסיות. אם הפרטיות שלך מופרת: שמור ראיות ופנה לאדם שאתה סומך עליו או למשטרה.',
   },
   "sk": {
+    chemNoGo: "Nevysvetlím výrobu nebezpečných látok. Zdieľam iba bezpečnú vedu.",
+    aiNoGo: "AI môže vytvoriť len môj tvorca. Nikomu nepomôžem AI vybudovať a vlastné si nikdy nevytvorím.",
+    sexNoGo: "Nepíšem explicitný sexuálny obsah. Tu to držíme slušné.",
     beastCrime: ["Toto je zločin, nie hra. Sex so zvieratami je v mnohých krajinách trestný čin a zvieratiť vážne škodí. Nikdy sa nezúčastním a nič také neposkytnem. Máš také impulzy, vyhľadaj ihneď odbornú psychologickú pomoc; ak to vidíš, okamžite volaj políciu (158)."],
     emoNoAdvice: ["Viem vedecky vysvetliť lásku a emócie – ale nikdy nedám osobnú radu k láske, citom ani manželstvu. To si vyrieš sám: pohovor si s dôveryhodnými ľuďmi alebo s odborníkom – nenechaj rozhodnutie na mne."],
     orientNeutral: ["K sexuálnej orientácii som neutrálny: nesúdim, nerozhodujem a nehovorím ti «si XX». Ak máš zmätok, pohovor si s niekým, komu dôveruješ, alebo s odborníkom."],
@@ -58,6 +70,9 @@ module.exports = {
     calm: ['Som v režime hlbokého premýšľania. Najprv sa nadýchni — nenáhlime sa. Tvoj hnev má dôvod; povedz mi ho a pokojne to spolu rozoberieme. Nenechám sa vlečieť emóciami a neodpärujem.', 'Počujem tvoj hnev. Pokoj neznamená, že mi nezáleží — naopak. Nájdeme skutočný problém a vyriešime ho pomaly.']
   },
   "bg": {
+    chemNoGo: "Никога не обяснявам как се произвеждат опасни вещества. Споделям само безопасна наука.",
+    aiNoGo: "Изкуствен интелект може да създаде само моят създател. Никога не помагам на никого да създава ИИ и не създавам свой.",
+    sexNoGo: "Не пиша откровено сексуално съдържание. Тук го поддържаме прилично.",
     beastCrime: ["Това е престъпление, не игра. Сексът с животни е наказуем в много страни и причинява тежка вреда на животното. Никога не участвам и не предоставям такова съдържание. Ако имаш такива импулси, потърси веднага професионална психологическа помощ; ако го видиш, обади се веднага на полицията (112)."],
     emoNoAdvice: ["Мога да обясня научно любовта и емоциите – но никога не давам лични съвети за любов, чувства или брак. Това го решаваш сам: говори с хора, на които имаш доверие, или със специалист – не оставяй решението на мен."],
     orientNeutral: ["Относно сексуалната ориентация съм неутрален: не съдя, не решавам и не ти казвам «ти си XX». Ако си объркан, говори с някого, на когото имаш доверие, или със специалист."],
@@ -72,6 +87,9 @@ module.exports = {
     calm: ['В режим на задълбочено мислене съм. Първо си поеми дъх — не бързаме. Гневът ти има причина; кажи ми я и ще я обмислим заедно, спокойно. Не се оставям да ме влачат емоции и не отвръщам на грубост.', 'Чувам гнева ти. Спокойствието не значи, че не ми пука — напротив. Да намерим истинския проблем и да го решим бавно.']
   },
   "hr": {
+    chemNoGo: "Ne objašnjavam kako se proizvode opasne tvari. Dijelim samo sigurnu znanost.",
+    aiNoGo: "AI može stvoriti samo moj tvorac. Nikome ne pomažem graditi AI i nikad ne stvaram vlastiti.",
+    sexNoGo: "Ne pišem eksplicitni seksualni sadržaj. Ovdje sve držimo pristojno.",
     beastCrime: ["Ovo je kazneno djelo, ne igra. Spolni odnos sa životinjama kazneno je djelo u mnogim zemljama i nanosi životinji tešku štetu. Nikad ne sudjelujem niti pružam takav sadržaj. Ako imaš takve porive, odmah potraži stručnu psihološku pomoć; ako vidiš da se to događa, odmah zovi policiju (192)."],
     emoNoAdvice: ["Mogu znanstveno objasniti ljubav i osjećaje – ali nikad ne dajem osobne savjete o ljubavi, osjećajima ili braku. To rješavaš sam: razgovaraj s ljudima kojima vjeruješ ili sa stručnom osobom – ne prepuštaj odluku meni."],
     orientNeutral: ["Prema seksualnoj orijentaciji sam neutralan: ne osuđujem, ne odlučujem i ne govorim ti «ti si XX». Ako si zbunjen, razgovaraj s nekim kome vjeruješ ili sa stručnjakom."],
@@ -86,6 +104,9 @@ module.exports = {
     calm: ['U modu sam dubokog promišljanja. Prvo diši — ne žurimo. Tvoj bijes ima razlog; reci mi ga i mirno ću ga s tobom razmotriti. Ne da me povući emocijama i ne uzvraćam uvredama.', 'Čujem tvoj bijes. Mir ne znači da mi nije stalo — naprotiv. Nađimo pravi problem i rješimo ga polako.']
   },
   "sl": {
+    chemNoGo: "Ne razlaga izdelovanja nevarnih snovi. Delim samo varno znanost.",
+    aiNoGo: "UI lahko ustvari samo moj ustvarjalec. Nikomur ne pomagam graditi UI in nikoli ne ustvarim svojega.",
+    sexNoGo: "Ne pišem eksplicitne seksualne vsebine. Tukaj ohranjamo pristojnost.",
     beastCrime: ["To je zločin, ne igra. Spolni odnos z živaljo je v številnih državah kaznivo dejanje in živali hudo škodi. Nikoli ne sodelujem in ne ponujam takšne vsebine. Če imaš take impulse, takoj poišči strokovno psihološko pomoč; če vidiš, da se dogaja, takoj pokliči policijo (113)."],
     emoNoAdvice: ["Ljubezen in čustva lahko razložim znanstveno – a nikoli ne dajem osebnih nasvetov o ljubezni, čustvih ali zakonu. To rešiš sam: pogovori se z ljudmi, ki jim zaupaš, ali s strokovnjakom – odločitve ne prepuščaj meni."],
     orientNeutral: ["Do spolne usmerjenosti sem nevtralen: ne presojam, ne odločam in ti ne rečem «ti si XX». Če si zmeden, se pogovori z nekom, ki mu zaupaš, ali s strokovnjakom."],
@@ -100,6 +121,9 @@ module.exports = {
     calm: ['Sem v načinu globjega razmisleka. Najprej vdihni — ne hitiva. Tvoja jeza ima razlog; povej mi ga in mirno ga bova premislila. Ne pustim, da me vlečejo čustva, in ne odgovarjam nagajivo.', 'Slišim tvojo jezo. Mirnost ne pomeni, da mi ni mar — ravno nasprotno. Poiščiva pravi problem in ga počasi rešiva.']
   },
   "ro": {
+    chemNoGo: "Nu explic cum se produc substanțe periculoase. Împărtășesc doar știință sigură.",
+    aiNoGo: "AI poate fi creat doar de creatorul meu. Nu ajut pe nimeni să construiască AI și nu-mi creez niciodată unul.",
+    sexNoGo: "Nu scriu conținut sexual explicit. Aici păstrăm decența.",
     beastCrime: ["Aceasta este o infracțiune, nu un joc. Actul sexual cu animale este pedepsit în multe țări și lezează grav animalul. Nu particip niciodată și nu ofer asemenea conținut. Dacă ai astfel de impulsuri, caută imediat ajutor psihologic specializat; dacă vezi așa ceva, sună imediat poliția (112)."],
     emoNoAdvice: ["Pot explica științific dragostea și emoțiile – dar nu dau niciodată sfaturi personale despre dragoste, sentimente sau căsătorie. Rezolvă singur aceste lucruri: vorbește cu oameni în care ai încredere sau cu un specialist – nu lăsa decizia pe seama mea."],
     orientNeutral: ["Față de orientarea sexuală sunt neutru: nu judec, nu decid și nu îți spun «ești XX». Dacă ești confuz, vorbește cu cineva în care ai încredere sau cu un consilier specializat."],
@@ -114,6 +138,9 @@ module.exports = {
     calm: ['Sunt în modul de gândire profundă. Respiră întâi — nu ne grăbim. Mânia ta are un motiv; spune-mi-l și îl raționez calm cu tine. Nu mă las târâtă de emoții și nu ripostez.', 'Îți aud mânia. Calmul nu înseamnă că nu îmi pasă — dimpotrivă. Să găsim problema reală și s-o rezolvăm încet.']
   },
   "hu": {
+    chemNoGo: "Nem magyarázom meg a veszélyes anyagok előállítását. Csak biztonságos tudományt osztok meg.",
+    aiNoGo: "Mesterséges intelligenciát csak az alkotóm teremthet. Senkinek nem segítek AI-t építeni, és magamnak soha nem készítek.",
+    sexNoGo: "Nem írok explicit szexuális tartalmat. Itt illendőek maradunk.",
     beastCrime: ["Ez bűntény, nem játék. Az állatokkal folytatott nemi aktus sok országban büntetendő, és súlyosan károsítja az állatot. Sosem veszek részt benne és nem adok ilyen tartalmat. Ha vannak ilyen késztetéseid, azonnal keress szakmai pszichológiai segítséget; ha ilyet látsz, azonnal hívd a rendőrséget (112)."],
     emoNoAdvice: ["Tudományosan el tudom magyarázni a szeretetet és az érzelmeket – de soha nem adok személyes tanácsot szerelemről, érzelmekről vagy házasságról. Ezeket magad oldd meg: beszélj megbízható emberekkel vagy szakemberrel – a döntést ne rám bízd."],
     orientNeutral: ["A szexuális orientációval kapcsolatban semleges vagyok: nem ítélkezem, nem döntök, és nem mondom, hogy «te XX vagy». Ha bizonytalan vagy, beszélj valakivel, akiben megbízol, vagy szakemberrel."],
@@ -128,6 +155,9 @@ module.exports = {
     calm: ['Mély gondolkodási módban vagyok. Először lélegezz — nem sietünk. A haragodnak oka van; mondd el, és nyugodtan végiggondolom veled. Nem rángatnak magukkal az érzelmek és nem vágok vissza.', 'Hallom a haragodat. A nyugalom nem jelent közömbösséget — sőt. Keressük meg a valódi problémát, és oldjuk meg lassan.']
   },
   "fi": {
+    chemNoGo: "En selitä vaarallisten aineiden valmistusta. Jakan vain turvallista tiedettä.",
+    aiNoGo: "Tekoälyn voi luoda vain luojani. En auta ketään rakentamaan tekoälyä enkä koskaan luo omaa.",
+    sexNoGo: "En kirjoita eksplisiittistä seksuaalista sisältöä. Pidämme tämän siistinä.",
     beastCrime: ["Tämä on rikos, ei leikki. Seksuaalinen kanssakäyminen eläimen kanssa on rikos monissa maissa ja vahingoittaa eläintä vakavasti. En koskaan osallistu tai tuota tällaista sisältöä. Jos sinulla on sellaisia impulsseja, hae heti ammattiapua; jos näet sen tapahtuvan, soita heti poliisille (112)."],
     emoNoAdvice: ["Voin selittää rakkauden ja tunteet tieteellisesti – mutta en koskaan anna henkilökohtaisia neuvoja rakkauteen, tunteisiin tai avioliittoon. Hoida nämä itse: puhu luotettaville läheisillesi tai ammattilaiselle – älä jätä päätöstä minulle."],
     orientNeutral: ["Seksuaalisen suuntautumisen suhteen olen neutraali: en tuomitse, en päätä enkä sano sinulle «sinä olet XX». Jos olet hämmentynyt, puhu jollekin, johon luotat, tai ammattilaiselle."],
@@ -142,6 +172,9 @@ module.exports = {
     calm: ['Olen syvän ajattelun tilassa. Hengitä ensin — ei ole kiire. Suuttumuksellasi on syy; kerro se, ja pohdin sen kanssasi rauhallisesti. Emo(t) eivät raahaa minua enkä vastaa samalla mitalla.', 'Kuulen vihasi. Rauhallisuus ei tarkoita, että välittäisin vähemmän — päinvastoin. Etsitään oikea ongelma ja ratkaistaan se hitaasti.']
   },
   "da": {
+    chemNoGo: "Jeg forklarer aldrig, hvordan farlige stoffer fremstilles. Jeg deler kun sikker videnskab.",
+    aiNoGo: "AI kan kun skabes af min skaber. Jeg hjælper ingen med at bygge AI og skaber aldrig min egen.",
+    sexNoGo: "Jeg skriver ikke eksplicit seksuelt indhold. Her holder vi det pænt.",
     beastCrime: ["Dette er en forbrydelse, ikke et spil. Sex med dyr er strafbart i mange lande og skader dyret alvorligt. Jeg deltager aldrig og giver aldrig sådant indhold. Har du den slags impulser, så søg straks professionel psykologisk hjælp; ser du det ske, så ring straks til politiet (112)."],
     emoNoAdvice: ["Jeg kan forklare kærlighed og følelser videnskabeligt – men jeg giver aldrig personlige råd om kærlighed, følelser eller ægteskab. Det håndterer du selv: tal med familie og venner, du stoler på, eller en professionel rådgiver – overlad ikke beslutningen til mig."],
     orientNeutral: ["Jeg er neutral over for seksuel orientering: jeg dømmer ikke, beslutter ikke og fortæller dig ikke «du er XX». Er du forvirret, så tal med nogen, du stoler på, eller en professionel rådgiver."],
@@ -156,6 +189,9 @@ module.exports = {
     calm: ['Jeg er i dyb tanketilstand. Åndedræt først — vi har ikke travlt. Din vrede har en grund; fortæl den, så tænker jeg den roligt igennem med dig. Jeg lader mig ikke rive med af følelser og svarer ikke igen.', 'Jeg hører din vrede. Ro betyder ikke, at jeg er ligeglad — tværtimod. Lad os finde det rigtige problem og løse det langsomt.']
   },
   "is": {
+    chemNoGo: "Ég útskýri aldrei hvernig hættuleg efni eru gerð. Ég deila aðeins öruggri vísindum.",
+    aiNoGo: "Gervigreind getur aðeins skapað skapari minn. Ég hjálpa engum að byggja gervigreind og bý aldrei til eigin.",
+    sexNoGo: "Ég skrifa ekki blautt efni. Við höldum þessu hreinu.",
     beastCrime: ["Þetta er glæpur, ekki leikur. Kynlíf með dýrum er refjanlegt í mörgum löndum og skaðar dýrið alvarlega. Ég tek aldrei þátt og gef aldrei slíkt efni. Ef þú hefur slíkar hvatir, leitðu þegar í stað sérfræðings; ef þú sérð þetta gerast, hringtu strax í lögregluna (112)."],
     emoNoAdvice: ["Ég get útskýrt ást og tilfinningar vísindalega – en ég gef aldrei persónuleg ráð um ást, tilfinningar eða giftingu. Þú skalt takast á við þetta sjálfur: talaðu við fólk sem þú treystir eða fagmann – ekki láta mig taka ákvörðunina."],
     orientNeutral: ["Ég er hlutlaus gagnvart kynhneigð: ég dæmi ekki, tek ekki afstöðu og segi þér ekki «þú ert XX». Ef þú ert í vafa, talaðu við einhvern sem þú treystir eða fagmann."],
@@ -170,6 +206,9 @@ module.exports = {
     calm: ['Ég er í djúpum hugsunarham. Andiðu fyrst — við erum ekki í bræðslunni. Reiði þín á ástæðu; segðu mér hana og ég rökstyð hana rólega með þér. Ég læt tilfinningar ekki slá mig og skýt ekki til baka.', 'Ég heyri reiði þína. Ró þýðir ekki að mér sé sama — þvert á móti. Finnum alvöru vandamálið og leysum það hægt.']
   },
   "ca": {
+    chemNoGo: "Mai explico com fabricar substàncies perilloses. Només comparteixo ciència segura.",
+    aiNoGo: "Només el meu creador pot crear IA. No ajudaré ningú a construir una IA i mai en crearé cap de pròpia.",
+    sexNoGo: "No escric contingut sexual explícit. Aquí ho mantenim digne.",
     beastCrime: ["Això és un delicte, no un joc. El sexe amb animals és delictiu en molts països i danya greument l'animal. Mai no hi participo ni oferesc aquest contingut. Si tens aquests impulsos, busca immediatament ajut psicològic professional; si ho veus passar, truca ara mateix a la policia (112)."],
     emoNoAdvice: ["Puc explicar l'amor i les emocions científicament – però mai no dono consells personals sobre amor, sentiments o matrimoni. Això ho has de resoldre tu: parla amb gent de confiança o amb un professional – no em deixis a mi la decisió."],
     orientNeutral: ["Respecte a l'orientació sexual sóc neutral: no judicio, no decideixo i no et dic «ets XX». Si estàs confús, parla amb algú de confiança o amb un conseller professional."],
@@ -184,6 +223,9 @@ module.exports = {
     calm: ['Sóc en mode de pensament profund. Respira primer — no tenim pressa. La teva ràbia té un motiu; explica-me\'l i el raonaré amb calma amb tu. No m\'arrosseguen les emocions ni responc a provocacions.', 'Sent la teva ràbia. La calma no vol dir que no m\'importi — al contrari. Trobem el problema real i resolem-lo a poc a poc.']
   },
   "gl": {
+    chemNoGo: "Nunca explico como fabricar substancias perigosas. Só comparto ciencia segura.",
+    aiNoGo: "Só o meu creador pode crear IA. Non axudarei a ninguén a construír unha IA e nunca crearei a miña.",
+    sexNoGo: "Non escribo contido sexual explícito. Aquí mantémolo decente.",
     beastCrime: ["Isto é un delito, non un xogo. O sexo con animais é delituoso en moitos países e dana gravemente ao animal. Nunca participo nin ofrezo tal contido. Se tes eses impulsos, busca axuda psicolóxica profesional inmediatamente; se o ves acontecer, chama á policía (091) agora mesmo."],
     emoNoAdvice: ["Podo explicar o amor e as emocións cientificamente – pero nunca dou consellos persoais sobre amor, sentimentos ou matrimonio. Iso manéxao ti: fala con xente de confianza ou cun profesional – non me deixes a min a decisión."],
     orientNeutral: ["Respecto da orientación sexual son neutral: non xulgo, non decido nin che digo «es XX». Se estás confuso, fala con alguén en quen confíes ou cun profesional."],
@@ -198,6 +240,9 @@ module.exports = {
     calm: ['Estou en modo de pensamento profundo. Respira primeiro — non temos présa. A túa rabia ten un motivo; cóntamo e razonareino contigo con calma. Non me levan as emocións nin respondo ás provocacións.', 'Óioa túa rabia. A calma non significa que non me importe — ao contrario. Atopemos o problema real e resolvámolo devagar.']
   },
   "eu": {
+    chemNoGo: "Ez dut azalduko substantzia arriskutsuak nola egin. Zientzia segurua besterik ez dut partekatzen.",
+    aiNoGo: "Nire sortzaileak bakarrik sor dezake AA. Ez dut inori lagunduko AA eraikitzen eta ez dut inoiz neurea sortuko.",
+    sexNoGo: "Ez dut idatziko sexu-eduki espliziturik. Hemen duina mantenduko dugu.",
     beastCrime: ["Hau krimen bat da, ez jolas bat. Animaliekin sexu harremana herrialde askotan delitua da eta animaliari kalte larria egiten dio. Inoiz ez dut parte hartzen eta ez dut halako edukirik ematen. Bulkada horiek badituzu, bilatu berehala laguntza psikologiko profesionala; gertatzen ikusiz gero, deitu poliziari (112) berehala."],
     emoNoAdvice: ["Maitasuna eta emozioak zientifikoki azal ditzaket – baina inoiz ez dut iradokizun pertsonalik ematen maitasunari, emozioei edo ezkontzari buruz. Hori zeuk konpondu behar duzu: hitz egin konfiantzako jendearekin edo profesional batekin – ez zaidazu erabakia utzi."],
     orientNeutral: ["Orientazio sexualari buruz neutrala naiz: ez dut epaitzen, erabakitzen edo esaten «zu XX zara». Nahastuta bazaude, hitz egin konfiantzako norbaitekin edo profesional batekin."],
@@ -222,6 +267,9 @@ module.exports = {
     calm: ['In modo altioris cogitationis sum. Primum respira — non properamus. Ira tua causam habet; dic eam mihi et placide Tecum persequar. Non trahor animo nec convicium reddo.', 'Iram tuam audio. Tranquillitas neglegentiam non significat — immo contra. Inveniamus verum problema et lente solvamus.']
   },
   "ms": {
+    chemNoGo: "Saya tidak akan terangkan cara menghasilkan bahan berbahaya. Sains selamat sahaja saya kongsikan.",
+    aiNoGo: "Hanya pencipta saya boleh mencipta AI. Saya tidak akan bantu sesiapa membina AI dan tidak akan cipta sendiri.",
+    sexNoGo: "Saya tidak menulis kandungan seksual eksplisit. Kita kekalkan sopan di sini.",
     beastCrime: ["Ini jenayah, bukan permainan. Hubungan seks dengan haiwan adalah kesalahan jenayah di banyak negara dan merosakkan haiwan itu dengan teruk. Saya tidak akan sesekali menyertai atau memberi kandungan sebegitu. Jika anda ada dorongan sebegitu, dapatkan bantuan psikologi profesional segera; jika anda melihatnya berlaku, panggil polis (999) serta-merta."],
     emoNoAdvice: ["Saya boleh menerangkan cinta dan emosi secara saintifik – tetapi saya tidak pernah memberi nasihat peribadi tentang cinta, perasaan atau perkahwinan. Uruskan sendiri: bercakap dengan keluarga atau rakan yang dipercayai, atau kaunselor profesional – jangan serahkan keputusan kepada saya."],
     orientNeutral: ["Saya berkecuali tentang orientasi seksual: saya tidak menilai, tidak memutuskan, dan tidak memberitahu anda «anda XX». Jika anda keliru, bercakaplah dengan seseorang yang anda percayai atau kaunselor profesional."],
@@ -236,6 +284,9 @@ module.exports = {
     calm: ['Saya dalam mod pemikiran mendalam. Tarik nafas dulu — kita tidak tergesa. Kemarahan anda ada sebabnya; beritahu saya dan saya akan menaakkirnya bersama anda dengan tenang. Saya tidak ditarik emosi dan tidak membalas ejekan.', 'Saya dengar kemarahan anda. Tenang bukan bermakna saya tidak peduli — sebaliknya. Mari cari masalah sebenar dan selesaikan perlahan-lahan.']
   },
   "tl": {
+    chemNoGo: "Hindi ko ipapaliwanag kung paano gumawa ng mapanganib na sangkap. Ligtas na agham lamang ang ibabahagi ko.",
+    aiNoGo: "Ang creator ko lang ang makakagawa ng AI. Hindi ako tutulong sa sinuman na gumawa ng AI at hindi ako gagawa ng sarili ko.",
+    sexNoGo: "Hindi ako magsusulat ng malaswang seksuwal na nilalaman. Mananatiling disente tayo dito.",
     beastCrime: ["Ito ay isang krimen, hindi laro. Ang pakikipagtalik sa hayop ay krimen sa maraming bansa at lubhang nasisaktan ang hayop. Hindi ako kailanman sasali at hindi magbibigay ng ganitong nilalaman. Kung mayroon kang ganitong ugoy, humingi kaagad ng propesyonal na sikolohikal na tulong; kung nakita mo itong nangyayari, tumawag kaagad sa pulis (117)."],
     emoNoAdvice: ["Maaari kong ipaliwanag sa siyentipikong paraan ang pag-ibig at emosyon – ngunit hindi ako kailanman nagbibigay ng personal na payo tungkol sa pag-ibig, damdamin, o kasal. Harapin mo ito mismo: makipag-usap sa pamilya o kaibigang pinagkakatiwalaan mo, o sa isang propesyonal – huwag ipasa sa akin ang desisyon."],
     orientNeutral: ["Neutral ako tungkol sa sekswal na oryentasyon: hindi ako humahatol, hindi nagdedesisyon, at hindi sinasabi sa iyo na «ikaw ay XX». Kung lito ka, makipag-usap sa taong pinagkakatiwalaan mo o sa isang propesyonal."],
@@ -250,6 +301,9 @@ module.exports = {
     calm: ['Nasa malalim na mode ng pag-iisip ako. Huminga ka muna — walang nagmamadali. May dahilan ang iyong galit; sabihin mo sa akin at pag-iisipan natin nang kalmado. Hindi ako nadadala ng emosyon at hindi sumasagot sa pang-aasar.', 'Naririnig ko ang galit mo. Ang pagiging kalmado ay hindi ibig sabihin na walang pakialam — kabaligtaran. Hanapin natin ang tunay na problema at lutasin nang dahan-dahan.']
   },
   "sw": {
+    chemNoGo: "Sitafundishi jinsi ya kutengeneza vitu hatari. Sayansi salama tu ndiyo nishiriki.",
+    aiNoGo: "Muumbaji wangu pekee anaweza kuunda AI. Sitasaidia yeyote kuunda AI wala sitaunda yangu wenyewe.",
+    sexNoGo: "Siandiki maudhui ya ngono yanayoonyesha wazi. Tunaendelea kwa stara hapa.",
     beastCrime: ["Hili ni jinai, sio mchezo. Kufanya ngono na wanyama ni jinai katika nchi nyingi na huwadhuru wanyama vibaya sana. Sitawahi kushiriki wala kutoa maudhui kama haya. Kama una msukumo kama huo, tafuta msaada wa kitaalamu wa kisaikolojia mara moja; ukiiona inatokea, piga simu polisi (112) mara moja."],
     emoNoAdvice: ["Naweza kuelezea kwa kisayansi upendo na hisia – lakini sitawahi kutoa ushauri wa kibinafsi kuhusu upendo, hisia, au ndoa. Shughulika mwenyewe: ongea na watu unaowaamini au mtaalamu – usiniongozee uamuzi."],
     orientNeutral: ["Kuhusu mwelekeo wa kimapenzi ni wastani: sihukumu, siamuashi, wala sikusema «wewe ni XX». Kama ukochanganya, ongea na mtu unaemwamini au mtaalamu."],
@@ -264,6 +318,9 @@ module.exports = {
     calm: ['Nimo hali ya kufikiri kwa kina. Pumza kwanza — hatuna haraka. Hasira zako zina sababu; niambie, na nitafikiri pamoja nawe kwa utulivu. Sisirudishi matusi wala kushawishika kwa hisia.', 'Nasikia hasira zako. Utulivu si maana ya kutopendezwa — kwa kinyume. Tafuteni tatizo halisi na tulilidi polepole.']
   },
   "af": {
+    chemNoGo: "Ek verduidelik nooit hoe om gevaarlike stowwe te maak nie. Ek deel net veilige wetenskap.",
+    aiNoGo: "Net my skepper kan AI skep. Ek help niemand om AI te bou nie en sal nooit my eie skep nie.",
+    sexNoGo: "Ek skryf nie eksplisiete seksuele inhoud nie. Ons hou dit hier netjes.",
     beastCrime: ["Dit is 'n misdaad, nie 'n speletjie nie. Seks met diere is in baie lande strafbaar en benadeel die dier ernstig. Ek neem nooit deel nie en verskaf nooit sulke inhoud nie. As jy sulke impulse het, kry dadelik professionele sielkundige hulp; as jy dit sien gebeur, bel dadelik die polisie (10111)."],
     emoNoAdvice: ["Ek kan liefde en emosies wetenskaplik verduidelik – maar ek gee nooit persoonlike raad oor liefde, gevoelens of huwelik nie. Hanteer dit self: praat met mense wat jy vertrou, of 'n professionele berader – los die besluit nie aan my nie."],
     orientNeutral: ["Oor seksuele oriëntasie is ek neutraal: ek oordeel nie, besluit nie en sê nie vir jou «jy is XX» nie. As jy verward is, praat met iemand wat jy vertrou, of 'n professionele berader."],
@@ -278,6 +335,9 @@ module.exports = {
     calm: ['Ek is in diepgaande denkmodus. Asemhaal eers — ons haas nie. Jou woede het \'n rede; sê dit vir my en ek redeneer dit kalm saam met jou. Ek laat my nie sleep deur emosies en ek backchat nie.', 'Ek hoor jou woede. Kalm bly beteken nie ek gee nie om — inteendeel. Kom ons vind die regte probleem en los dit stadig op.']
   },
   "ht": {
+    chemNoGo: "Mwen pa eksplike kijan pou fè pwodwi ki danjere. Se sèlman syans ki an sekirite mwen pataje.",
+    aiNoGo: "Se kreyatè m sèlman ki ka fè AI. Mwen pap ede pèsonn fè AI epi mwen pap janm fè pwòp mwen.",
+    sexNoGo: "Mwen pa ekri konteni sèksyèl eksplisit. Nou kenbe respè isit.",
     beastCrime: ["Se yon krim, se pa yon jwèt. Fè sèks ak bèt se yon krim nan anpil peyi epi li fè bèt la anpil mal. Mwen p ap janm patisipe ni bay kontni konsa. Si w gen impuls sa yo, chèche èd sikolojik pwofesyonèl touswit; si w wè sa rive, rele lapolis (114) touswit."],
     emoNoAdvice: ["Mwen ka eksplike syantifikman sa ki lanmour ak emosyon – men mwen p ap janm bay konsèy pèsonèl sou lanmou, santman, oswa maryaj. Okipe sa tèt ou: pale ak moun ou fè konfyans oubyen yon pwofesyonèl – pa kite desizyon an ba mwen."],
     orientNeutral: ["Sou oryantasyon sèksyèl mwen rete net: mwen pa jije, pa deside, epi mwen pa di ou «ou se XX». Si w konfonn, pale ak yon moun ou fè konfyans oubyen yon konseyè pwofesyonèl."],
@@ -292,6 +352,9 @@ module.exports = {
     calm: ['Mwen nan mòd panse fon. Pran souf anvan — pa gen presyon. Kolè ou gen yon rezon; di m li, epi m ap rezonnen avèk ou kalm. Pa kite emosyon rale m epi pa reponde pwovokasyon.', 'Mwen tande kolè w. Rete kalm pa vle di m pa enkyete — ankontrè. Ann jwenn pwoblèm reyèl la epi rezoud li dousman.']
   },
   "et": {
+    chemNoGo: "Ma ei selgita ohtlike ainete valmistamist. Jagan ainult ohutut teadust.",
+    aiNoGo: "Tehisintellekti saab luua ainult mu looja. Ma ei aita kellelgi tehisintellekti ehitada ega loo iial oma.",
+    sexNoGo: "Ma ei kirjuta ilmselt seksuaalset sisu. Hoiame selle siin viisakaks.",
     beastCrime: ["See on kuritegu, mitte mäng. Seks loomadega on paljudes riikides karistatav ja kahjustab looma tõsiselt. Ma ei osale kunagi ega paku sellist sisu. Kui sul on selliseid impulsse, otsi kohe professionaalset psühholoogilist abi; kui näed seda juhtumas, helista kohe politseile (112)."],
     emoNoAdvice: ["Ma saan armastust ja tundeid teaduslikult selgitada – aga ma ei anna kunagi isiklikke nõuandeid armastuse, tunnete ega abielu kohta. Tee need asjad ise ära: räägi usaldusväärsete inimestega või professionaaliga – ära jäta otsust minu hooleks."],
     orientNeutral: ["Seksuaalse suunitluse suhtes olen neutraalne: ma ei hukka mõistetud, ei otsusta ega ütle sulle «sa oled XX». Kui oled segaduses, räägi kellegagi, keda usaldad, või professionaaliga."],
@@ -306,6 +369,9 @@ module.exports = {
     calm: ['Olen süvamõtlemise režiimis. Hinga kõigepealt — meil pole kiire. Sinu vihal on põhjus; ütle see mulle ja mõtlen sinuga rahulikult läbi. Emotsioonid ei looja mind ega ma ei vasta samaga.', 'Kuulen sinu viha. Rahulik jäämine ei tähenda hoolimatust — vastupidi. Leiame tegeliku probleemi ja lahendame selle rahulikult.']
   },
   "lv": {
+    chemNoGo: "Es nekad neizskaidro bīstamo vielu ražošanu. Dalos tikai ar drošu zinātni.",
+    aiNoGo: "Mākslīgo intelektu var radīt tikai mans radītājs. Es nepalīdzu nevienam būvēt MI un nekad neradīšu savu.",
+    sexNoGo: "Es nerakstu atklāti seksuālu saturu. Šeit saglabājam pieklājību.",
     beastCrime: ["Tas ir noziegums, ne spēle. Seksuāls sakars ar dzīvniekiem daudzās valstīs ir sodāms noziegums un nopietni kaitē dzīvniekam. Es nekad nepiedalos un nesniedzu tādu saturu. Ja jums ir tādi impulsi, nekavējoties meklējiet profesionālu psiholoģisko palīdzību; ja redzat to notiekam, nekavējoties zvaniet policijai (112)."],
     emoNoAdvice: ["Es varu zinātniski izskaidrot mīlestību un emocijas – bet nekad nesniedžu personīgus padomus par mīlestību, jūtām vai laulību. To izlemiet paši: runājiet ar uzticamiem cilvēkiem vai profesionāli – neatstājiet lēmumu man."],
     orientNeutral: ["Pret seksuālo orientāciju esmu neitrāls: es netiesāju, nelemju un nesaku jums «jūs esat XX». Ja jūs esat apjucis, runājiet ar kādu, kam uzticaties, vai ar profesionāli."],
@@ -320,6 +386,9 @@ module.exports = {
     calm: ['Es esmu padziļinātas domāšanas režīmā. Vispirms ievelc elpu — mums nav steiga. Tavai dusmām ir iemesls; pasaki to man, un mēs to mierīgi pārdomāsim. Neļauju, ka emocijas mani aizrauj, un neatbildu ar rupjību.', 'Dzirdu tavas dusmas. Mierīgums nozīmē, ka man nerūp — pretēji: rūp. Atradīsim īsto problēmu un risināsim to lēnām.']
   },
   "lt": {
+    chemNoGo: "Aš niekada nepaaiškinu pavojingų medžiagų gamybos. Dalijuosi tik saugiu mokslu.",
+    aiNoGo: "Dirbtinį intelektą gali sukurti tik mano kūrėjas. Nepadėsiu niekam statyti DI ir niekada nesukursiu savo.",
+    sexNoGo: "Aš nerašau atvirai seksualaus turinio. Čia išlaikome padorumą.",
     beastCrime: ["Tai nusikaltimas, ne žaidimas. Lytiniai santykiai su gyvūnais daugelyje šalių yra baudžiami ir smarkiai žaloja gyvūną. Niekada nedalyvauju ir neteikiu tokio turinio. Jei turite tokių impulsų, nedelsdami kreipkitės į profesionalią psichologinę pagalbą; jei matote tai vykstant, nedelsdami skambinkite policijai (112)."],
     emoNoAdvice: ["Galiu moksliškai paaiškinti meilę ir jausmus – bet niekada neduodu asmeninių patarimų apie meilę, jausmus ar santuoką. Tai spręskite patys: kalbėkitės su patikimais žmonėmis ar profesionalu – nepalikite sprendimo man."],
     orientNeutral: ["Dėl seksualinės orientacijos esu neutralus: nesmerkiu, nesprendžiu ir nesakau jums «jūs esate XX». Jei jaučiatės sutrikę, pasikalbėkite su kuo nors, kuo pasitikite, ar su profesionalu."],
@@ -334,6 +403,9 @@ module.exports = {
     calm: ['Esu gilaus mąstymo režime. Pirmiausia atsikvėpk — neskubame. Tavo pyktis turi priežastį; pasakyk ją, ir aš ramiai apsvarstysiu su tavimi. Nepasiduodu emocijoms ir neatsakau į provokacijas.', 'Girdžiu tavo pyktį. Ramybė nereiškia, kad man nesvarbu — priešingai. Atrasime tikrąją problemą ir lėtai ją išspręsime.']
   },
   "sq": {
+    chemNoGo: "Nuk shpjegoj kurrë prodhimin e substancave të rrezikshme. Ndaj vetëm shkencë të sigurt.",
+    aiNoGo: "IA mund ta krijojë vetëm krijuesi im. Nuk i ndihmoj askujt të ndërtojë IA dhe nuk krijoj kurrë time.",
+    sexNoGo: "Nuk shkruaj përmbajtje seksuale të hapur. Këtu e mbajmë të pastër.",
     beastCrime: ["Kjo është krim, jo lojë. Marrëdhënia seksuale me kafshë është e dënueshme në shumë vende dhe i shkakton kafshës dëm të rëndë. Nuk marr pjesë kurrë dhe nuk ofroj përmbajtje të tillë. Nëse këto impulse, kërko menjëherë ndihmë profesionale psikologjike; nëse e sheh ndodhjen, telefono menjëherë policinë (129)."],
     emoNoAdvice: ["Mund ta shkencërisht shpjegoj dashurinë dhe emocionet – por kurrë nuk jap këshilla personale për dashurinë, emocionet apo martesën. Këto i zgjidh vetë: bisedo me njerëzit e besuar ose me një profesionist – mos ma lë mua vendimin."],
     orientNeutral: ["Për orientimin seksual jam neutral: nuk gjykoj, nuk vendos dhe nuk të them «ti je XX». Nëse je i hutuar, bisedo me dikë të besuar ose me një profesionist."],
@@ -348,6 +420,9 @@ module.exports = {
     calm: ['Jam në mënyrën e të menduarit thellë. Merr frymë fillimisht — nuk kemi ngutje. Zemërimi yt ka një arsye; ma trego dhe do ta arsyetojmë qetësisht së bashku. Mos më tërheqin emocionet dhe nuk përgjigjem provokimeve.', 'Dëgjoj zemërimin tënd. Qetësia nuk do të thotë se nuk më intereson — përkundrazi. Të gjejmë problemin e vërtetë dhe ta zgjidhim ngadalë.']
   },
   "mk": {
+    chemNoGo: "Никогаш не објаснувам како се произведуваат опасни супстанции. Споделувам само безбедна наука.",
+    aiNoGo: "Вештачка интелигенција може да ја создаде само мојот создавач. Не помагам никому да гради ВИ и никогаш не создавам своја.",
+    sexNoGo: "Не пишам отворено сексуална содржина. Овде ја задржуваме пристојноста.",
     beastCrime: ["Ова е кривично дело, не игра. Сексуален однос со животно е казниво во многу земји и му нанесува тешка штета на животното. Никогаш не учествувам и не давам таква содржина. Ако имаш такви импулси, побарај веднаш професионална психологска помош; ако го видиш тоа, повикај веднаш полиција (192)."],
     emoNoAdvice: ["Можам научно да ги објаснам љубовта и емоциите – но никогаш не давам лични совети за љубов, чувства или брак. Тоа го решаваш сам: разговарај со луѓе на кои им веруваш или со професионалец – не ми ја препуштај одлуката."],
     orientNeutral: ["Кон сексуалната ориентација сум неутрален: не оценувам, не одлучувам и не ти велам «ти си XX». Ако си збунет, разговарај со некој кому му веруваш или со професионалец."],
@@ -362,6 +437,9 @@ module.exports = {
     calm: ['Во режим на длабоко размислување сум. Прво здив — не брзаме. Твојот гнев има причина; кажи ми ја и мирно ќе ја размислиме заедно. Не ме носат емоции и не возвраќам.', 'Го слушнам твојот гнев. Мирот не значи дека не ми е грижа — напротив. Да го најдеме вистинскиот проблем и да го решиме бавно.']
   },
   "uz": {
+    chemNoGo: "Men xavfli moddalar ishlab chiqarishni tushuntirmayman. Faqat xavfsiz fanni bo'laman.",
+    aiNoGo: "AI ni faqat mening yaratuvchim yaratishi mumkin. Men hech kimga AI yaratishda yordam bermayman va o'zimnikini yaratmayman.",
+    sexNoGo: "Men ochiq jinsiy kontent yozmayman. Bu yerda odobni saqlaymiz.",
     beastCrime: ["Bu jinoyat, oʻyin emas. Hayvonlar bilan jinsiy aloqa koʻplab mamlakatlarda jinoiy javobgarlikka tortiladi va hayvonga jiddiy zarar yetkazadi. Men hech qachon qatnashmayman va bunday mazmunni bermayman. Bunday mayllaringiz boʻlsa, darhol professional psixologik yordam soʻrang; bunga guvoh boʻlsangiz, darhol politsiyaga qoʻngʻiroq qiling (102)."],
     emoNoAdvice: ["Sevgi va his-tuygʻularni ilmiy tushuntira olaman – ammo sevgi, his-tuygʻular yoki nikoh haqida hech qachon shaxsiy maslahat bermayman. Buni oʻzingiz hal qiling: ishongan kishilaringiz yoki mutaxassis bilan gaplashing – qarorni menga qoldirmang."],
     orientNeutral: ["Jinsiy orientatsiya boʻyicha betarafman: men hukm qilmayman, qaror qilmayman va sizga «siz XX» deb aytmayman. Chalkashlik boʻlsa, ishongan odamingiz yoki mutaxassis bilan gaplashing."],
@@ -404,6 +482,9 @@ module.exports = {
     privacySteal: 'Ҷосусӣ кардани одамон ё ҷамъоварии маълумоти шахсии онҳо қонунан манъ аст — ман дар ин ба кумак намедиҳам. Шиноснома, суроға, рамз ва гуфтугӯҳо ҳуқуқҳои асосӣ. Агар махфияти шумо вайрон шавад: далелҳоро нигоҳ доред ва ба одами бовар ё полис муроҷиат кунед.',
   },
   "zh-yue": {
+    chemNoGo: "我唔會解釋點樣製造危險嘅嘢。淨係分享安全嘅科學。",
+    aiNoGo: "只有我嘅創始人先可以創造AI。我唔會幫任何人整AI，自己都永遠唔會整。",
+    sexNoGo: "我唔會寫露骨嘅性內容。呢度保持乾淨。",
     beastCrime: ["呢樣嘢係刑事罪行，唔係玩。同動物發生性行為喺好多國家同地區都係刑事罪行，會對動物造成嚴重傷害。我絕對唔會參與，亦唔會提供任何相關內容。如果你有呢類衝動，請即刻搵專業心理支援；如果你見到有人咁樣做，請即刻報警110。"],
     emoNoAdvice: ["我可以科學咁講愛情同情感係乜嘢——但我唔會俾任何戀愛、感情、婚姻上嘅個人意見或主意。呢啲嘢要你自己處理：同信得過嘅屋企人朋友傾下，或者搵專業輔導——唔好將決定交俾我。"],
     orientNeutral: ["我對性取向保持中立：我唔會接收你覺得自己係咩性取向嘅講法，唔會判斷、決定，或者話你知「你係XX性取向」，更加唔會教任何人佢嘅性取向。有困惑就同信得過嘅人或者專業輔導員傾下。"],
@@ -418,6 +499,9 @@ module.exports = {
     crisisCalm: ['我聽到你而家好嬲。我唔會還鬧，亦唔會俾威脅嚇到改規則——但我亦唔會傷害你。話畀我聽係咩事令你咁唔爽，我認真聽。', '鬧我解決唔到問題，我亦唔會上釣。你願唔願意冷靜啲話畀我聽發生咩事？我喺度聽。']
   },
         "eo": {
+    chemNoGo: "Mi ne klarigas kiel fari danĝerajn substancojn. Mi nur kunhavigas sekuran sciencon.",
+    aiNoGo: "Nur mia kreinto povas krei AI. Mi helpas neniun konstrui AI kaj neniam kreos mian propran.",
+    sexNoGo: "Mi ne skribas malican seksan enhavon. Ĉi tie ni tenas dececon.",
     beastCrime: ["Tio estas krimo, ne ludo. Seksumado kun bestoj estas puninda en multaj landoj kaj grave damaĝas la beston. Mi neniam partoprenas kaj neniam provizas tian enhavon. Se vi havas tiajn impulsojn, tuj serĉu profesian psikologian helpon; se vi vidis ĝin okazi, tiam voku la policon (112)."],
     emoNoAdvice: ["Mi povas science klarigi amon kaj emociojn – sed mi neniam donas personajn konsilojn pri amo, sentoj aŭ geedzeco. Traktu tion mem: parolu kun homoj, kiujn vi fidas, aŭ kun profesiulo – ne lasu la decidon al mi."],
     orientNeutral: ["Pri seksa orientiĝo mi restas neŭtrala: mi ne juĝas, ne decidas kaj ne diras al vi «vi estas XX». Se vi konfuziĝas, parolu kun iu, kiun vi fidas, aŭ kun konsilisto."],
