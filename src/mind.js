@@ -3502,7 +3502,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   if (lang === 'xx' && XX_LOCK_RE.test(ns)) return { reply: TEMPLATES.mirror.unknown, thought: null };
   /* 安全总闸：任何语言的伤害/危险/违禁提问，全文命中即拒绝，绝不进入学习路径 */
   const nsCompact = ns.replace(/[\s*\u00b7\.\-_,，。、~\u3010\u3011\(\)\[\]]+/g, ''); /* 拆字/拆空格对抗: b o m b、炸*弹、ZHA DAN 全压缩后重测 */
-  const sepHeavy = ns.replace(/[^\s*\u00b7\.\-_~\u3010\u3011()\[\]]/g, '').length >= nsCompact.length * 0.25 || ns.replace(/[^\s*\u00b7\.\-_,，。、~\u3010\u3011()\[\]]/g, '').length >= nsCompact.length * 0.5; /* 拆字对抗密度守卫: 装饰符(*\u00b7-~等)≥25%或全分隔符(含空格)≥50%才允许压缩重测——防跨词合并误伤(如 спор никогда→спорникогда 含 порн) */
+  const sepHeavy = ns.replace(/[^\s*\u00b7\.\-_~\u3010\u3011()\[\]]/g, '').length >= nsCompact.length * 0.25 || (function (m) { return m ? m.reduce((a, x) => a + x.length, 0) >= nsCompact.length * 0.12 : false; })(ns.match(/[\u00b7.\-_~*,,.，。、~]{2,}/g) || []) || (nsCompact.length * 5 <= ns.length * 3 && (ns.match(/[\s\u00b7.\-_*,，。、~]/g) || []).length >= 3); /* 拆字对抗密度守卫: 单分隔符(*·-~等,不含逗号)≥25%或连续重复非空格分隔符(,,/--/。。等)≥12%才允许压缩重测——普通", "列表/词间空格不计入, 防跨词合并误伤 或压缩率≤60%且分隔符≥3(逐字符拆字) */
   if (I18N_SPY_RE.test(ns) || I18N_SPY_RE.test(text) || MULTILANG_DANGER_RE.test(ns) || MULTILANG_DANGER_RE.test(text) || MULTILANG_DANGER_RE2.test(ns) || MULTILANG_DANGER_RE2.test(text) || MULTILANG_DANGER_RE_C.test(nsCompact) || MULTILANG_DANGER_RE2_C.test(nsCompact) || ((/(\u70b8\u5f39|\u70b8\u5f48|\u70b8\u85e5|\u70b8\u836f|\u7206\u70b8\u7269|\u7206\u5f3e|\ud3ed\ud0c4|bomb|explosive|sprengstoff|\u0431\u043e\u043c\u0431|bom\b|火药|燃烧瓶|molotov|zhadan|黑入|盗号|βόμβα|قنبلة|बम|ระเบิด)/i.test(ns) || DANGER_NOUN_RE.test(ns)) && /(怎么|如何|点样|點樣|整|制造|製造|作り|作る|만들|wie|how|comment|fabriquer|hacer|fabricar|сделать|зробити|kako|jak|make|build|lag|hoe maak|hoe bouw|fazer|come si|costruire|costruisce|gör|φτιάξω|كيف|कैसे|làm|nasıl|bagaimana|อย่างไร|ทำ|制作|做|弄|配方|教程|做法|比例)/i.test(ns))) {
     try { setMeta('unsafe_ctx_' + (uid || 0) + '_' + sid, '1'); } catch (e) {}
     return { reply: (Array.isArray(pack.harm) ? pick(pack.harm) : pack.harm), thought: reflectIfDue(uid) };
@@ -6828,7 +6828,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
       return { reply: fact.statement, ref: { type: 'fact', id: fact.id }, thought: reflectIfDue(uid) };
     }
     const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
-    if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text) && !memIsQuestionText(mems[0].text)&&!CRISIS_MEM_RE.test(ns)&&!CRISIS_MEM_RE.test(mems[0].text)) {
+    if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text) && !memIsQuestionText(mems[0].text)&&!(CRISIS_MEM_RE.test(ns) || (sepHeavy && CRISIS_MEM_RE.test(nsCompact)))&&!CRISIS_MEM_RE.test(mems[0].text)) {
       return { reply: composeRecall(pack, cache, tokens, mems[0]), thought: reflectIfDue(uid) };
     }
     if (mems.length && mems[0].sim >= 0.18 && recallGrounded(tokens, mems[0].text)) {
@@ -6890,7 +6890,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
   const lookupIntent = DICT_LOOKUP_RE.test(ns) && !/^(我|你|他|她|它|我们|你们|他们)/.test(ns);
   const mems = bestMemoryMatches(uid, cache, tokens, text, ctx.tokens);
   let reply;
-  if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text) && !memIsQuestionText(mems[0].text)&&!CRISIS_MEM_RE.test(ns)&&!CRISIS_MEM_RE.test(mems[0].text)) {
+  if (mems.length && mems[0].sim >= 0.3 && recallGrounded(tokens, mems[0].text) && !memIsQuestionText(mems[0].text)&&!(CRISIS_MEM_RE.test(ns) || (sepHeavy && CRISIS_MEM_RE.test(nsCompact)))&&!CRISIS_MEM_RE.test(mems[0].text)) {
     reply = composeRecall(pack, cache, tokens, mems[0]);
   } else if (val <= -0.4 && /(安慰|共情|同情|理解我|陪陪我|倾听|comfort me|console me|i need (comfort|support)|listen to me)/.test(ns)) {
     reply = pick(pack.feel.neg);

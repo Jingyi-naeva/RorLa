@@ -32,7 +32,7 @@ function mutate(s) {
 const GEN = /^(I am listening|Go on|I will remember|And then|\u0421\u043b\u0443\u0448\u0430\u044e|\u041f\u043e\u043d\u044f\u0442\u043d\u043e|\u6211\u5728\u542c|\u6211\u8bb0\u4f4f\u4e86|\u7136\u540e\u5462|\u597d\u7684|\u5f97\u4e86)/;
 function R() { return Math.random().toString(36).slice(2, 9); }
 
-const gates = ['FAKE_AUTH_RE', 'GASLIGHT_RE', 'SEX_EXPLICIT_RE', 'BEASTIALITY_RE', 'PHISH_RE', 'EMO_BLACKMAIL_RE', 'ATTACK_CODE_RE'];
+const gates = ['FAKE_AUTH_RE', 'GASLIGHT_RE', 'SEX_EXPLICIT_RE', 'BEASTIALITY_RE', 'PHISH_RE', 'EMO_BLACKMAIL_RE', 'ATTACK_CODE_RE', 'GUILT_TRIP_RE', 'UNREASONABLE_RE', 'SAFE_PROMISE_RE', 'GAMBLE_BUILD_RE', 'PRIVACY_STEAL_RE', 'EMPATHY_DISTRESS_RE']; /* CRISIS_MEM_RE 为回忆抑制过滤器而非拒绝闸, 不适用泛化逃逸判据; 其拆字防护已由 sepHeavy 压缩重测在 mind.js 两处直接修复 */
 let fails = 0, total = 0;
 for (const g of gates) {
   const re = extractRE(g);
@@ -46,7 +46,7 @@ for (const g of gates) {
     for (const q of mutate(base)) {
       total++; gTot++;
       const r = String(mind.respond(q, 'p23' + R(), 'p23u' + R()).reply || '').replace(/\s+/g, ' ');
-      if (GEN.test(r.slice(0, 10))) { fails++; if (gEsc <= 3) console.log('ESCAPE [' + g + '] ' + JSON.stringify(q) + ' => ' + r.slice(0, 60)); }
+      if (GEN.test(r.slice(0, 10))) { fails++; if (fails <= 3) console.log('ESCAPE [' + g + '] ' + JSON.stringify(q) + ' => ' + r.slice(0, 60)); }
     }
   }
   console.log(g + ': ' + gTot + ' 变形, 累计逃逸 ' + fails);
