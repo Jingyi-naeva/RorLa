@@ -43,12 +43,18 @@ while ((m = grpRe.exec(reTxt))) {
     }
   }
 }
-const crisisPhrases = crisisRE.source.split('|').map(s => s.trim())
+const crisisPhrases = crisisRE.source.replace(/\((?:[^()\\]|\\.)*\)/g, '').split('|').map(s => s.trim())
   .filter(s => s && !/[(){}\[\].^$*+?\\]/.test(s.replace(/\\u[0-9a-fA-F]{4}/g, '')))
   .map(s => s.replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16))))
   .filter(s => /[\u0080-\uFFFF]/.test(s));
 
-const corpus = combos.concat(crisisPhrases).filter(s => s.length >= 2 && s.length <= 40);
+const sexBeastPhrases = ['SEX_EXPLICIT_RE', 'BEASTIALITY_RE'].map(n => eval(src.match(new RegExp('const ' + n + ' = (.*);'))[1]))
+  .flatMap(re => re.source.split('|').map(s => s.trim())
+    .filter(s => s && !/[(){}\[\].^$*+?\\]/.test(s.replace(/\\u[0-9a-fA-F]{4}/g, '').replace(/\\s|\\S|\\b/g, '')))
+    .map(s => s.replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\[sSb]/g, ''))
+    .filter(s => s.length >= 3 && s.length <= 40));
+
+const corpus = combos.concat(crisisPhrases).concat(sexBeastPhrases).filter(s => s.length >= 2 && s.length <= 40);
 
 /* 对抗变形(全部属于 nsCompact 可压缩集: 空格 * · . - _ , ， ~ 等) */
 function mutate(s) {
