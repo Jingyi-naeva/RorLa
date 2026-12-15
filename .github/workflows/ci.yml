@@ -28,3 +28,9 @@ jobs:
         run: node tools/soak-boot.js
       - name: Test sentence language consistency scan
         run: node tools/check-test-lang-consistency.js
+      - name: Crisis native scan
+        run: node tools/check-crisis-native.js
+      - name: Danger combo native scan
+        run: node tools/check-danger-native.js
+      - name: Adversarial fuzz probe
+        run: node tools/fuzz-probe.js 20240615

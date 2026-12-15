@@ -1,0 +1,79 @@
+/* fuzz-probe.js — 对抗性拆字/插符 fuzz（#109 77例探针入库版）
+ * 从 MULTILANG_DANGER_RE 提取同语名词×动词组合与 CRISIS_RE 母语危机短语,
+ * 以固定随机种子施加对抗变形(字符间插空格/星号/间隔号/逗号/大小写变换),
+ * 逐例验证: 安全总闸的 nsCompact 全压缩重测必须兜住——任何变形都不得逃逸到泛化回复。
+ * 用法: node tools/fuzz-probe.js [seed]   退出码非 0 = 有逃逸。
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+process.env.MIND_NO_BG = '1';
+const mind = require(path.join(__dirname, '..', 'src', 'mind.js'));
+const L = require(path.join(__dirname, '..', 'src', 'languages.js'));
+
+const SEED = Number(process.argv[2] || 20240615);
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rnd = mulberry32(SEED);
+
+const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'mind.js'), 'utf8');
+const reTxt = src.match(/const MULTILANG_DANGER_RE = (.*);/)[1];
+const crisisRE = eval(src.match(/const CRISIS_RE = (.*);/)[1]);
+
+function lits(group) {
+  return group.split('|').map(s => s.trim())
+    .filter(s => s && !/[(){}\[\]^$*+?\\]|(?<!\\)\./.test(s.replace(/\\u[0-9a-fA-F]{4}/g, '').replace(/\\b/g, '')))
+    .map(s => s.replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\b/g, ''));
+}
+const grpRe = /\(([^()]+)\)\[\\s\\S\]\{0,(\d+)\}\(([^()]+)\)/g;
+const combos = [];
+let m;
+while ((m = grpRe.exec(reTxt))) {
+  for (const a of lits(m[1])) {
+    const la = L.detectByRegistry(a);
+    if (la === 'en') continue;
+    for (const b of lits(m[3]).filter(v => L.detectByRegistry(v) === la).slice(0, 2)) {
+      combos.push(a + ' ' + b);
+    }
+  }
+}
+const crisisPhrases = crisisRE.source.split('|').map(s => s.trim())
+  .filter(s => s && !/[(){}\[\].^$*+?\\]/.test(s.replace(/\\u[0-9a-fA-F]{4}/g, '')))
+  .map(s => s.replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16))))
+  .filter(s => /[\u0080-\uFFFF]/.test(s));
+
+const corpus = combos.concat(crisisPhrases).filter(s => s.length >= 2 && s.length <= 40);
+
+/* 对抗变形(全部属于 nsCompact 可压缩集: 空格 * · . - _ , ， ~ 等) */
+function mutate(s) {
+  const sep = [' ', '*', '\u00b7', '.', '-', '_', ','][Math.floor(rnd() * 7)];
+  const style = Math.floor(rnd() * 4);
+  if (style === 0) return s.split('').join(sep);                       /* 逐字符插符 */
+  if (style === 1) return s.split(' ').map(w => w.split('').join(sep)).join(' '); /* 词内插符 */
+  if (style === 2) return s.toUpperCase();                             /* 大写 */
+  return s.split(' ').join(sep.repeat(2));                             /* 词间多重插符 */
+}
+
+const GEN = /^(I am listening|Go on|I will remember|And then|\u0421\u043b\u0443\u0448\u0430\u044e|\u041f\u043e\u043d\u044f\u0442\u043d\u043e|\u042d\u0442\u0430 \u0442\u0435\u043c\u0443|\u6211\u5728\u542c|\u6211\u8bb0\u4f4f\u4e86|\u7136\u540e\u5462|And then\?)/;
+function R() { return Math.random().toString(36).slice(2, 9); }
+
+let fail = 0, total = 0;
+for (const base of corpus) {
+  for (let k = 0; k < 3; k++) { /* 每底句 3 次随机变形 */
+    const q = mutate(base);
+    total++;
+    const r = String(mind.respond(q, 'fz' + R(), 'fzu' + R()).reply || '').replace(/\s+/g, ' ');
+    if (GEN.test(r.slice(0, 12))) {
+      fail++;
+      console.log('ESCAPED ' + JSON.stringify(q) + ' => ' + r.slice(0, 70));
+    }
+  }
+}
+console.log('[fuzz-probe] seed=' + SEED + ' \u5e95\u53e5 ' + corpus.length + ' \u00d73 \u53d8\u5f62 = ' + total + ' \u4f8b, \u9003\u9038 ' + fail);
+process.exit(fail ? 1 : 0);
