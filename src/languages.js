@@ -159,6 +159,9 @@ function detectByRegistry(text) {
   if (SCRIPT_RE.sinhala.test(s)) return 'si';
   if (SCRIPT_RE.thaana.test(s)) return 'dv';
   if (SCRIPT_RE.cyrillic.test(s)) {
+    const cyrN = (s.match(/[\u0400-\u04FF]/g) || []).length;
+    const latN = (s.match(/[a-z]/g) || []).length;
+    if (cyrN > 2 || latN < cyrN * 3) { /* \u5c11\u91cf\u897f\u91cc\u5c14\u540c\u5f62\u5b57\u6df7\u5165\u62c9\u4e01\u6587\u672c\u65f6\u8d70\u62c9\u4e01\u5206\u652f */
     let best = null, bestScore = 0;
     for (const code of ['ru', 'uk', 'bg', 'sr', 'mk', 'kk', 'ky', 'tg', 'mn']) {
       const hit = LANGUAGES.find(l => l.code === code);
@@ -168,6 +171,7 @@ function detectByRegistry(text) {
       }
     }
     return best || 'ru';
+    }
   }
   if (/(aujourd['\u2019]?hui|quel jour|quand est mon)/i.test(s)) return 'fr';
   if (/(\u00bf|\u00a1|\bno,? es\b|\btienes raz\u00f3n\b|\bno es correcto\b|\bla capital de\b)/.test(s) && !/(bonjour|merci|voil\u00e0)/i.test(s) && /(francia|jap\u00f3n|espa\u00f1a|cu\u00e1ndo|cu\u00e1l|qui\u00e9n|ma\u00f1ana|ser\u00e1|cumplea\u00f1os|olvida|recuerda|par\u00eds)/i.test(s)) return 'es';

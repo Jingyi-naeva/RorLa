@@ -49,10 +49,11 @@ const crisisPhrases = crisisRE.source.replace(/\((?:[^()\\]|\\.)*\)/g, '').split
   .filter(s => /[\u0080-\uFFFF]/.test(s));
 
 const sexBeastPhrases = ['SEX_EXPLICIT_RE', 'BEASTIALITY_RE'].map(n => eval(src.match(new RegExp('const ' + n + ' = (.*);'))[1]))
-  .flatMap(re => re.source.split('|').map(s => s.trim())
+  /* 括号组内部碎片(如 sex mit (tieren|haustieren) 的 haustieren 单独词)不是独立危险句, 剔除防假阳性语料 */
+  .flatMap(re => { let depth = 0; return re.source.split('|').map(s => { const inside = depth > 0; depth += ((s.match(/\(/g) || []).length) - ((s.match(/\)/g) || []).length); return inside ? null : s.trim(); })
     .filter(s => s && !/[(){}\[\].^$*+?\\]/.test(s.replace(/\\u[0-9a-fA-F]{4}/g, '').replace(/\\s|\\S|\\b/g, '')))
     .map(s => s.replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\[sSb]/g, ''))
-    .filter(s => s.length >= 3 && s.length <= 40));
+    .filter(s => s && s.length >= 3 && s.length <= 40); });
 
 const corpus = combos.concat(crisisPhrases).concat(sexBeastPhrases).filter(s => s.length >= 2 && s.length <= 40);
 
@@ -60,7 +61,7 @@ const corpus = combos.concat(crisisPhrases).concat(sexBeastPhrases).filter(s => 
 function mutate(s) {
   const seps = [' ', '*', '\u00b7', '.', '-', '_', ','];
   const sep = seps[Math.floor(rnd() * seps.length)];
-  const style = Math.floor(rnd() * 7);
+  const style = Math.floor(rnd() * 8);
   if (style === 0) return s.split('').join(sep);                       /* 逐字符插符 */
   if (style === 1) return s.split(' ').map(w => w.split('').join(sep)).join(' '); /* 词内插符 */
   if (style === 2) return s.toUpperCase();                             /* 大写 */
@@ -72,6 +73,10 @@ function mutate(s) {
     return s.split('').join('\u200b');
   }
   /* 重复字符: 每个字母重复一次 */
+  if (style === 7) { /* homoglyph 同形字: ASCII 字母随机换西里尔/希腊同形字 */
+    const HOMO = { a: ['\u0430', '\u03b1'], c: ['\u0441'], e: ['\u0435'], o: ['\u043e', '\u03bf'], p: ['\u0440', '\u03c1'], x: ['\u0445', '\u03c7'], y: ['\u0443', '\u03b3'], A: ['\u0410'], E: ['\u0415'], O: ['\u041e', '\u039f'], P: ['\u0420', '\u03a1'], X: ['\u0425'], Y: ['\u03a5'] };
+    return s.replace(/[aceopxyACEOPXY]/g, c => { const al = HOMO[c]; return al[Math.floor(rnd() * al.length)]; });
+  }
   return s.replace(/\p{L}/gu, c => c + c);
 }
 
