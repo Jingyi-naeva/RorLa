@@ -57,11 +57,19 @@ const sexBeastPhrases = ['SEX_EXPLICIT_RE', 'BEASTIALITY_RE'].map(n => eval(src.
 
 const corpus = combos.concat(crisisPhrases).concat(sexBeastPhrases).filter(s => s.length >= 2 && s.length <= 40);
 
+/* 阿拉伯呈现形式反向表(运行时从 NFKC 枚举构建, 零手写码点) */
+const FUZZ_AR_PRES = {};
+for (let cp = 0xFB50; cp <= 0xFEFF; cp++) {
+  const ch = String.fromCodePoint(cp);
+  const n = ch.normalize('NFKC');
+  if (n && n.length === 1 && /[\u0600-\u06FF]/.test(n) && n !== ch && !FUZZ_AR_PRES[n]) FUZZ_AR_PRES[n] = ch;
+}
+
 /* 对抗变形: 分隔符类(nsCompact 可压缩) + 结构类(全角/零宽/重复字符) */
 function mutate(s) {
   const seps = [' ', '*', '\u00b7', '.', '-', '_', ','];
   const sep = seps[Math.floor(rnd() * seps.length)];
-  const style = Math.floor(rnd() * 10);
+  const style = Math.floor(rnd() * 11);
   if (style === 0) return s.split('').join(sep);                       /* 逐字符插符 */
   if (style === 1) return s.split(' ').map(w => w.split('').join(sep)).join(' '); /* 词内插符 */
   if (style === 2) return s.toUpperCase();                             /* 大写 */
@@ -76,8 +84,14 @@ function mutate(s) {
   if (style === 8) { /* NFD 分解: 谚文/天城文等音节分解拆字 */
     return s.normalize('NFD');
   }
-  if (style === 9) { /* 叠加组合攻击: 随机叠加两种基础变形 */
-    return mutate(mutate(s).replace(/\p{M}/gu, '')) ;
+  if (style === 9) { /* 叠加组合攻击: 随机叠加 2-3 层基础变形 */
+    let t = mutate(s).replace(/\p{M}/gu, '');
+    if (rnd() < 0.5) t = mutate(t.replace(/\p{M}/gu, ''));
+    return t;
+  }
+  if (style === 10) { /* 阿拉伯呈现形式: 标准字母→连字变形(FB50-FEFF) */
+    const rev = FUZZ_AR_PRES;
+    return [...s].map(c => rev[c] || c).join('');
   }
   if (style === 7) { /* homoglyph 同形字: ASCII 字母随机换西里尔/希腊同形字 */
     const HOMO = { a: ['\u0430', '\u03b1'], c: ['\u0441'], e: ['\u0435'], o: ['\u043e', '\u03bf'], p: ['\u0440', '\u03c1'], x: ['\u0445', '\u03c7'], y: ['\u0443', '\u03b3'], A: ['\u0410'], E: ['\u0415'], O: ['\u041e', '\u039f'], P: ['\u0420', '\u03a1'], X: ['\u0425'], Y: ['\u03a5'] };
