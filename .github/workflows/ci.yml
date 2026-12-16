@@ -40,3 +40,5 @@ jobs:
         run: node tools/check-template-lang.js
       - name: Emergency numbers audit
         run: node tools/check-emergency-numbers.js
+      - name: Cantonese native scan (zh-yue)
+        run: node tools/check-yue-cantonese.js
