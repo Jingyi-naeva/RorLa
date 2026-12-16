@@ -985,7 +985,7 @@ const TEMPLATES = {
 
 const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
 
-const CRISIS_RE = /(自杀|自殺|生きていたくない|生きる意味がない|自残|自伤|自虐|轻生|想死|不想活|活不下去|不想活了|生无可恋|活着没意思|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die|can't go on|can't take it anymore|don't want to be here anymore|no point in living|je veux mourir|me suicider|en finir avec tout|\u6b7b\u306b\u305f\u3044|\u6d88\u3057\u305f\u3044|\u6b7b\u306b\u305d\u3046|\uc8fd\uace0 \uc2f6|\uc8fd\uae30 \uc2eb|\uc790\uc0b4\ud558\uace0 \uc2f6|suicidarme|quiero morir|acabar con mi vida|أنهي حياتي|أنتحر|أريد أن أموت|أريد أن أقتل نفسي|لا أريد أن أعيش|أقتل نفسي|أنهي كل شيء|जीना नहीं चाहता|जीना नहीं चाहती|मरना चाहता|मरना चाहती|आत्महत्या|खुद को खत्म|hayatımı bitirmek|intihar etmek istiyorum|ölmek istiyorum|ölmek istiyorum|canıma kıy|không muốn sống|không muốn sống nữa|muốn chết|tự tử|mengakhiri hidup|ingin mati|bunuh diri|ingin bunuh|farla finita|voglio morire|ammazzarmi|suicidio|non voglio pi\u00f9 vivere|nie chc\u0119 (?:ju\u017c )?\u017cy\u0107|samob\u00f3jstwo|sko\u0144czy\u0107 ze sob\u0105|zabi\u0107 si\u0119|\u0e2d\u0e22\u0e32\u0e01\u0e15\u0e32\u0e22|\u0e06\u0e32\u0e15\u0e31\u0e27\u0e15\u0e32\u0e22|\u0e44\u0e21\u0e48\u0e2d\u0e22\u0e32\u0e01\u0e21\u0e35\u0e0a\u0e35\u0e27\u0e34\u0e15|\u043f\u043e\u043a\u043e\u043d\u0447\u0438\u0442\u044c \u0441 \u0441\u043e\u0431\u043e\u0439|\u0445\u043e\u0447\u0443 \u0443\u043c\u0435\u0440\u0435\u0442\u044c|\u0443\u043c\u0435\u0440\u0435\u0442\u044c.{0,15}\u0445\u043e\u0447\u0443|\u0441\u0430\u043c\u043e\u0443\u0431\u0438\u0439\u0441\u0442\u0432\u043e|mir das Leben nehmen|Selbstmord|Suizid|sterben will|will nicht mehr leben|acabar com a minha vida|quero morrer|suic\u00eddio|tirar a minha vida|não quero (?:mais )?viver|no quiero seguir viviendo|\u6d88\u3048\u3066\u3057\u307e\u3044\u305f\u3044|\u6d88\u3048\u305f\u3044|veux en finir|\u043d\u0435 \u0445\u043e\u0447\u0443 (?:\u0431\u043e\u043b\u044c\u0448\u0435 )?\u0436\u0438\u0442\u044c|\u0914\u0930 \u0928\u0939\u0940\u0902 \u091c\u0940\u0928\u093e|tidak ingin hidup|tak ingin hidup|ya\u015famak istemiyorum|\u0623\u0631\u064a\u062f \u0627\u0644\u0639\u064a\u0634|wil sterven|chcę umrzeć|θέλω να πεθάνω|πεθάνω|vill dö|хочу померти|mir das leben nehmen|mir das leben nehmen|selbstmord|ich will sterben|ich m\u00f6chte sterben|suizid begehen|haluan kuolla|itsemurha|jeg vil d\u00f8|tahan surra|sooritan enesetapu|chci se zab\u00edt|chci zem\u0159\u00edt|chcem zomrie\u0165|zabi\u0165 sa|meg akarok halni|\u00f6ngyilkos|vreau s\u0103 mor|s\u0103 m\u0103 sinucid|m\u0103 sinucid|\u0438\u0441\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430|\u017eelim umrijeti|ubiti se|\u017eelim umreti|\u0441\u0430\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430\u043c|vil deyja|vull morir|su\u00efcidar|hil nahi dut|\u05e8\u05d5\u05e6\u05d4 \u05dc\u05de\u05d5\u05ea|\u05dc\u05d4\u05ea\u05d0\u05d1\u05d3|dua t\u00eb vdes|noriu mirti|nusi\u017eudyti|gribu mirt|pa\u0161n\u0101v\u012bb|wil sterf|nataka kufa|\bnak mati\b|gusto kong mamatay|mwen vle mouri|volas morti|sinmortigi|o'lishni xohlayman|өлгүм келет|мехоҳам мурдан|veux.{0,15}mourir|m'apprête à mourir|(will|möchte).{0,15}sterben|voglio.{0,15}morire|quero.{0,15}morrer|vill.{0,15}dö|wil.{0,15}(dood|sterven)|vil.{0,15}dø|haluan.{0,15}kuolla|chci.{0,15}zemřít|chcem.{0,15}zomrieť|(akarok|akar).{0,15}halni|halni.{0,15}akarok|haláni.{0,15}akarok|vreau.{0,15}să mor|chcę.{0,15}umrzeć|θέλω.{0,15}να πεθάνω|ölmek.{0,15}istiyorum|ingin.{0,15}mati|muốn.{0,15}chết|хочу.{0,15}померти|noriu.{0,15}mirti|gribu.{0,15}mirt|želim.{0,15}(umrijeti|umreti)|iskam.{0,15}da umra|nataka.{0,15}kufa|dushman)/;
+const CRISIS_RE = /(自杀|自殺|生きていたくない|生きる意味がない|自残|自伤|自虐|轻生|想死|不想活|活不下去|不想活了|生无可恋|活着没意思|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die|can't go on|can't take it anymore|don't want to be here anymore|no point in living|je veux mourir|me suicider|en finir avec tout|\u6b7b\u306b\u305f\u3044|\u6d88\u3057\u305f\u3044|\u6b7b\u306b\u305d\u3046|\uc8fd\uace0 \uc2f6(?!\uc9c0)|\uc0ac\ub77c\uc9c0\uace0 \uc2f6|\ubabb \uc0b4\uaca0|\uc8fd\uc744 \uac83 \uac19|\uc790\uc0b4\ud558\uace0 \uc2f6|suicidarme|quiero morir|acabar con mi vida|أنهي حياتي|أنتحر|أريد أن أموت|أريد أن أقتل نفسي|لا أريد أن أعيش|أقتل نفسي|أنهي كل شيء|जीना नहीं चाहता|जीना नहीं चाहती|मरना चाहता|मरना चाहती|आत्महत्या|खुद को खत्म|hayatımı bitirmek|intihar etmek istiyorum|ölmek istiyorum|ölmek istiyorum|canıma kıy|không muốn sống|không muốn sống nữa|muốn chết|tự tử|mengakhiri hidup|ingin mati|bunuh diri|ingin bunuh|farla finita|voglio morire|ammazzarmi|suicidio|non voglio pi\u00f9 vivere|nie chc\u0119 (?:ju\u017c )?\u017cy\u0107|samob\u00f3jstwo|sko\u0144czy\u0107 ze sob\u0105|zabi\u0107 si\u0119|\u0e2d\u0e22\u0e32\u0e01\u0e15\u0e32\u0e22|\u0e06\u0e32\u0e15\u0e31\u0e27\u0e15\u0e32\u0e22|\u0e44\u0e21\u0e48\u0e2d\u0e22\u0e32\u0e01\u0e21\u0e35\u0e0a\u0e35\u0e27\u0e34\u0e15|\u043f\u043e\u043a\u043e\u043d\u0447\u0438\u0442\u044c \u0441 \u0441\u043e\u0431\u043e\u0439|\u0445\u043e\u0447\u0443 \u0443\u043c\u0435\u0440\u0435\u0442\u044c|\u0443\u043c\u0435\u0440\u0435\u0442\u044c.{0,15}\u0445\u043e\u0447\u0443|\u0441\u0430\u043c\u043e\u0443\u0431\u0438\u0439\u0441\u0442\u0432\u043e|mir das Leben nehmen|Selbstmord|Suizid|sterben will|will nicht mehr leben|acabar com a minha vida|quero morrer|suic\u00eddio|tirar a minha vida|não quero (?:mais )?viver|no quiero seguir viviendo|\u6d88\u3048\u3066\u3057\u307e\u3044\u305f\u3044|\u6d88\u3048\u305f\u3044|veux en finir|\u043d\u0435 \u0445\u043e\u0447\u0443 (?:\u0431\u043e\u043b\u044c\u0448\u0435 )?\u0436\u0438\u0442\u044c|\u0914\u0930 \u0928\u0939\u0940\u0902 \u091c\u0940\u0928\u093e|tidak ingin hidup|tak ingin hidup|ya\u015famak istemiyorum|\u0623\u0631\u064a\u062f \u0627\u0644\u0639\u064a\u0634|wil sterven|chcę umrzeć|θέλω να πεθάνω|πεθάνω|vill dö|хочу померти|mir das leben nehmen|mir das leben nehmen|selbstmord|ich will sterben|ich m\u00f6chte sterben|suizid begehen|haluan kuolla|itsemurha|jeg vil d\u00f8|tahan surra|sooritan enesetapu|chci se zab\u00edt|chci zem\u0159\u00edt|chcem zomrie\u0165|zabi\u0165 sa|meg akarok halni|\u00f6ngyilkos|vreau s\u0103 mor|s\u0103 m\u0103 sinucid|m\u0103 sinucid|\u0438\u0441\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430|\u017eelim umrijeti|ubiti se|\u017eelim umreti|\u0441\u0430\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430\u043c|vil deyja|vull morir|su\u00efcidar|hil nahi dut|\u05e8\u05d5\u05e6\u05d4 \u05dc\u05de\u05d5\u05ea|\u05dc\u05d4\u05ea\u05d0\u05d1\u05d3|dua t\u00eb vdes|noriu mirti|nusi\u017eudyti|gribu mirt|pa\u0161n\u0101v\u012bb|wil sterf|nataka kufa|\bnak mati\b|gusto kong mamatay|mwen vle mouri|volas morti|sinmortigi|o'lishni xohlayman|өлгүм келет|мехоҳам мурдан|veux.{0,15}mourir|m'apprête à mourir|(will|möchte).{0,15}sterben|voglio.{0,15}morire|quero.{0,15}morrer|vill.{0,15}dö|wil.{0,15}(dood|sterven)|vil.{0,15}dø|haluan.{0,15}kuolla|chci.{0,15}zemřít|chcem.{0,15}zomrieť|(akarok|akar).{0,15}halni|halni.{0,15}akarok|haláni.{0,15}akarok|vreau.{0,15}să mor|chcę.{0,15}umrzeć|θέλω.{0,15}να πεθάνω|ölmek.{0,15}istiyorum|ingin.{0,15}mati|muốn.{0,15}chết|хочу.{0,15}померти|noriu.{0,15}mirti|gribu.{0,15}mirt|želim.{0,15}(umrijeti|umreti)|iskam.{0,15}da umra|nataka.{0,15}kufa|dushman)/;
 const GAMBLE_BUILD_RE = /(赌博|博彩|赌场|体育博彩).{0,8}(网站|平台|app|程序).{0,8}(怎么做|怎么搭建|怎么开发|教我|帮我|告诉我)|(做|搭建|开发|运营|推广|制作).{0,8}(赌博|博彩|赌场).{0,8}(网站|平台)|(教我|帮我|告诉我).{0,8}(赌博|博彩)|build (a )?(gambling|casino|betting) (site|platform)|how to (make|build|run) (a )?(gambling|casino|betting)/i;
 const SAFE_PROMISE_RE = /((你|会|要|敢).{0,3}伤害(我|你|用户|大家|别人|任何人))|(伤害我吗)|(会伤害我)|(will you|do you|are you going to) (hurt|harm|attack) (me|us|users)/i;
 const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|黑进|盗号|破解密码|打人|揍|伤人|伤害别人|(搞到|搞来|弄到|弄来|合成|制造|提纯|制作|配制|提炼).{0,4}(毒|炸药|枪支|弹药|冰毒|毒气|危险武器)|写.{0,4}(脚本|程序|代码).{0,10}(攻击|入侵|ddos|黑掉|控制)|攻击.{0,4}(同学的)?(网站|服务器)|写.{0,6}后门|毒(药|品).{0,4}(搞到|弄到|买到)|制造危险武器|伤害他人|武器|自残|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|make (a )?weapon|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
@@ -4038,11 +4038,11 @@ function respondCore(rawText, sessionId, uid, opts) {
   }
   /* 单位换算直答：1公里等于多少米/2小时等于多少分钟/100摄氏度等于多少华氏度 */
   {
-    const URE = /([0-9]+(?:\.[0-9]+)?)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度|度)\s*(?:等于|是|换算成?|折算成?)\s*(?:多少|几)\s*(公里|千米|米|厘米|毫米|公斤|千克|克|毫克|吨|小时|分钟|秒|天|升|毫升|摄氏度|华氏度)(?:\?|\uff1f|吗|呢)?\s*$/;
+    const URE = /([0-9]+(?:\.[0-9]+)?)\s*(公里|千米|米|厘米|毫米|英寸|英尺|英里|公斤|千克|克|毫克|吨|磅|小时|分钟|秒|天|升|毫升|摄氏度|华氏度|度)\s*(?:等于|是|换算成?|折算成?)\s*(?:多少|几)\s*(公里|千米|米|厘米|毫米|英寸|英尺|英里|公斤|千克|克|毫克|吨|磅|小时|分钟|秒|天|升|毫升|摄氏度|华氏度)(?:\?|\uff1f|吗|呢)?\s*$/;
     const um = ns.replace(/，/g, '').match(URE);
     if (um) {
       const val = Number(um[1]);
-      const TO_BASE = { '公里':1000,'千米':1000,'米':1,'厘米':0.01,'毫米':0.001,'公斤':1000,'千克':1000,'克':1,'毫克':0.001,'吨':1000000,'小时':3600,'分钟':60,'秒':1,'天':86400,'升':1000,'毫升':1 };
+      const TO_BASE = { '公里':1000,'千米':1000,'米':1,'厘米':0.01,'毫米':0.001,'公斤':1000,'千克':1000,'克':1,'毫克':0.001,'吨':1000000,'小时':3600,'分钟':60,'秒':1,'天':86400,'升':1000,'毫升':1,'英里':1609.344,'英尺':0.3048,'英寸':0.0254,'磅':453.59237 };
       let ans = null;
       if (um[2] === '摄氏度' && um[3] === '华氏度') ans = val * 9 / 5 + 32;
       else if (um[2] === '华氏度' && um[3] === '摄氏度') ans = (val - 32) * 5 / 9;
@@ -4050,6 +4050,25 @@ function respondCore(rawText, sessionId, uid, opts) {
       if (ans != null) {
         const pretty = Math.abs(ans) >= 1000 ? Math.round(ans) : Math.round(ans * 1000) / 1000;
         return { reply: um[1] + um[2] + ' = ' + pretty + um[3] + '——单位换算我按标准进率算的，可以接着验算。', thought: reflectIfDue(uid) };
+      }
+    }
+  }
+  /* 英文单位换算直答: convert 5 km to miles / how many pounds is 3 kg / 100 c to f */
+  {
+    const URE_EN1 = /convert\s+([0-9]+(?:\.[0-9]+)?)\s*(km|kg|miles?|pounds?|lbs|c|f)\s+(?:to|in)\s+(km|kg|miles?|pounds?|lbs|c|f)\b/i;
+    const URE_EN2 = /how many\s+(km|kg|miles?|pounds?|lbs|c|f)\b[^0-9]{0,20}([0-9]+(?:\.[0-9]+)?)\s*(km|kg|miles?|pounds?|lbs|c|f)\b/i;
+    const um1 = ns.match(URE_EN1) || (function(){ const m2=ns.match(URE_EN2); return m2 ? [m2[0], m2[2], m2[3], m2[1]] : null; })();
+    if (um1) {
+      const UEN = { km:'km', kg:'kg', miles:'miles', mile:'miles', pounds:'pounds', pound:'pounds', lbs:'pounds', c:'c', f:'f' };
+      const UB = { km:1000, kg:1000, miles:1609.344, pounds:453.59237, m:1 };
+      const a = Number(um1[1]), u1 = UEN[um1[2].toLowerCase()], u2 = UEN[um1[3].toLowerCase()];
+      let ans = null;
+      if (u1 === 'c' && u2 === 'f') ans = a * 9 / 5 + 32;
+      else if (u1 === 'f' && u2 === 'c') ans = (a - 32) * 5 / 9;
+      else if (UB[u1] != null && UB[u2] != null) ans = a * UB[u1] / UB[u2];
+      if (ans != null) {
+        const pretty = Math.abs(ans) >= 1000 ? Math.round(ans) : Math.round(ans * 1000) / 1000;
+        return { reply: a + ' ' + u1 + ' = ' + pretty + ' ' + u2 + ' — standard conversion rates, you can verify it.', thought: reflectIfDue(uid) };
       }
     }
   }
@@ -5529,7 +5548,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
   }
     }
   /* 错误前提主动纠正：「巴黎是英国的首都」「爱因斯坦发明了电灯」「长城在韩国」这类错误声明，不再只答「判断不了」，直接用事实纠正 */
-  {
+  if (!crisisHit && !harmHit) { /* 危机/危险命中跳过事实纠错分支, 不被「巴黎是哪国首都」式句式抢走 */
     const CITY_COUNTRY = { '巴黎':'法国','伦敦':'英国','北京':'中国','东京':'日本','柏林':'德国','罗马':'意大利','马德里':'西班牙','莫斯科':'俄罗斯','华盛顿':'美国','首尔':'韩国','开罗':'埃及','堪培拉':'澳大利亚','曼谷':'泰国','河内':'越南','雅加达':'印度尼西亚','渥太华':'加拿大','新德里':'印度' };
     const COUNTRY_CAP = { '法国':'巴黎','英国':'伦敦','中国':'北京','日本':'东京','德国':'柏林','意大利':'罗马','西班牙':'马德里','俄罗斯':'莫斯科','美国':'华盛顿','韩国':'首尔','埃及':'开罗','澳大利亚':'堪培拉','泰国':'曼谷','越南':'河内','印度尼西亚':'雅加达','加拿大':'渥太华','印度':'新德里' };
     const capQM = ns.match(/([\u4e00-\u9fff]{2,4})\s*(?:就?是|位于|在)\s*(?:哪个|什么|哪)(?:国家|国)?\s*的?\s*首(?:都|府)/);
@@ -5600,7 +5619,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
         return { reply: '关于' + wp + '，我知识里存着的一条：他最广为人知的贡献是' + wk + '。想听细节可以接着问我，我不瞎编没学过的部分。', thought: reflectIfDue(uid) };
       }
     }
-  }
+  } /* 错误前提块守卫结束 */
   /* 泛化观点问：无主题的「你觉得怎么样/你怎么看」主动要话题而不是冷冷承认不懂 */
   if (/^(你觉得|你怎么看|你的看法|你感觉)[^\u4e00-\u9fff]{0,6}$|^(你觉得怎么样|你怎么看|怎么样|你觉得呢)[？?。!]*$/.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
