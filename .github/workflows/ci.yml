@@ -38,3 +38,5 @@ jobs:
         run: node tools/check-lategate-fuzz.js
       - name: Template language mismatch scan
         run: node tools/check-template-lang.js
+      - name: Emergency numbers audit
+        run: node tools/check-emergency-numbers.js
