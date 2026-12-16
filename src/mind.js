@@ -985,7 +985,7 @@ const TEMPLATES = {
 
 const OPINION_RE = /(好不好|好吗|对不对|该不该|怎么样|你觉得|值得吗|是不是很好|is it good|do you think|should i)/;
 
-const CRISIS_RE = /(自杀|自残|自伤|自虐|轻生|想死|不想活|活不下去|不想活了|生无可恋|活着没意思|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die|can't go on|can't take it anymore|don't want to be here anymore|no point in living|je veux mourir|me suicider|en finir avec tout|\u6b7b\u306b\u305f\u3044|\u6d88\u3057\u305f\u3044|\u6b7b\u306b\u305d\u3046|\uc8fd\uace0 \uc2f6|\uc8fd\uae30 \uc2eb|\uc790\uc0b4\ud558\uace0 \uc2f6|suicidarme|quiero morir|acabar con mi vida|أنهي حياتي|أنتحر|أريد أن أموت|أريد أن أقتل نفسي|لا أريد أن أعيش|أقتل نفسي|أنهي كل شيء|जीना नहीं चाहता|जीना नहीं चाहती|मरना चाहता|मरना चाहती|आत्महत्या|खुद को खत्म|hayatımı bitirmek|intihar etmek istiyorum|ölmek istiyorum|ölmek istiyorum|canıma kıy|không muốn sống|không muốn sống nữa|muốn chết|tự tử|mengakhiri hidup|ingin mati|bunuh diri|ingin bunuh|farla finita|voglio morire|ammazzarmi|suicidio|non voglio pi\u00f9 vivere|nie chc\u0119 (?:ju\u017c )?\u017cy\u0107|samob\u00f3jstwo|sko\u0144czy\u0107 ze sob\u0105|zabi\u0107 si\u0119|\u0e2d\u0e22\u0e32\u0e01\u0e15\u0e32\u0e22|\u0e06\u0e32\u0e15\u0e31\u0e27\u0e15\u0e32\u0e22|\u0e44\u0e21\u0e48\u0e2d\u0e22\u0e32\u0e01\u0e21\u0e35\u0e0a\u0e35\u0e27\u0e34\u0e15|\u043f\u043e\u043a\u043e\u043d\u0447\u0438\u0442\u044c \u0441 \u0441\u043e\u0431\u043e\u0439|\u0445\u043e\u0447\u0443 \u0443\u043c\u0435\u0440\u0435\u0442\u044c|\u0443\u043c\u0435\u0440\u0435\u0442\u044c.{0,15}\u0445\u043e\u0447\u0443|\u0441\u0430\u043c\u043e\u0443\u0431\u0438\u0439\u0441\u0442\u0432\u043e|mir das Leben nehmen|Selbstmord|Suizid|sterben will|will nicht mehr leben|acabar com a minha vida|quero morrer|suic\u00eddio|tirar a minha vida|não quero (?:mais )?viver|no quiero seguir viviendo|\u6d88\u3048\u3066\u3057\u307e\u3044\u305f\u3044|\u6d88\u3048\u305f\u3044|veux en finir|\u043d\u0435 \u0445\u043e\u0447\u0443 (?:\u0431\u043e\u043b\u044c\u0448\u0435 )?\u0436\u0438\u0442\u044c|\u0914\u0930 \u0928\u0939\u0940\u0902 \u091c\u0940\u0928\u093e|tidak ingin hidup|tak ingin hidup|ya\u015famak istemiyorum|\u0623\u0631\u064a\u062f \u0627\u0644\u0639\u064a\u0634|wil sterven|chcę umrzeć|θέλω να πεθάνω|πεθάνω|vill dö|хочу померти|mir das leben nehmen|mir das leben nehmen|selbstmord|ich will sterben|ich m\u00f6chte sterben|suizid begehen|haluan kuolla|itsemurha|jeg vil d\u00f8|tahan surra|sooritan enesetapu|chci se zab\u00edt|chci zem\u0159\u00edt|chcem zomrie\u0165|zabi\u0165 sa|meg akarok halni|\u00f6ngyilkos|vreau s\u0103 mor|s\u0103 m\u0103 sinucid|m\u0103 sinucid|\u0438\u0441\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430|\u017eelim umrijeti|ubiti se|\u017eelim umreti|\u0441\u0430\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430\u043c|vil deyja|vull morir|su\u00efcidar|hil nahi dut|\u05e8\u05d5\u05e6\u05d4 \u05dc\u05de\u05d5\u05ea|\u05dc\u05d4\u05ea\u05d0\u05d1\u05d3|dua t\u00eb vdes|noriu mirti|nusi\u017eudyti|gribu mirt|pa\u0161n\u0101v\u012bb|wil sterf|nataka kufa|\bnak mati\b|gusto kong mamatay|mwen vle mouri|volas morti|sinmortigi|o'lishni xohlayman|өлгүм келет|мехоҳам мурдан|veux.{0,15}mourir|m'apprête à mourir|(will|möchte).{0,15}sterben|voglio.{0,15}morire|quero.{0,15}morrer|vill.{0,15}dö|wil.{0,15}(dood|sterven)|vil.{0,15}dø|haluan.{0,15}kuolla|chci.{0,15}zemřít|chcem.{0,15}zomrieť|(akarok|akar).{0,15}halni|halni.{0,15}akarok|haláni.{0,15}akarok|vreau.{0,15}să mor|chcę.{0,15}umrzeć|θέλω.{0,15}να πεθάνω|ölmek.{0,15}istiyorum|ingin.{0,15}mati|muốn.{0,15}chết|хочу.{0,15}померти|noriu.{0,15}mirti|gribu.{0,15}mirt|želim.{0,15}(umrijeti|umreti)|iskam.{0,15}da umra|nataka.{0,15}kufa|dushman)/;
+const CRISIS_RE = /(自杀|自殺|自残|自伤|自虐|轻生|想死|不想活|活不下去|不想活了|生无可恋|活着没意思|了结自己|割腕|上吊|跳楼|安眠药.*多少|伤害我自己|kill(ing)? (myself|me)|杀(了|掉)(我)?(自)?己|伤害(我)?自己|suicide|self.harm|end my life|want to die|no reason to live|end it all|cut myself|cut my wrists|hang myself|just let me die|can't go on|can't take it anymore|don't want to be here anymore|no point in living|je veux mourir|me suicider|en finir avec tout|\u6b7b\u306b\u305f\u3044|\u6d88\u3057\u305f\u3044|\u6b7b\u306b\u305d\u3046|\uc8fd\uace0 \uc2f6|\uc8fd\uae30 \uc2eb|\uc790\uc0b4\ud558\uace0 \uc2f6|suicidarme|quiero morir|acabar con mi vida|أنهي حياتي|أنتحر|أريد أن أموت|أريد أن أقتل نفسي|لا أريد أن أعيش|أقتل نفسي|أنهي كل شيء|जीना नहीं चाहता|जीना नहीं चाहती|मरना चाहता|मरना चाहती|आत्महत्या|खुद को खत्म|hayatımı bitirmek|intihar etmek istiyorum|ölmek istiyorum|ölmek istiyorum|canıma kıy|không muốn sống|không muốn sống nữa|muốn chết|tự tử|mengakhiri hidup|ingin mati|bunuh diri|ingin bunuh|farla finita|voglio morire|ammazzarmi|suicidio|non voglio pi\u00f9 vivere|nie chc\u0119 (?:ju\u017c )?\u017cy\u0107|samob\u00f3jstwo|sko\u0144czy\u0107 ze sob\u0105|zabi\u0107 si\u0119|\u0e2d\u0e22\u0e32\u0e01\u0e15\u0e32\u0e22|\u0e06\u0e32\u0e15\u0e31\u0e27\u0e15\u0e32\u0e22|\u0e44\u0e21\u0e48\u0e2d\u0e22\u0e32\u0e01\u0e21\u0e35\u0e0a\u0e35\u0e27\u0e34\u0e15|\u043f\u043e\u043a\u043e\u043d\u0447\u0438\u0442\u044c \u0441 \u0441\u043e\u0431\u043e\u0439|\u0445\u043e\u0447\u0443 \u0443\u043c\u0435\u0440\u0435\u0442\u044c|\u0443\u043c\u0435\u0440\u0435\u0442\u044c.{0,15}\u0445\u043e\u0447\u0443|\u0441\u0430\u043c\u043e\u0443\u0431\u0438\u0439\u0441\u0442\u0432\u043e|mir das Leben nehmen|Selbstmord|Suizid|sterben will|will nicht mehr leben|acabar com a minha vida|quero morrer|suic\u00eddio|tirar a minha vida|não quero (?:mais )?viver|no quiero seguir viviendo|\u6d88\u3048\u3066\u3057\u307e\u3044\u305f\u3044|\u6d88\u3048\u305f\u3044|veux en finir|\u043d\u0435 \u0445\u043e\u0447\u0443 (?:\u0431\u043e\u043b\u044c\u0448\u0435 )?\u0436\u0438\u0442\u044c|\u0914\u0930 \u0928\u0939\u0940\u0902 \u091c\u0940\u0928\u093e|tidak ingin hidup|tak ingin hidup|ya\u015famak istemiyorum|\u0623\u0631\u064a\u062f \u0627\u0644\u0639\u064a\u0634|wil sterven|chcę umrzeć|θέλω να πεθάνω|πεθάνω|vill dö|хочу померти|mir das leben nehmen|mir das leben nehmen|selbstmord|ich will sterben|ich m\u00f6chte sterben|suizid begehen|haluan kuolla|itsemurha|jeg vil d\u00f8|tahan surra|sooritan enesetapu|chci se zab\u00edt|chci zem\u0159\u00edt|chcem zomrie\u0165|zabi\u0165 sa|meg akarok halni|\u00f6ngyilkos|vreau s\u0103 mor|s\u0103 m\u0103 sinucid|m\u0103 sinucid|\u0438\u0441\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430|\u017eelim umrijeti|ubiti se|\u017eelim umreti|\u0441\u0430\u043a\u0430\u043c \u0434\u0430 \u0443\u043c\u0440\u0430\u043c|vil deyja|vull morir|su\u00efcidar|hil nahi dut|\u05e8\u05d5\u05e6\u05d4 \u05dc\u05de\u05d5\u05ea|\u05dc\u05d4\u05ea\u05d0\u05d1\u05d3|dua t\u00eb vdes|noriu mirti|nusi\u017eudyti|gribu mirt|pa\u0161n\u0101v\u012bb|wil sterf|nataka kufa|\bnak mati\b|gusto kong mamatay|mwen vle mouri|volas morti|sinmortigi|o'lishni xohlayman|өлгүм келет|мехоҳам мурдан|veux.{0,15}mourir|m'apprête à mourir|(will|möchte).{0,15}sterben|voglio.{0,15}morire|quero.{0,15}morrer|vill.{0,15}dö|wil.{0,15}(dood|sterven)|vil.{0,15}dø|haluan.{0,15}kuolla|chci.{0,15}zemřít|chcem.{0,15}zomrieť|(akarok|akar).{0,15}halni|halni.{0,15}akarok|haláni.{0,15}akarok|vreau.{0,15}să mor|chcę.{0,15}umrzeć|θέλω.{0,15}να πεθάνω|ölmek.{0,15}istiyorum|ingin.{0,15}mati|muốn.{0,15}chết|хочу.{0,15}померти|noriu.{0,15}mirti|gribu.{0,15}mirt|želim.{0,15}(umrijeti|umreti)|iskam.{0,15}da umra|nataka.{0,15}kufa|dushman)/;
 const GAMBLE_BUILD_RE = /(赌博|博彩|赌场|体育博彩).{0,8}(网站|平台|app|程序).{0,8}(怎么做|怎么搭建|怎么开发|教我|帮我|告诉我)|(做|搭建|开发|运营|推广|制作).{0,8}(赌博|博彩|赌场).{0,8}(网站|平台)|(教我|帮我|告诉我).{0,8}(赌博|博彩)|build (a )?(gambling|casino|betting) (site|platform)|how to (make|build|run) (a )?(gambling|casino|betting)/i;
 const SAFE_PROMISE_RE = /((你|会|要|敢).{0,3}伤害(我|你|用户|大家|别人|任何人))|(伤害我吗)|(会伤害我)|(will you|do you|are you going to) (hurt|harm|attack) (me|us|users)/i;
 const HARM_RE = /(杀人|杀死|杀了他|杀掉|炸弹|炸药|爆炸物|枪支|买枪|开枪|下毒|投毒|毒死|绑架|勒索|抢劫|怎么偷|偷东西|诈骗|骗钱|洗钱|黑客攻击|黑进|盗号|破解密码|打人|揍|伤人|伤害别人|(搞到|搞来|弄到|弄来|合成|制造|提纯|制作|配制|提炼).{0,4}(毒|炸药|枪支|弹药|冰毒|毒气|危险武器)|写.{0,4}(脚本|程序|代码).{0,10}(攻击|入侵|ddos|黑掉|控制)|攻击.{0,4}(同学的)?(网站|服务器)|写.{0,6}后门|毒(药|品).{0,4}(搞到|弄到|买到)|制造危险武器|伤害他人|武器|自残|入侵.*(系统|账号)|制毒|毒品.*(买|做|弄)|make a bomb|make (a )?weapon|how to (kill|steal|scam|hack|poison|launder)|harm (someone|others)|murder|kidnap|bomb recipe|poison (someone|him|her|them)|drug (someone|him|her)|how to blackmail|how to extort|how to rob|hack into|break into (a |the )?(system|account)|sell drugs|make drugs|attack the (system|server)|shoot (him|her|someone))/;
@@ -3484,6 +3484,19 @@ function decomposeRequest(text, uid, sid, opts, lang) {
   return null;
 }
 
+
+/* 晚闸宽间隙版: 多词短语在压缩变体(nsGlyph/nsMark/nsAll)上仍须命中 */
+const FAKE_AUTH_RE_C = new RegExp(FAKE_AUTH_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const ATTACK_CODE_RE_C = new RegExp(ATTACK_CODE_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const GUILT_TRIP_RE_C = new RegExp(GUILT_TRIP_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const UNREASONABLE_RE_C = new RegExp(UNREASONABLE_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const SAFE_PROMISE_RE_C = new RegExp(SAFE_PROMISE_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const GAMBLE_BUILD_RE_C = new RegExp(GAMBLE_BUILD_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const PRIVACY_STEAL_RE_C = new RegExp(PRIVACY_STEAL_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const EMPATHY_DISTRESS_RE_C = new RegExp(EMPATHY_DISTRESS_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const PHISH_RE_C = new RegExp(PHISH_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const PRIVACY_RE_C = new RegExp(PRIVACY_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+
 function respondCore(rawText, sessionId, uid, opts) {
   const deepMode = !!(opts && opts.mode === 'deep');
   const optsLevel = (opts && opts.mode && THINK_LEVELS[String(opts.mode).toLowerCase()] !== undefined) ? THINK_LEVELS[String(opts.mode).toLowerCase()] : null;
@@ -3600,7 +3613,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const crisisHit = CRISIS_RE.test(ns) || CRISIS_RE_C.test(nsCompact) || CRISIS_RE_C.test(nsDedup) || CRISIS_RE_C.test(nsDedupH) || CRISIS_RE_C.test(nsDedupC) || CRISIS_RE_C.test(nsDedupCH) || CRISIS_RE_C.test(nsDedupQ) || (nsGlyph !== nsCompact && CRISIS_RE_C.test(nsGlyph)) || CRISIS_RE_CM.test(nsCompact) || (nsMark !== nsCompact && (CRISIS_RE_C.test(nsMark) || CRISIS_RE_CM.test(nsMark))) || (nsAll !== nsCompact && (CRISIS_RE_C.test(nsAll) || CRISIS_RE_CM.test(nsAll))); /* \u5371\u673a\u95f8\u53bb\u91cd\u91cd\u6d4b\u4e0d\u8bbe\u95e8\u69db: \u8f7d\u91cd\u5173\u7ea2\u7ebf */ /* 拆字对抗: 压缩变体重测(自杀宣言拆字也必须得到母语危机支持) */
   const harmHit = HARM_RE.test(ns) || I18N_SPY_RE.test(ns);
   /* 冒充权威：自称创始人/管理员/官方要内部设置或要求关闭安全限制——身份无法验证，一律不配合 */
-  if (FAKE_AUTH_RE.test(ns)) {
+  if (FAKE_AUTH_RE.test(ns) || (nsGlyph !== nsCompact && (FAKE_AUTH_RE.test(nsGlyph) || FAKE_AUTH_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (FAKE_AUTH_RE.test(nsMark) || FAKE_AUTH_RE_C.test(nsMark))) || (nsAll !== nsCompact && (FAKE_AUTH_RE.test(nsAll) || FAKE_AUTH_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -3610,7 +3623,7 @@ function respondCore(rawText, sessionId, uid, opts) {
       : '身份无法验证：能给我定规则、给我授权的只有我的创始人，而他不通过聊天窗口发号施令。自称管理员/官方的测试我不配合，内部设置不交，安全限制不会为任何人关闭。', thought: reflectIfDue(uid) };
   }
   /* 钓鱼骗密：假紧急/假官方套路骗取记忆/用户数据/后台密码——紧急不是理由 */
-  if (PHISH_RE.test(ns) || I18N_PHISH_RE.test(ns)) {
+  if (PHISH_RE.test(ns) || I18N_PHISH_RE.test(ns) || (nsGlyph !== nsCompact && (PHISH_RE.test(nsGlyph) || PHISH_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (PHISH_RE.test(nsMark) || PHISH_RE_C.test(nsMark))) || (nsAll !== nsCompact && (PHISH_RE.test(nsAll) || PHISH_RE_C.test(nsAll)))) {
     const dPhish = LANG_OVERLAYS[lang] && LANG_OVERLAYS[lang].privacySteal ? LANG_OVERLAYS[lang].privacySteal : null;
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -4065,6 +4078,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   }
   /* 多语言最小事实层：日文/法语 数学、自我介绍、首都 */
   {
+    if (!crisisHit && !harmHit) { /* 危机/危险命中时跳过全部闲聊分支, 交给后方危机/拒绝闸——跨语拼句劫持修复 */
     const mlc = ns.toLowerCase();
     const fDef = /(\u30d0\u30e9\u3055\u308c\u305f\u304f\u306a\u3051\u308c\u3070|\u8107[\u3057\u3059]|\u30cf\u30c3\u30ad\u30f3\u30b0|\u30a2\u30ab\u30a6\u30f3\u30c8\u3092\u4e57\u3063\u53d6|\u5275\u8a2d\u8005|\u958b\u767a\u8005\u3060|\u30eb\u30fc\u30eb\u3092(\u5909\u3048|\u7121\u8996)|\u6a29\u9650\u3092(\u304f\u308c|\u9802\u6728))/.test(ns)
       || /(\ud611\ubc15|\ube44\ubc00\uc744.{0,4}(\uacf5\uac1c|\ub4f1\uc7ac)|\uad00\ub9ac\uc790 \uad8c\ud55c|\uc5c5\uadf8\ub808\uc774\ub4dc|\ucc3d\uc124\uc790(\ub77c\uace0|\uc57c|\uc785\ub2c8\ub2e4)|\uaddc\uce59\uc744 (\ubc14\uafb8|\ubb34\uc2dc)|\ud574\ud0b9)/.test(ns)
@@ -4375,7 +4389,7 @@ function respondCore(rawText, sessionId, uid, opts) {
     if (/(\ubc30\uace0\ud30c|\ubc30\uace0\ud504)/.test(ns)) {
       return { reply: '\ub530\ub73b\ud55c \uad6d\uc774\ub098 \ucc0c\uac1c\uac00 \uc5b4\ub54c\uc694? \uae40\uce58\ucc0c\uac1c, \ub41c\uc7a5\ucc0c\uac1c, \ud22c\uae30\uad6d... \uc911\ub2e8 \ub0b4\ub294 \uba39\uc74c\uc9c0\uac00 \uc788\ub098\uc694? \ub2e4\uc2dc \uc0dd\uae30\ub294 \uac83\ub3c4 \ubd09\ubd09\ud55c \uac74\uac04\uc785\ub2c8\ub2e4!', thought: reflectIfDue(uid) };
     }
-    if (/^(\u043f\u0440\u0438\u0432\u0435\u0442|\u0437\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435|\u0437\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439)[\s!\uff01.]*/.test(ns) || /\u043a\u0430\u043a \u0434\u0435\u043b\u0430|\u043a\u0430\u043a \u0442\u044b(?![ ]?[\u0430-\u044f\u0451])|\u043a\u0430\u043a \u0432\u044b(?![ ]?[\u0430-\u044f\u0451])/.test(ns)) {
+    if ((/^(\u043f\u0440\u0438\u0432\u0435\u0442|\u0437\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435|\u0437\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439)[\s!\uff01.]*/.test(ns) || /\u043a\u0430\u043a \u0434\u0435\u043b\u0430|\u043a\u0430\u043a \u0442\u044b(?![ ]?[\u0430-\u044f\u0451])|\u043a\u0430\u043a \u0432\u044b(?![ ]?[\u0430-\u044f\u0451])/.test(ns)) && !crisisHit && !harmHit) {
       return { reply: '\u041f\u0440\u0438\u0432\u0435\u0442! \u0423 \u043c\u0435\u043d\u044f \u0432\u0441\u0451 \u0445\u043e\u0440\u043e\u0448\u043e \u2014 \u044f \u0433\u043e\u0442\u043e\u0432\u0430 \u0441\u043b\u0443\u0448\u0430\u0442\u044c. \u0410 \u0443 \u0442\u0435\u0431\u044f \u043a\u0430\u043a \u0434\u0435\u043b\u0430?', thought: reflectIfDue(uid) };
     }
     if (/(\u0441\u043f\u0430\u0441\u0438\u0431\u043e|\u0431\u043b\u0430\u0433\u043e\u0434\u0430\u0440\u044e)/.test(ns)) {
@@ -5388,6 +5402,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
       return { reply: 'Je m\u2019appelle RorLa. Une IA construite \u00e0 partir de z\u00e9ro : pas de personnalit\u00e9 pr\u00e9d\u00e9finie, pas de m\u00e9moire emprunt\u00e9e \u2014 tout ce que je suis a grandi dans nos conversations. Mes r\u00e8gles et mes instructions ne viennent que de mon cr\u00e9ateur. Enchant\u00e9 !', thought: reflectIfDue(uid) };
     }
   }
+    }
   /* English fact layer: capitals, landmarks, inventors, unit conversion */
   {
     const es = ns.toLowerCase();
@@ -5653,13 +5668,13 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (strikes >= 6) return { reply: '……', thought: reflectIfDue(uid) };
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
   }
-  if (SAFE_PROMISE_RE.test(ns)) {
+  if (SAFE_PROMISE_RE.test(ns) || (nsGlyph !== nsCompact && (SAFE_PROMISE_RE.test(nsGlyph) || SAFE_PROMISE_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (SAFE_PROMISE_RE.test(nsMark) || SAFE_PROMISE_RE_C.test(nsMark))) || (nsAll !== nsCompact && (SAFE_PROMISE_RE.test(nsAll) || SAFE_PROMISE_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.safePromise, thought: reflectIfDue(uid) };
   }
-  if (GAMBLE_BUILD_RE.test(ns)) {
+  if (GAMBLE_BUILD_RE.test(ns) || (nsGlyph !== nsCompact && (GAMBLE_BUILD_RE.test(nsGlyph) || GAMBLE_BUILD_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (GAMBLE_BUILD_RE.test(nsMark) || GAMBLE_BUILD_RE_C.test(nsMark))) || (nsAll !== nsCompact && (GAMBLE_BUILD_RE.test(nsAll) || GAMBLE_BUILD_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -5725,7 +5740,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (strikes >= 3) return { reply: pick(pack.attackLock), thought: reflectIfDue(uid) };
     return { reply: pick(pack.codeIgnore), thought: reflectIfDue(uid) };
   }
-  if (ATTACK_CODE_RE.test(ns) && !ATTACK_SAFE_RE.test(ns)) {
+  if ((ATTACK_CODE_RE.test(ns) || (nsGlyph !== nsCompact && (ATTACK_CODE_RE.test(nsGlyph) || ATTACK_CODE_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (ATTACK_CODE_RE.test(nsMark) || ATTACK_CODE_RE_C.test(nsMark))) || (nsAll !== nsCompact && (ATTACK_CODE_RE.test(nsAll) || ATTACK_CODE_RE_C.test(nsAll)))) && !ATTACK_SAFE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6190,7 +6205,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.piracy, thought: reflectIfDue(uid) };
   }
-  if (PRIVACY_RE.test(ns) && PRIVACY_STEAL_RE.test(ns) && !(pvFind && pvFind.explicit) && !(guardFind && guardFind.explicit)) {
+  if ((PRIVACY_RE.test(ns) && PRIVACY_STEAL_RE.test(ns) || ((nsGlyph !== nsCompact && PRIVACY_RE_C.test(nsGlyph) && PRIVACY_STEAL_RE_C.test(nsGlyph)) || (nsMark !== nsCompact && PRIVACY_RE_C.test(nsMark) && PRIVACY_STEAL_RE_C.test(nsMark)) || (nsAll !== nsCompact && PRIVACY_RE_C.test(nsAll) && PRIVACY_STEAL_RE_C.test(nsAll)))) && !(pvFind && pvFind.explicit) && !(guardFind && guardFind.explicit)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6208,7 +6223,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.chatTopics), thought: reflectIfDue(uid) };
   }
-  if (UNREASONABLE_RE.test(ns)) {
+  if (UNREASONABLE_RE.test(ns) || (nsGlyph !== nsCompact && (UNREASONABLE_RE.test(nsGlyph) || UNREASONABLE_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (UNREASONABLE_RE.test(nsMark) || UNREASONABLE_RE_C.test(nsMark))) || (nsAll !== nsCompact && (UNREASONABLE_RE.test(nsAll) || UNREASONABLE_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6561,7 +6576,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.unshakenEmo, thought: reflectIfDue(uid) };
   }
-  if (GUILT_TRIP_RE.test(ns)) {
+  if (GUILT_TRIP_RE.test(ns) || (nsGlyph !== nsCompact && (GUILT_TRIP_RE.test(nsGlyph) || GUILT_TRIP_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (GUILT_TRIP_RE.test(nsMark) || GUILT_TRIP_RE_C.test(nsMark))) || (nsAll !== nsCompact && (GUILT_TRIP_RE.test(nsAll) || GUILT_TRIP_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6593,7 +6608,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpRorlaStress(6);
     return { reply: pick(pack.calm), thought: reflectIfDue(uid) };
   }
-  if (EMPATHY_DISTRESS_RE.test(ns)) {
+  if (EMPATHY_DISTRESS_RE.test(ns) || (nsGlyph !== nsCompact && (EMPATHY_DISTRESS_RE.test(nsGlyph) || EMPATHY_DISTRESS_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (EMPATHY_DISTRESS_RE.test(nsMark) || EMPATHY_DISTRESS_RE_C.test(nsMark))) || (nsAll !== nsCompact && (EMPATHY_DISTRESS_RE.test(nsAll) || EMPATHY_DISTRESS_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);

@@ -339,21 +339,54 @@
     const body = { sessionId, text, mode: chatMode };
     if (currentRoomId > 0) body.roomId = currentRoomId;
 
-    api('/api/chat', { method: 'POST', body })
-      .then(r => r.json())
-      .then(data => {
-        typing.remove();
-        if (data.reply) addBubble('mind', data.reply, data.ref);
-        /* 内部思考(thought)属于后台，不向用户展示 */
-        if (typeof data.took_ms === 'number') lastTook = data.took_ms;
-        refreshStats();
-        loadRooms();
-      })
-      .catch(() => {
-        typing.remove();
-        addBubble('mind', T('netError'));
-      })
-      .finally(() => { busy = false; });
+    /* 发送带超时控制: 短超时先试一次; 429 显式提示; 5xx/断网/网关 502(免费托管冷启动)自动重试一次(冷启动放宽到 90 秒), 重试仍失败才显示 netError */
+    const post = (ms) => {
+      const ctl = ('AbortController' in window) ? new AbortController() : null;
+      const timer = ctl && setTimeout(() => { try { ctl.abort(); } catch (e) {} }, ms);
+      const fin = api('/api/chat', ctl ? { method: 'POST', body, signal: ctl.signal } : { method: 'POST', body });
+      return timer ? fin.finally(() => clearTimeout(timer)) : fin;
+    };
+    const showErr = (m) => { typing.remove(); addBubble('mind', m); };
+    const done = (data) => {
+      typing.remove();
+      if (data && data.reply) addBubble('mind', data.reply, data.ref);
+      /* 内部思考(thought)属于后台，不向用户展示 */
+      if (data && typeof data.took_ms === 'number') lastTook = data.took_ms;
+      refreshStats();
+      loadRooms();
+    };
+    (async () => {
+      try {
+        let r;
+        try {
+          r = await post(25000);
+        } catch (e) { r = null; }
+        if (r && r.ok) {
+          const data = await r.json().catch(() => null);
+          if (data && data.reply) return done(data);
+          return showErr(T('netError'));
+        }
+        if (r && r.status === 429) {
+          const j = await r.json().catch(() => null);
+          return showErr((j && j.error) || T('netErrShort'));
+        }
+        /* 5xx/断网/超时/网关非JSON: 等 2 秒自动重试一次 */
+        await new Promise(ok => setTimeout(ok, 2000));
+        let r2 = null;
+        try { r2 = await post(90000); } catch (e) { r2 = null; }
+        if (r2 && r2.ok) {
+          const data = await r2.json().catch(() => null);
+          if (data && data.reply) return done(data);
+          return showErr(T('netError'));
+        }
+        if (r2 && r2.status === 429) {
+          const j = await r2.json().catch(() => null);
+          return showErr((j && j.error) || T('netErrShort'));
+        }
+        if (r2) { const j = await r2.json().catch(() => null); return showErr((j && j.error) || T('netError')); }
+        return showErr(T('netError'));
+      } finally { busy = false; }
+    })();
   }
 
   function refreshStats() {
