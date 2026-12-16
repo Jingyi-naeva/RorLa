@@ -411,6 +411,21 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('[server] RorLa已启动: http://0.0.0.0:' + PORT);
 });
 
+/* 防 502（部署窗口）：Render 部署/重启实例时发 SIGTERM，默认行为是立刻硬杀进程，
+   在途请求全被掐断 → 网关回 502。这里改为先停接新连接，等在途请求跑完（最多 8 秒）再退出。 */
+let shuttingDown = false;
+function gracefulShutdown(sig) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log('[server] 收到 ' + sig + '，优雅停机中（等待在途请求完成，最多 8 秒）');
+  try {
+    server.close(() => process.exit(0));
+  } catch (e) { process.exit(0); }
+  setTimeout(() => process.exit(0), 8000).unref();
+}
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
 /* 防 502（主因）：Render 免费版 15 分钟无外部访问就休眠，唤醒期间网关直接 502。
    若检测到 Render 环境，每 10 分钟向自己的公网地址发一笔健康请求保持不休眠。 */
 const RENDER_URL = String(process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');

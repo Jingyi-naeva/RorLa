@@ -103,7 +103,8 @@ function makeSyncHttpDriver(baseUrl, token) {
     parentPort.on('message', async (job) => {
       let out;
       try {
-        const res = await fetch(job.url, job.opts);
+        /* 真实超时：worker 侧主动 abort，避免主线程 Atomics.wait 干等满额超时（防502主因） */
+        const res = await fetch(job.url, { ...job.opts, signal: AbortSignal.timeout(job.timeoutMs || 4000) });
         const text = await res.text();
         out = JSON.stringify({ status: res.status, text: text.slice(0, 3 * 1024 * 1024) });
       } catch (e) {
@@ -118,12 +119,16 @@ function makeSyncHttpDriver(baseUrl, token) {
     });
   `;
   const worker = new Worker(workerSrc, { eval: true, workerData: SAB });
+  /* worker 崩溃兜底：标记失活，后续调用立即抛错走熔断，不再阻塞主线程等满超时（防502） */
+  let workerAlive = true;
+  worker.on('exit', () => { workerAlive = false; });
 
-  function syncFetch(url, opts, timeoutMs = 20000) {
+  function syncFetch(url, opts, timeoutMs = 4000) {
+    if (!workerAlive) throw new Error('Turso worker 已退出');
     const jobId = ++counter;
     Atomics.store(flag, 0, 0);
     lenView[0] = 0;
-    worker.postMessage({ url, opts, jobId });
+    worker.postMessage({ url, opts, jobId, timeoutMs });
     for (;;) {
       const r = Atomics.wait(flag, 0, 0, timeoutMs);
       if (r === 'timed-out') {
@@ -270,7 +275,7 @@ if (TURSO_URL && TURSO_TOKEN) {
 
 /* 熔断器：Turso连续网络失败自动切回本地SQLite，保证服务始终能响应（防502） */
 let tursoNetFails = 0;
-const NET_ERR_RE = /超时|fetch failed|ECONN|ETIMEDOUT|socket|EPIPE|ECONNRESET|network|Turso HTTP [45]/i;
+const NET_ERR_RE = /超时|timeout|abort|fetch failed|ECONN|ETIMEDOUT|socket|EPIPE|ECONNRESET|network|已退出|Turso HTTP [45]/i;
 function guarded(method, sql, params) {
   try {
     const r = driver[method](sql, ...params);
