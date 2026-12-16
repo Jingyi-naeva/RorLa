@@ -426,16 +426,35 @@ function gracefulShutdown(sig) {
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
+/* 502 辅助诊断: 事件循环卡顿监控 —— Render 网关在服务无响应约 30 秒时也回 502,
+   若某请求同步卡死事件循环, 这里会打出卡顿峰值, 便于定位是哪类请求拖垮服务 */
+try {
+  const { monitorEventLoopDelay } = require('perf_hooks');
+  const h = monitorEventLoopDelay({ resolution: 20 });
+  h.enable();
+  setInterval(() => {
+    const p99 = h.percentile(99) / 1e6;
+    if (p99 > 1000) console.error('[server] 事件循环卡顿 p99=' + Math.round(p99) + 'ms —— 可能导致网关 502, 请查最近的重请求');
+    h.reset();
+  }, 60 * 1000).unref();
+} catch (e) { /* Node <16 无此 API, 忽略 */ }
+
 /* 防 502（主因）：Render 免费版 15 分钟无外部访问就休眠，唤醒期间网关直接 502。
    若检测到 Render 环境，每 10 分钟向自己的公网地址发一笔健康请求保持不休眠。 */
 const RENDER_URL = String(process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
 if (RENDER_URL) {
+  /* 502 真根因修复: RENDER_EXTERNAL_URL 是 https:// 前缀, 旧版 http.get 请求 https 地址
+     同步抛 ERR_INVALID_PROTOCOL 且被空 catch 吞掉 —— 保活从未发过一个包,
+     免费版每 15 分钟无外部访问照常休眠, 网关持续 502。
+     现按协议选择 https 模块, 失败打点, 5 分钟一拍(远小于 15 分钟休眠线)。 */
   const keepPing = () => {
+    const url = RENDER_URL + '/healthz';
+    const mod = url.indexOf('https:') === 0 ? require('https') : http;
     try {
-      const rq = http.get(RENDER_URL + '/healthz', r => { try { r.resume(); } catch (e) {} });
-      rq.on('error', () => {});
+      const rq = mod.get(url, r => { try { r.resume(); } catch (e) {} });
+      rq.on('error', (e) => { console.error('[server] 保活 ping 失败:', e && e.message); });
       rq.setTimeout(10000, () => { try { rq.destroy(); } catch (e) {} });
-    } catch (e) {}
+    } catch (e) { console.error('[server] 保活 ping 异常:', e && e.message); }
   };
   setTimeout(keepPing, 30 * 1000);
   const keepTimer = setInterval(keepPing, 5 * 60 * 1000);

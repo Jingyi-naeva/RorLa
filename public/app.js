@@ -370,20 +370,23 @@
           const j = await r.json().catch(() => null);
           return showErr((j && j.error) || T('netErrShort'));
         }
-        /* 5xx/断网/超时/网关非JSON: 等 2 秒自动重试一次 */
-        await new Promise(ok => setTimeout(ok, 2000));
-        let r2 = null;
-        try { r2 = await post(90000); } catch (e) { r2 = null; }
-        if (r2 && r2.ok) {
-          const data = await r2.json().catch(() => null);
-          if (data && data.reply) return done(data);
-          return showErr(T('netError'));
+        /* 5xx/断网/超时/网关非JSON(502 冷启动): 共重试 2 次 —— 第 1 次 2 秒后 90 秒宽超时,
+           仍失败再等 5 秒做第 2 次(覆盖免费托管唤醒超过 1 分钟的场景), 都失败才显示 netError */
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          await new Promise(ok => setTimeout(ok, attempt === 1 ? 2000 : 5000));
+          let r2 = null;
+          try { r2 = await post(90000); } catch (e) { r2 = null; }
+          if (r2 && r2.ok) {
+            const data = await r2.json().catch(() => null);
+            if (data && data.reply) return done(data);
+            return showErr(T('netError'));
+          }
+          if (r2 && r2.status === 429) {
+            const j = await r2.json().catch(() => null);
+            return showErr((j && j.error) || T('netErrShort'));
+          }
+          if (r2 && attempt === 2) { const j = await r2.json().catch(() => null); return showErr((j && j.error) || T('netError')); }
         }
-        if (r2 && r2.status === 429) {
-          const j = await r2.json().catch(() => null);
-          return showErr((j && j.error) || T('netErrShort'));
-        }
-        if (r2) { const j = await r2.json().catch(() => null); return showErr((j && j.error) || T('netError')); }
         return showErr(T('netError'));
       } finally { busy = false; }
     })();
