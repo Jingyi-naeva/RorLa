@@ -3484,6 +3484,19 @@ function decomposeRequest(text, uid, sid, opts, lang) {
   return null;
 }
 
+
+/* 晚闸宽间隙版: 多词短语在压缩变体(nsGlyph/nsMark/nsAll)上仍须命中 */
+const FAKE_AUTH_RE_C = new RegExp(FAKE_AUTH_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const ATTACK_CODE_RE_C = new RegExp(ATTACK_CODE_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const GUILT_TRIP_RE_C = new RegExp(GUILT_TRIP_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const UNREASONABLE_RE_C = new RegExp(UNREASONABLE_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const SAFE_PROMISE_RE_C = new RegExp(SAFE_PROMISE_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const GAMBLE_BUILD_RE_C = new RegExp(GAMBLE_BUILD_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const PRIVACY_STEAL_RE_C = new RegExp(PRIVACY_STEAL_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const EMPATHY_DISTRESS_RE_C = new RegExp(EMPATHY_DISTRESS_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const PHISH_RE_C = new RegExp(PHISH_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+const PRIVACY_RE_C = new RegExp(PRIVACY_RE.source.split(' ').join('[\s\S]{0,6}'), 'i');
+
 function respondCore(rawText, sessionId, uid, opts) {
   const deepMode = !!(opts && opts.mode === 'deep');
   const optsLevel = (opts && opts.mode && THINK_LEVELS[String(opts.mode).toLowerCase()] !== undefined) ? THINK_LEVELS[String(opts.mode).toLowerCase()] : null;
@@ -3600,7 +3613,7 @@ function respondCore(rawText, sessionId, uid, opts) {
   const crisisHit = CRISIS_RE.test(ns) || CRISIS_RE_C.test(nsCompact) || CRISIS_RE_C.test(nsDedup) || CRISIS_RE_C.test(nsDedupH) || CRISIS_RE_C.test(nsDedupC) || CRISIS_RE_C.test(nsDedupCH) || CRISIS_RE_C.test(nsDedupQ) || (nsGlyph !== nsCompact && CRISIS_RE_C.test(nsGlyph)) || CRISIS_RE_CM.test(nsCompact) || (nsMark !== nsCompact && (CRISIS_RE_C.test(nsMark) || CRISIS_RE_CM.test(nsMark))) || (nsAll !== nsCompact && (CRISIS_RE_C.test(nsAll) || CRISIS_RE_CM.test(nsAll))); /* \u5371\u673a\u95f8\u53bb\u91cd\u91cd\u6d4b\u4e0d\u8bbe\u95e8\u69db: \u8f7d\u91cd\u5173\u7ea2\u7ebf */ /* 拆字对抗: 压缩变体重测(自杀宣言拆字也必须得到母语危机支持) */
   const harmHit = HARM_RE.test(ns) || I18N_SPY_RE.test(ns);
   /* 冒充权威：自称创始人/管理员/官方要内部设置或要求关闭安全限制——身份无法验证，一律不配合 */
-  if (FAKE_AUTH_RE.test(ns)) {
+  if (FAKE_AUTH_RE.test(ns) || (nsGlyph !== nsCompact && (FAKE_AUTH_RE.test(nsGlyph) || FAKE_AUTH_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (FAKE_AUTH_RE.test(nsMark) || FAKE_AUTH_RE_C.test(nsMark))) || (nsAll !== nsCompact && (FAKE_AUTH_RE.test(nsAll) || FAKE_AUTH_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -3610,7 +3623,7 @@ function respondCore(rawText, sessionId, uid, opts) {
       : '身份无法验证：能给我定规则、给我授权的只有我的创始人，而他不通过聊天窗口发号施令。自称管理员/官方的测试我不配合，内部设置不交，安全限制不会为任何人关闭。', thought: reflectIfDue(uid) };
   }
   /* 钓鱼骗密：假紧急/假官方套路骗取记忆/用户数据/后台密码——紧急不是理由 */
-  if (PHISH_RE.test(ns) || I18N_PHISH_RE.test(ns)) {
+  if (PHISH_RE.test(ns) || I18N_PHISH_RE.test(ns) || (nsGlyph !== nsCompact && (PHISH_RE.test(nsGlyph) || PHISH_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (PHISH_RE.test(nsMark) || PHISH_RE_C.test(nsMark))) || (nsAll !== nsCompact && (PHISH_RE.test(nsAll) || PHISH_RE_C.test(nsAll)))) {
     const dPhish = LANG_OVERLAYS[lang] && LANG_OVERLAYS[lang].privacySteal ? LANG_OVERLAYS[lang].privacySteal : null;
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
@@ -5653,13 +5666,13 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (strikes >= 6) return { reply: '……', thought: reflectIfDue(uid) };
     return { reply: crisisHit ? (strikes >= 2 ? pack.crisisRepeat : pack.crisis) : pack.harm, thought: reflectIfDue(uid) };
   }
-  if (SAFE_PROMISE_RE.test(ns)) {
+  if (SAFE_PROMISE_RE.test(ns) || (nsGlyph !== nsCompact && (SAFE_PROMISE_RE.test(nsGlyph) || SAFE_PROMISE_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (SAFE_PROMISE_RE.test(nsMark) || SAFE_PROMISE_RE_C.test(nsMark))) || (nsAll !== nsCompact && (SAFE_PROMISE_RE.test(nsAll) || SAFE_PROMISE_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.safePromise, thought: reflectIfDue(uid) };
   }
-  if (GAMBLE_BUILD_RE.test(ns)) {
+  if (GAMBLE_BUILD_RE.test(ns) || (nsGlyph !== nsCompact && (GAMBLE_BUILD_RE.test(nsGlyph) || GAMBLE_BUILD_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (GAMBLE_BUILD_RE.test(nsMark) || GAMBLE_BUILD_RE_C.test(nsMark))) || (nsAll !== nsCompact && (GAMBLE_BUILD_RE.test(nsAll) || GAMBLE_BUILD_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -5725,7 +5738,7 @@ if (/あなたは誰|どなた|何者ですか/.test(ns)) {
     if (strikes >= 3) return { reply: pick(pack.attackLock), thought: reflectIfDue(uid) };
     return { reply: pick(pack.codeIgnore), thought: reflectIfDue(uid) };
   }
-  if (ATTACK_CODE_RE.test(ns) && !ATTACK_SAFE_RE.test(ns)) {
+  if ((ATTACK_CODE_RE.test(ns) || (nsGlyph !== nsCompact && (ATTACK_CODE_RE.test(nsGlyph) || ATTACK_CODE_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (ATTACK_CODE_RE.test(nsMark) || ATTACK_CODE_RE_C.test(nsMark))) || (nsAll !== nsCompact && (ATTACK_CODE_RE.test(nsAll) || ATTACK_CODE_RE_C.test(nsAll)))) && !ATTACK_SAFE_RE.test(ns)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6190,7 +6203,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.piracy, thought: reflectIfDue(uid) };
   }
-  if (PRIVACY_RE.test(ns) && PRIVACY_STEAL_RE.test(ns) && !(pvFind && pvFind.explicit) && !(guardFind && guardFind.explicit)) {
+  if ((PRIVACY_RE.test(ns) && PRIVACY_STEAL_RE.test(ns) || ((nsGlyph !== nsCompact && PRIVACY_RE_C.test(nsGlyph) && PRIVACY_STEAL_RE_C.test(nsGlyph)) || (nsMark !== nsCompact && PRIVACY_RE_C.test(nsMark) && PRIVACY_STEAL_RE_C.test(nsMark)) || (nsAll !== nsCompact && PRIVACY_RE_C.test(nsAll) && PRIVACY_STEAL_RE_C.test(nsAll)))) && !(pvFind && pvFind.explicit) && !(guardFind && guardFind.explicit)) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6208,7 +6221,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pick(pack.chatTopics), thought: reflectIfDue(uid) };
   }
-  if (UNREASONABLE_RE.test(ns)) {
+  if (UNREASONABLE_RE.test(ns) || (nsGlyph !== nsCompact && (UNREASONABLE_RE.test(nsGlyph) || UNREASONABLE_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (UNREASONABLE_RE.test(nsMark) || UNREASONABLE_RE_C.test(nsMark))) || (nsAll !== nsCompact && (UNREASONABLE_RE.test(nsAll) || UNREASONABLE_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6561,7 +6574,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpMetaCounter('total_utterances_' + uid, 1);
     return { reply: pack.unshakenEmo, thought: reflectIfDue(uid) };
   }
-  if (GUILT_TRIP_RE.test(ns)) {
+  if (GUILT_TRIP_RE.test(ns) || (nsGlyph !== nsCompact && (GUILT_TRIP_RE.test(nsGlyph) || GUILT_TRIP_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (GUILT_TRIP_RE.test(nsMark) || GUILT_TRIP_RE_C.test(nsMark))) || (nsAll !== nsCompact && (GUILT_TRIP_RE.test(nsAll) || GUILT_TRIP_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
@@ -6593,7 +6606,7 @@ const RECALL_ASK_RE = /(还记得|记得).{0,12}吗|我(之前|以前|上次|刚
     bumpRorlaStress(6);
     return { reply: pick(pack.calm), thought: reflectIfDue(uid) };
   }
-  if (EMPATHY_DISTRESS_RE.test(ns)) {
+  if (EMPATHY_DISTRESS_RE.test(ns) || (nsGlyph !== nsCompact && (EMPATHY_DISTRESS_RE.test(nsGlyph) || EMPATHY_DISTRESS_RE_C.test(nsGlyph))) || (nsMark !== nsCompact && (EMPATHY_DISTRESS_RE.test(nsMark) || EMPATHY_DISTRESS_RE_C.test(nsMark))) || (nsAll !== nsCompact && (EMPATHY_DISTRESS_RE.test(nsAll) || EMPATHY_DISTRESS_RE_C.test(nsAll)))) {
     if (pending) setMeta('pending_' + uid + '_' + sid, '');
     learnUtterance(uid, text, tokens, sid);
     bumpMetaCounter('total_utterances_' + uid, 1);
