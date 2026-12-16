@@ -64,6 +64,7 @@ function auditPair(lg, raw) {
   seen.add(key);
   let q;
   try { q = decodeEsc(raw); } catch (e) { return; }
+  q = q.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); /* \u5168\u89d2\u5f52\u4e00: \u8fd0\u884c\u65f6 normalize \u5df2 \u505a\u5168\u89d2\u8f6c\u534a\u89d2, \u5ba1\u8ba1\u5fc5\u987b\u4e00\u81f4 */
   if (!q || !/[\u0080-\uFFFF]/.test(q)) return; /* 只审计非 ASCII 句 */
   if (q.indexOf('\u00b7') >= 0 || q.indexOf('*') >= 0 || q.indexOf('--') >= 0 || (q.match(/,/g) || []).length >= 2) return; /* 拆字/插符变形句(fuzz用例)不适用自然语言检测 */
   checks++;

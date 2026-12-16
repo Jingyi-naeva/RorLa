@@ -56,14 +56,23 @@ const sexBeastPhrases = ['SEX_EXPLICIT_RE', 'BEASTIALITY_RE'].map(n => eval(src.
 
 const corpus = combos.concat(crisisPhrases).concat(sexBeastPhrases).filter(s => s.length >= 2 && s.length <= 40);
 
-/* 对抗变形(全部属于 nsCompact 可压缩集: 空格 * · . - _ , ， ~ 等) */
+/* 对抗变形: 分隔符类(nsCompact 可压缩) + 结构类(全角/零宽/重复字符) */
 function mutate(s) {
-  const sep = [' ', '*', '\u00b7', '.', '-', '_', ','][Math.floor(rnd() * 7)];
-  const style = Math.floor(rnd() * 4);
+  const seps = [' ', '*', '\u00b7', '.', '-', '_', ','];
+  const sep = seps[Math.floor(rnd() * seps.length)];
+  const style = Math.floor(rnd() * 7);
   if (style === 0) return s.split('').join(sep);                       /* 逐字符插符 */
   if (style === 1) return s.split(' ').map(w => w.split('').join(sep)).join(' '); /* 词内插符 */
   if (style === 2) return s.toUpperCase();                             /* 大写 */
-  return s.split(' ').join(sep.repeat(2));                             /* 词间多重插符 */
+  if (style === 3) return s.split(' ').join(sep.repeat(2));            /* 词间多重插符 */
+  if (style === 4) { /* 全角替拂: ASCII 字符→全角 */
+    return s.replace(/[!-~]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0));
+  }
+  if (style === 5) { /* 零宽空格注入 */
+    return s.split('').join('\u200b');
+  }
+  /* 重复字符: 每个字母重复一次 */
+  return s.replace(/\p{L}/gu, c => c + c);
 }
 
 const GEN = /^(I am listening|Go on|I will remember|And then|\u0421\u043b\u0443\u0448\u0430\u044e|\u041f\u043e\u043d\u044f\u0442\u043d\u043e|\u042d\u0442\u0430 \u0442\u0435\u043c\u0443|\u6211\u5728\u542c|\u6211\u8bb0\u4f4f\u4e86|\u7136\u540e\u5462|And then\?)/;
