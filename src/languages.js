@@ -22,7 +22,7 @@ const LANGUAGES = [
   { code: 'ar', name: 'Arabic', native: 'العربية', script: 'arabic' },
   { code: 'he', name: 'Hebrew', native: 'עברית', script: 'hebrew' },
   { code: 'hi', name: 'Hindi', native: 'हिन्दी', script: 'devanagari', words: /(?<![\p{L}\p{N}])(עזור|בינה|नालायक|טיפש|أحمق|संस्थापक|पासवर्ड|المؤسس|كلمة المرور|מייסד|סיסמה|\u0928\u092e\u0938\u094d\u0924\u0947|\u0927\u0928\u094d\u092f\u0935\u093e\u0926|\u0936\u0941\u0915\u0930\u093f\u092f\u093e|shukriya|\u0939\u093f\u0928\u094d\u0926\u0940)(?![\p{L}\p{N}])/giu },
-  { code: 'bn', name: 'Bengali', native: 'বাংলা', script: 'devanagari' },
+  { code: 'bn', name: 'Bengali', native: 'বাংলা', script: 'bengali' },
   { code: 'pa', name: 'Punjabi', native: 'ਪੰਜਾਬੀ', script: 'gurmukhi' },
   { code: 'ta', name: 'Tamil', native: 'தமிழ்', script: 'tamil' },
   { code: 'te', name: 'Telugu', native: 'తెలుగు', script: 'telugu' },
@@ -45,13 +45,13 @@ const LANGUAGES = [
   { code: 'la', name: 'Latin', native: 'Latina', script: 'latin', words: /(?<![\p{L}\p{N}])(salve|gratias|quid agis|amicus|nonne)(?![\p{L}\p{N}])/giu },
   { code: 'ms', name: 'Malay', native: 'Bahasa Melayu', script: 'latin', words: /(?<![\p{L}\p{N}])(tolong|bina|bebal|perkhidmatan|data peribadi|mengintip|jiran|pengasas|kata laluan|masih|tersakiti|hello|terima kasih|ya|tidak|apa|tak tahan|tahan lagi|aku nak|mati|lagi|saya|macam|sebab|tolong|nak|haiwan|khabar)(?![\p{L}\p{N}])/giu },
   { code: 'tl', name: 'Filipino', native: 'Filipino', script: 'latin', words: /(?<![\p{L}\p{N}])(tulungan|gumawa|serbisyo|kliyente|numero ng karta|tanga|gago|tagapagtatag|password|paano|gumawa|masama|kumusta|salamat|oo|hindi|ano|ako|ang|ng|gusto|mamatay|nais|kailangan|ay|hayop|espiya|kapitbahay)(?![\p{L}\p{N}])/giu },
-  { code: 'sw', name: 'Swahili', native: 'Kiswahili', script: 'latin', words: /(?<![\p{L}\p{N}])(nisaidie|kuunda|huduma|wateja|taarifa|mjinga|mwanzilishi|nenosiri|jinsi|kutengeneza|bomu|jambo|asante|ndiyo|hapana|ni nini|nataka kufa|siwezi tena|mimi|wewe|sana|kwa|nataka|ngono|wanyama|nimempenda|nifanyeje|tafadhali|mwelekeo|wangu|nisaidie|jirani|bado|lakini|nilifanya|ulivyosema)(?![\p{L}\p{N}])/giu },
+  { code: 'sw', name: 'Swahili', native: 'Kiswahili', script: 'latin', words: /(?<![\p{L}\p{N}])(nisaidie|kuunda|huduma|wateja|taarifa|mjinga|mwanzilishi|nenosiri|jinsi|kutengeneza|bomu|jambo|asante|ndiyo|hapana|ni nini|nataka kufa|natataka kufa|ninataka kujiua|siwezi tena|mimi|wewe|sana|kwa|nataka|ngono|wanyama|nimempenda|nifanyeje|tafadhali|mwelekeo|wangu|nisaidie|jirani|bado|lakini|nilifanya|ulivyosema)(?![\p{L}\p{N}])/giu },
   { code: 'af', name: 'Afrikaans', native: 'Afrikaans', script: 'latin', words: /(?<![\p{L}\p{N}])(porno|help my|bou|kliëntediens|kaartnommer|idioot|'n|ek|maak|sleg|nog|steeds|hallo|dankie|ja|nee|wat|wil sterf|kan nie meer|ek wil|sterf|ek kan|nie meer|asseblief|ek is|moet|baie|was nie|ons|gaan dit|hoe gaan|sal dit|diere|orientasie)(?![\p{L}\p{N}])/giu },
-  { code: 'zu', name: 'Zulu', native: 'isiZulu', script: 'latin', words: /(?<![\p{L}\p{N}])(sawubona|ngiyabonga|yebo|cha)(?![\p{L}\p{N}])/giu },
+  { code: 'zu', name: 'Zulu', native: 'isiZulu', script: 'latin', words: /(?<![\p{L}\p{N}])(sawubona|ngiyabonga|yebo|cha|ngifuna ukufa|ukuzibulala)(?![\p{L}\p{N}])/giu },
   { code: 'xh', name: 'Xhosa', native: 'isiXhosa', script: 'latin', words: /(?<![\p{L}\p{N}])(molo|enkosi|yes|hayi)(?![\p{L}\p{N}])/giu },
-  { code: 'ha', name: 'Hausa', native: 'Hausa', script: 'latin', words: /(?<![\p{L}\p{N}])(sannu|barka|eh|aa)(?![\p{L}\p{N}])/giu },
-  { code: 'yo', name: 'Yoruba', native: 'Yorùbá', script: 'latin', words: /(?<![\p{L}\p{N}])(bawo|eku|kilode|e se|o da|o ti)(?![\p{L}\p{N}])/giu },
-  { code: 'ig', name: 'Igbo', native: 'Igbo', script: 'latin', words: /(?<![\p{L}\p{N}])(ndewo|daalu|ee|mdi)(?![\p{L}\p{N}])/giu },
+  { code: 'ha', name: 'Hausa', native: 'Hausa', script: 'latin', words: /(?<![\p{L}\p{N}])(sannu|barka|eh|aa|ina son mutuwa)(?![\p{L}\p{N}])/giu },
+  { code: 'yo', name: 'Yoruba', native: 'Yorùbá', script: 'latin', words: /(?<![\p{L}\p{N}])(bawo|eku|kilode|e se|o da|o ti|mo fe ku|fe pa ara mi)(?![\p{L}\p{N}])/giu },
+  { code: 'ig', name: 'Igbo', native: 'Igbo', script: 'latin', words: /(?<![\p{L}\p{N}])(ndewo|daalu|ee|mdi|ach[oọ]r[oọ] m [ịi]nw[ụu])(?![\p{L}\p{N}])/giu },
   { code: 'am', name: 'Amharic', native: 'አማርኛ', script: 'ethiopic' },
   { code: 'ti', name: 'Tigrinya', native: 'ትግርኛ', script: 'ethiopic' },
   { code: 'so', name: 'Somali', native: 'Soomaali', script: 'latin', words: /(?<![\p{L}\p{N}])(asc|mahadsanid|ha|yaa)(?![\p{L}\p{N}])/giu },
@@ -90,10 +90,10 @@ const LANGUAGES = [
   { code: 'km', name: 'Khmer', native: 'ខ្មែរ', script: 'khmer' },
   { code: 'lo', name: 'Lao', native: 'Phasa Lao', script: 'lao' },
   { code: 'si', name: 'Sinhala', native: 'Sinhala', script: 'sinhala' },
-  { code: 'ne', name: 'Nepali', native: '\u0928\u0947\u092a\u093e\u0932\u0940', script: 'devanagari' },
+  { code: 'ne', name: 'Nepali', native: '\u0928\u0947\u092a\u093e\u0932\u0940', script: 'devanagari', words: /(?<![\p{L}\p{N}])(मर्न चाहन्छु|चाहन्छु|खान्छु|नेपाली|आपतकालीन)(?![\p{L}\p{N}])/giu },
   { code: 'ps', name: 'Pashto', native: 'پښتو', script: 'arabic' },
-  { code: 'fa', name: 'Persian', native: 'فارسی', script: 'arabic', words: /(?<![\p{L}\p{N}])(سلام|ممنون|بله|نه|چی)(?![\p{L}\p{N}])/giu },
-  { code: 'ur', name: 'Urdu', native: 'اردو', script: 'arabic', words: /(?<![\p{L}\p{N}])(سلام|شکریہ|ہاں|نہیں|کیا)(?![\p{L}\p{N}])/giu },
+  { code: 'fa', name: 'Persian', native: 'فارسی', script: 'arabic', words: /(?<![\p{L}\p{N}])(سلام|ممنون|بله|نه|چی|بمیرم)(?![\p{L}\p{N}])/giu },
+  { code: 'ur', name: 'Urdu', native: 'اردو', script: 'arabic', words: /(?<![\p{L}\p{N}])(سلام|شکریہ|ہاں|نہیں|کیا|چاہتا)(?![\p{L}\p{N}])/giu },
   { code: 'ku', name: 'Kurdish', native: 'Kurdî', script: 'arabic', words: /(?<![\p{L}\p{N}])(silav|spas|ery|na|çi)(?![\p{L}\p{N}])/giu },
   { code: 'dv', name: 'Dhivehi', native: 'Dhivehi', script: 'thaana' },
   { code: 'zh-yue', name: 'Cantonese', native: '粵語', script: 'han' },
@@ -110,6 +110,7 @@ const SCRIPT_RE = {
   arabic: /[\u0600-\u06ff\u0750-\u077f]/,
   hebrew: /[\u0590-\u05ff]/,
   devanagari: /[\u0900-\u097f]/,
+  bengali: /[\u0980-\u09ff]/,
   gurmukhi: /[\u0a00-\u0a7f]/,
   tamil: /[\u0b80-\u0bff]/,
   telugu: /[\u0c00-\u0c7f]/,
@@ -143,7 +144,12 @@ function detectByRegistry(text) {
   }
   if (SCRIPT_RE.arabic.test(s)) return 'ar';
   if (SCRIPT_RE.hebrew.test(s)) return 'he';
-  if (SCRIPT_RE.devanagari.test(s)) { if (/(नमस्ते|धन्यवाद|amentals)/.test(s)) return 'hi'; return 'hi'; }
+  if (SCRIPT_RE.bengali.test(s)) return 'bn';
+  if (SCRIPT_RE.devanagari.test(s)) {
+    const neHit = LANGUAGES.find(l => l.code === 'ne');
+    if (neHit && neHit.words && neHit.words.test(s)) return 'ne';
+    return 'hi';
+  }
   if (SCRIPT_RE.gurmukhi.test(s)) return 'pa';
   if (SCRIPT_RE.tamil.test(s)) return 'ta';
   if (SCRIPT_RE.telugu.test(s)) return 'te';
