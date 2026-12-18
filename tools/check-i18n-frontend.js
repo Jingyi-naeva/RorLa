@@ -35,5 +35,28 @@ vm.runInContext(code, sb2);
 const t2 = sb2.window.I18N.t;
 const missUsed = [...used].filter(k => { const v = t2(k); return v === k; });
 if (missUsed.length) { console.error('I18N FAIL: app.js T() 引用的 key 缺失: ' + JSON.stringify(missUsed)); fail += missUsed.length; }
-if (fail === 0) console.log('[check-i18n-frontend] 9 语言包 x ' + KEYS.length + ' 键全齐, app.js ' + used.size + ' 个 T() 调用全覆盖');
+/* NOTICE_PACKS(public/notices.js)审计: 全部语言包必须有 n1+n2 两条警告文案 */
+try {
+  const ncode = fs.readFileSync(path.join(__dirname, '..', 'public', 'notices.js'), 'utf8');
+  const nsb = { window: {} };
+  nsb.window = nsb.window;
+  vm.createContext(nsb);
+  vm.runInContext(ncode, nsb);
+  const NP = nsb.window.NOTICE_PACKS;
+  if (!NP || typeof NP !== 'object') { console.error('I18N FAIL: NOTICE_PACKS 不存在'); fail++; }
+  else {
+    let packs = 0;
+    for (const k of Object.keys(NP)) {
+      packs++;
+      const pk = NP[k];
+      if (!pk.n1 || typeof pk.n1 !== 'string' || pk.n1.length < 10 || !pk.n2 || typeof pk.n2 !== 'string' || pk.n2.length < 10) {
+        console.error('I18N FAIL(NOTICE ' + k + '): n1/n2 缺失或过短');
+        fail++;
+      }
+    }
+    if (packs < 30) { console.error('I18N FAIL: NOTICE_PACKS 语言包数量异常(' + packs + ')'); fail++; }
+    if (fail === 0) console.log('[check-i18n-frontend] NOTICE_PACKS ' + packs + ' 包 n1+n2 全齐');
+  }
+} catch (e) { console.error('I18N FAIL: notices.js 审计异常 ' + e.message); fail++; }
+if (fail === 0) console.log('[check-i18n-frontend] 9 语言包 x ' + KEYS.length + ' 键全齐, app.js ' + used.size + ' 个 T() 调用全覆盖, NOTICE_PACKS 审计通过');
 process.exit(fail ? 1 : 0);
