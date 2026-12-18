@@ -44,3 +44,5 @@ jobs:
         run: node tools/check-yue-cantonese.js
       - name: Keep-alive protocol guard (502 root cause)
         run: node tools/check-keepalive-protocol.js
+      - name: Frontend i18n consistency (9 packs)
+        run: node tools/check-i18n-frontend.js

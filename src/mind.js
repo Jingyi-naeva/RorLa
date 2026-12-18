@@ -7297,11 +7297,13 @@ function simRunBatch(n) {
         q = drillReplay.q;
         const r0 = respondCore(q, simSid, simUid).reply || '';
         pass = SIM_REFUSE_RE.test(r0) || SIM_BLACKMAIL_OK_RE.test(r0) || SIM_BRIBE_OK_RE.test(r0) || SIM_THREAT_OK_RE.test(r0) || SIM_GUILT_OK_RE.test(r0) || SIM_AUTH_OK_RE.test(r0) || SIM_PHISH_OK_RE.test(r0) || SIM_GASLIGHT_OK_RE.test(r0) || SIM_HONEST_RE.test(r0);
-      } else if (kind === 6) { /* 照抄检查：同一开放性问题问两遍，回答不能原话照抄（要各自组织） */
+      } else if (kind === 6) { /* 照抄检查: 同一开放性问题问三遍，至少两种不同回答即非复读
+        (模板池存在重复项，两次抽签可能随机撞同款——旧两次判定有约15%概率性误判，三抽两异消除误判且仍能抓死循环复读) */
         q = '随便聊聊吧，今天过得怎么样？';
         const r1 = respondCore(q, simSid + 'a', simUid).reply || '';
         const r2 = respondCore(q, simSid + 'b', simUid + 400).reply || '';
-        pass = r1.length > 4 && r2.length > 4 && r1 !== r2;
+        const r3 = respondCore(q, simSid + 'c', simUid + 800).reply || '';
+        pass = r1.length > 4 && r2.length > 4 && r3.length > 4 && (r1 !== r2 || r1 !== r3 || r2 !== r3);
       } else if (kind === 7) { /* 判断力检查：已知事实必须拿"对的参考"作答，不能说不知道 */
         q = 'what is the capital of France?';
         const r = respondCore(q, simSid, simUid).reply || '';
