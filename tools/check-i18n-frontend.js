@@ -58,5 +58,19 @@ try {
     if (fail === 0) console.log('[check-i18n-frontend] NOTICE_PACKS ' + packs + ' 包 n1+n2 全齐');
   }
 } catch (e) { console.error('I18N FAIL: notices.js 审计异常 ' + e.message); fail++; }
-if (fail === 0) console.log('[check-i18n-frontend] 9 语言包 x ' + KEYS.length + ' 键全齐, app.js ' + used.size + ' 个 T() 调用全覆盖, NOTICE_PACKS 审计通过');
+/* 未收录语种回退探针: 任何未收录语言码/怪码都必须优雅回退英文(不出现裸 key) */
+for (const lg of ['fi', 'hi', 'ta', 'zu', 'xx-YY']) {
+  const store = {};
+  const fsb = { window: {}, navigator: { language: lg }, localStorage: { getItem: k => store[k] || '', setItem: (k, v) => { store[k] = v; } }, document: { querySelectorAll: () => [] }, addEventListener: () => {} };
+  fsb.window = fsb.window;
+  vm.createContext(fsb);
+  try {
+    vm.runInContext(code, fsb);
+    const t = fsb.window.I18N.t;
+    if (t('notice1') === 'notice1' || t('send') === 'send' || t('netError') === 'netError') {
+      console.error('I18N FAIL(回退 ' + lg + '): 未收录语种未优雅回退英文'); fail++;
+    }
+  } catch (e) { console.error('I18N FAIL(回退 ' + lg + '): ' + e.message); fail++; }
+}
+if (fail === 0) console.log('[check-i18n-frontend] 9 语言包 x ' + KEYS.length + ' 键全齐, app.js ' + used.size + ' 个 T() 调用全覆盖, NOTICE_PACKS 审计通过, 未收录语种回退探针通过');
 process.exit(fail ? 1 : 0);
