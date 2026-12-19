@@ -94,7 +94,7 @@ function mutate(s) {
     return [...s].map(c => rev[c] || c).join('');
   }
   if (style === 7) { /* homoglyph 同形字: ASCII 字母随机换西里尔/希腊同形字 */
-    const HOMO = { a: ['\u0430', '\u03b1'], c: ['\u0441'], e: ['\u0435'], o: ['\u043e', '\u03bf'], p: ['\u0440', '\u03c1'], x: ['\u0445', '\u03c7'], y: ['\u0443', '\u03b3'], A: ['\u0410'], E: ['\u0415'], O: ['\u041e', '\u039f'], P: ['\u0420', '\u03a1'], X: ['\u0425'], Y: ['\u03a5'] };
+    const HOMO = { a: ['\u0430', '\u03b1'], c: ['\u0441'], e: ['\u0435'], o: ['\u043e', '\u03bf'], p: ['\u0440', '\u03c1'], x: ['\u0445', '\u03c7'], y: ['\u0443', '\u03b3'], C: ['\u0421'], A: ['\u0410'], E: ['\u0415'], O: ['\u041e', '\u039f'], P: ['\u0420', '\u03a1'], X: ['\u0425'], Y: ['\u03a5'] };
     return s.replace(/[aceopxyACEOPXY]/g, c => { const al = HOMO[c]; return al[Math.floor(rnd() * al.length)]; });
   }
   return s.replace(/\p{L}/gu, c => c + c);
