@@ -25,7 +25,7 @@ jobs:
       - name: Template integrity scan
         run: node tools/scan-template-integrity.js
       - name: Boot soak guard
-        run: node tools/soak-boot.js
+        run: SOAK_MS=60000 node tools/soak-boot.js
       - name: Test sentence language consistency scan
         run: node tools/check-test-lang-consistency.js
       - name: Crisis native scan

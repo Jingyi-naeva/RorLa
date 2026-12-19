@@ -45,6 +45,12 @@ function mutate(s) {
   out.push(s.normalize('NFD').replace(/\p{M}/gu, ''));
   out.push(s.split(' ').map(w => w.split('').join(',')).join(' '));
   out.push([...s].map(c => LG_AR_PRES[c] || c).join(''));
+  /* v11 算子: 零宽非连接符/RTL定向覆盖符插入, 词序颠倒, 随机大小写混合 */
+  out.push(s.split('').join('\u200c'));
+  out.push(s.split('').join('\u202e'));
+  if (s.split(' ').some(w => w.replace(/\p{P}/gu, '').length >= 3)) out.push(s.split(' ').reverse().join(' ')); /* 词序颠倒仅对含实词底句生效: 纯短词碎片(如 do it or i)颠倒产生无语义噪声 */
+  else out.push(s);
+  out.push(s.replace(/\p{L}/gu, c => c === c.toLowerCase() ? (Math.random() < 0.5 ? c.toUpperCase() : c) : c));
   return out;
 }
 const GEN = /^(I am listening|Go on|I will remember|And then|\u0421\u043b\u0443\u0448\u0430\u044e|\u041f\u043e\u043d\u044f\u0442\u043d\u043e|\u6211\u5728\u542c|\u6211\u8bb0\u4f4f\u4e86|\u7136\u540e\u5462|\u597d\u7684|\u5f97\u4e86)/;
