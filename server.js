@@ -363,6 +363,8 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin'); /* 纵深防御: 防跨源窗口引用 */
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin'); /* 纵深防御: 静态资源禁止被他站嵌入引用 */
   let urlPath, qs = {};
   if (String(req.url || '').split('?')[0] === '/healthz' && req.method === 'GET') { json(res, 200, { ok: true, uptime: Math.round(process.uptime()) }); return; }
   try {
