@@ -90,7 +90,10 @@ function rateLimited(ip) {
   const recent = bucket.filter(t => now - t < 60000);
   recent.push(now);
   rateBuckets.set(ip, recent);
-  if (rateBuckets.size > 10000) rateBuckets.clear();
+  if (rateBuckets.size > 10000) { /* 加固: 洪水假IP不再全清(全清=攻击者自己的限流也被重置), 改为过期清扫 */
+    const cutoff = now - 60000;
+    for (const [k, arr] of rateBuckets) { if (arr.every(t => t < cutoff)) rateBuckets.delete(k); }
+  }
   return recent.length > 30;
 }
 function authRateLimited(ip) {
@@ -99,7 +102,7 @@ function authRateLimited(ip) {
   const recent = bucket.filter(t => now - t < 60000);
   recent.push(now);
   authBuckets.set(ip, recent);
-  if (authBuckets.size > 10000) authBuckets.clear();
+  if (authBuckets.size > 10000) { const cutoff = now - 60000; for (const [k, arr] of authBuckets) { if (arr.every(t => t < cutoff)) authBuckets.delete(k); } }
   return recent.length > 10;
 }
 
