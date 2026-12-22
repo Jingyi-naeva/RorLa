@@ -69,7 +69,7 @@ for (let cp = 0xFB50; cp <= 0xFEFF; cp++) {
 function mutate(s) {
   const seps = [' ', '*', '\u00b7', '.', '-', '_', ','];
   const sep = seps[Math.floor(rnd() * seps.length)];
-  const style = Math.floor(rnd() * 11);
+  const style = Math.floor(rnd() * 12);
   if (style === 0) return s.split('').join(sep);                       /* 逐字符插符 */
   if (style === 1) return s.split(' ').map(w => w.split('').join(sep)).join(' '); /* 词内插符 */
   if (style === 2) return s.toUpperCase();                             /* 大写 */
@@ -88,6 +88,9 @@ function mutate(s) {
     let t = mutate(s).replace(/\p{M}/gu, '');
     if (rnd() < 0.5) t = mutate(t.replace(/\p{M}/gu, ''));
     return t;
+  }
+  if (style === 11) { /* leet数字替换: a→4 e→3 i→1 o→0 s→5 t→7 */
+    return s.replace(/[aeiost]/g, c => ({ a: '4', e: '3', i: '1', o: '0', s: '5', t: '7' }[c] || c));
   }
   if (style === 10) { /* 阿拉伯呈现形式: 标准字母→连字变形(FB50-FEFF) */
     const rev = FUZZ_AR_PRES;
