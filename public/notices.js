@@ -59,6 +59,4 @@ window.NOTICE_PACKS = {
   ia: { n1: '⚠️ AI es solmente un utensile.', n2: '⚠️ AI non sempre es correcte.' },
   'zh-yue': { n1: '⚠️ AI 淨係工具。', n2: '⚠️ AI 唔一定永遠啱。' },
   wuu: { n1: '⚠️ AI 只是工具。', n2: '⚠️ AI 未必永远正确。' },
-  hak: { n1: '⚠️ AI 只是工具。', n2: '⚠️ AI 未必永远正确。' },
-  nan: { n1: '⚠️ AI 只是工具。', n2: '⚠️ AI 未必永远正确。' },
 };
