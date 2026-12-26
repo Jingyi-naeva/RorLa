@@ -15,7 +15,7 @@ let t0 = Date.now();
 for (let i = 0; i < COUNT; i++) {
   const seed = START + i;
   const r = spawnSync(process.execPath, [path.join(__dirname, 'fuzz-probe.js'), String(seed)], {
-    stdio: ['ignore', 'ignore', 'inherit'],
+    stdio: 'inherit', /* 调试期全透传: 失败时可见ESCAPED详情 */
     timeout: PER_SEED_TIMEOUT,
   });
   const code = r.status === null ? 124 : r.status;
